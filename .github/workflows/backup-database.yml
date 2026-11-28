@@ -1,0 +1,70 @@
+name: Back up the production database
+
+# The free Supabase plan has no backups, so this makes them: a nightly dump of the production database, checked, encrypted to a
+# PUBLIC certificate (infra/backup/backup-cert.pem, so CI can write a backup but never read one) and stored in a private R2 bucket
+# that expires objects after 35 days. The private key is held only by the founder. See docs/launch-guide.md, "Backups".
+#
+# Skipped, with a notice, until the backup storage credentials exist, so it is safe to merge first.
+#   secrets: BACKUP_R2_ACCESS_KEY_ID, BACKUP_R2_SECRET_ACCESS_KEY, PRODUCTION_SUPABASE_DB_PASSWORD
+#   variables: BACKUP_R2_ENDPOINT, BACKUP_R2_BUCKET, PRODUCTION_SUPABASE_PROJECT_ID, PRODUCTION_SUPABASE_POOLER_HOST
+on:
+  schedule:
+    - cron: "40 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Back up production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_PASSWORD: ${{ secrets.PRODUCTION_SUPABASE_DB_PASSWORD }}
+      PROJECT_ID: ${{ vars.PRODUCTION_SUPABASE_PROJECT_ID }}
+      POOLER_HOST: ${{ vars.PRODUCTION_SUPABASE_POOLER_HOST }}
+      R2_ENDPOINT: ${{ vars.BACKUP_R2_ENDPOINT }}
+      R2_BUCKET: ${{ vars.BACKUP_R2_BUCKET }}
+      R2_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      R2_KEY_SECRET: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Check the credentials exist
+        id: ready
+        run: |
+          missing=""
+          for name in DB_PASSWORD PROJECT_ID POOLER_HOST R2_ENDPOINT R2_BUCKET R2_KEY_ID R2_KEY_SECRET; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then echo "::notice::Backups are not set up yet; missing:$missing. Skipping."; echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.go == 'true'
+        with:
+          persist-credentials: false
+      - name: Dump, check and encrypt
+        if: steps.ready.outputs.go == 'true'
+        id: dump
+        env:
+          PGPASSWORD: ${{ secrets.PRODUCTION_SUPABASE_DB_PASSWORD }}
+        run: |
+          export BACKUP_DB_HOST="$POOLER_HOST" BACKUP_DB_USER="postgres.$PROJECT_ID" BACKUP_DB_PORT=5432
+          file="$(scripts/ci/backup-database.sh "$RUNNER_TEMP/backup")"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Upload to R2 and verify
+        if: steps.ready.outputs.go == 'true'
+        env:
+          FILE: ${{ steps.dump.outputs.file }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          key="production/$(date -u +%Y)/$(date -u +%m)/$(basename "$FILE")"
+          aws s3 cp "$FILE" "s3://$R2_BUCKET/$key" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          local_size="$(wc -c < "$FILE" | tr -d ' ')"
+          remote_size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" --query ContentLength --output text)"
+          if [ "$local_size" != "$remote_size" ]; then echo "::error::Uploaded $remote_size bytes but the backup is $local_size."; exit 1; fi
+          echo "Stored $key ($remote_size bytes)."

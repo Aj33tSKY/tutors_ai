@@ -107,9 +107,10 @@ Still to do:
 Decided 28 November 2026 for a launch with fewer than five users. Production is the bare domain **`hybridtutors.co.uk`** (`www` redirects to it; both are custom domains on the production Worker, see `wrangler.jsonc` and `worker.ts`). Stripe reviews the website at activation, so the site goes live first, on Stripe **test keys** (real cards are refused in test mode, so no real money can move), and live keys replace them after Stripe approves.
 
 - **Database:** the existing Supabase project **`tutors_ai`** (ref `rpbjleddyhopqpdhxuio`, Ireland, Free plan). It holds only demo data from the old app and its migrations stop at 24 September (`PRODUCTION_SUPABASE_BASELINE_VERSION=20260924184118`), so the release workflow brings it up to date. GitHub still lacks `PRODUCTION_SUPABASE_URL`, `PRODUCTION_SUPABASE_ANON_KEY`, `PRODUCTION_SUPABASE_POOLER_HOST` and `PRODUCTION_SITE_URL`. Staging is `tutors_dev`. Upgrading to Pro later is an in-place change with no migration.
-- **Free-plan safeguards:** no backups on the free plan, so add a nightly encrypted dump to R2 (still to build); projects pause after a week of inactivity, so `.github/workflows/keepalive.yml` checks each site daily (it also works as an uptime alarm). Pause also keeps the old `tutors` Vercel app in mind: it uses this project until retired.
+- **Free-plan safeguards:** no backups on the free plan, so add a nightly encrypted dump to R2 (`backup-database.yml`, see 7a); projects pause after a week of inactivity, so `.github/workflows/keepalive.yml` checks each site daily (it also works as an uptime alarm). Pause also keeps the old `tutors` Vercel app in mind: it uses this project until retired.
 - **Video:** staging's Hetzner server is shared. Production gets its own join key and a dedicated webhook key on it, and both webhooks are delivered (see `infra/livekit/README.md`). A second server, hot-swapped in, comes once there are more than about five users.
 - **Admin:** production has no admin user. Sign up on the live site, then promote that account to admin in the database (a trusted operation, never done through the app) so tutor approvals can happen.
+- **Job owner switch (easy to miss, and nothing transcribes without it).** `private.lesson_job_control.owner` defaults to `legacy`, and the Worker's jobs only run when it is `worker`. After the migrations reach `tutors_ai`, run the documented hand-over once, from a build of the repo with the release-owner connection in `APP_JOBS_MIGRATION_DATABASE_URL`: `node dist/job-ownership.mjs legacy paused`, then `node dist/job-ownership.mjs paused worker` (see `docs/lesson-worker-handover.md`; use the built `dist/job-ownership.mjs`, the `.ts` file does not run directly). It was found on staging on 28 November 2026: staging had been left on `legacy`, so lessons recorded fine but the Worker never enqueued transcription (the sweep log shows `enqueued: 0`), and it had only appeared to work because the old Vercel cron was doing it. Set it on staging the same way; done on 28 November.
 - **Still to create:** Cloudflare R2 bucket and access key for production recordings; production OpenAI key (and rotate the old one); production Deepgram key (the earlier `tutors-production` key lives only in the legacy Vercel project, so make a fresh one); Resend SMTP and Google callback for `tutors_ai`; Auth Site URL and redirect list for `https://hybridtutors.co.uk`; Auth IP forwarding plus its secret key.
 - **Then:** release with the workflow (type `deploy`), run the end-to-end checks against production, activate Stripe live mode, send Stripe the website question, and pilot with real tutors.
 
@@ -121,6 +122,19 @@ See the migration plan for detail. In short:
 - Re-verify database role timeouts on production, then observe for several days.
 - Phase E retirement: old worker code, pg-boss, Docker, Caddy, Oracle VMs and the legacy Vercel projects, after production is stable.
 - Prerendering is off on staging (no prerender variable), so marketing pages are client-rendered there. Set the production prerender variable so search engines and link previews get ready-made pages.
+
+## 7a. Backups (production database)
+
+The free Supabase plan has no backups, so `.github/workflows/backup-database.yml` makes them: a nightly dump (02:40 UTC) of the production database's `public`, `private`, `auth` and `storage` schemas, listed to prove it is readable, encrypted, and uploaded to the private R2 bucket **`tutors-backups-prod`**, which deletes objects after 35 days. CI holds only the **public** certificate (`infra/backup/backup-cert.pem`), so it can write a backup but never read one.
+
+- **The private key is irreplaceable.** It is at `~/.tutors-backups/backup-decrypt-key.pem` on the founder's laptop. **Copy it into a password manager now.** Without it no backup can be opened, and if it leaks, anyone who also gets a backup file can read it. The certificate is valid until 2036.
+- **To switch it on** (until then the workflow skips with a notice): create an R2 API token limited to the bucket `tutors-backups-prod` with Object Read and Write, then run these yourself, pasting the values when asked:
+  `gh secret set BACKUP_R2_ACCESS_KEY_ID` and `gh secret set BACKUP_R2_SECRET_ACCESS_KEY`. The endpoint and bucket variables are already set.
+- **To restore:** download a file from the bucket, then
+  `openssl cms -decrypt -in db-….dump.cms -inform DER -inkey ~/.tutors-backups/backup-decrypt-key.pem -out restored.dump`,
+  then `pg_restore --no-owner --dbname <target connection string> restored.dump` into a fresh project (run the app's migrations first so the schemas exist, or restore into an empty database and let `pg_restore` create the objects).
+- **Verified locally against staging's data:** a 610 KB dump with 61 tables of data was encrypted, decrypted with the private key into a valid dump, and a wrong key failed to decrypt. The upload step runs for the first time on the first scheduled run, so check the first night's result in the Actions tab and the bucket.
+- It does not cover recordings (they are in R2, expire after 90 days by design) or anything in Supabase's own internal schemas.
 
 ## 8. Decisions waiting on the founder
 
