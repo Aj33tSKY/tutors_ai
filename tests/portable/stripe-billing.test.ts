@@ -24,7 +24,7 @@ type Call = { op: string; params: Record<string, unknown>; options: Record<strin
 // Records every call with its request options. A direct charge is defined by running ON the tutor's account, so the fake
 // refuses to create an invoice, invoice item or cloned method without a stripeAccount, and refuses transfer_data (that is a
 // destination charge, which would make the platform the seller of record).
-function fakeStripe(calls: Call[], opts: { defaultMethod?: string | null } = {}) {
+function fakeStripe(calls: Call[], opts: { defaultMethod?: string | null; payError?: Error } = {}) {
   const need = (op: string, options?: Record<string, unknown>) => { if (!options?.stripeAccount) throw new Error(`${op} must run on the connected account`); };
   const record = (op: string, params: Record<string, unknown>, options?: Record<string, unknown>) => { calls.push({ op, params, options }); };
   return {
@@ -43,6 +43,7 @@ function fakeStripe(calls: Call[], opts: { defaultMethod?: string | null } = {})
         record("invoices.create", params, options); return { id: "in_1" };
       },
       finalizeInvoice: async (id: string, _params: unknown, options?: Record<string, unknown>) => { need("invoices.finalizeInvoice", options); record("invoices.finalizeInvoice", { id }, options); return { id, hosted_invoice_url: "https://invoice.stripe.com/i/acct/in_1" }; },
+      pay: async (id: string, params: Record<string, unknown>, options?: Record<string, unknown>) => { need("invoices.pay", options); record("invoices.pay", { id, ...params }, options); if (opts.payError) throw opts.payError; return { id, hosted_invoice_url: "https://invoice.stripe.com/i/acct/in_1", status: "paid" }; },
       sendInvoice: async (id: string, _params: unknown, options?: Record<string, unknown>) => { need("invoices.sendInvoice", options); record("invoices.sendInvoice", { id }, options); return { id, hosted_invoice_url: "https://invoice.stripe.com/i/acct/in_1" }; },
     },
     invoiceItems: { create: async (params: Record<string, unknown>, options?: Record<string, unknown>) => { need("invoiceItems.create", options); record("invoiceItems.create", params, options); return { id: "ii_1" }; } },
@@ -73,7 +74,21 @@ test("automatic payment clones the student's saved card onto the tutor's account
   assert.deepEqual(calls.find((call) => call.op === "paymentMethods.attach")!.params, { id: "pm_clone", customer: "cus_connected" });
   const invoice = calls.find((call) => call.op === "invoices.create")!.params;
   assert.deepEqual([invoice.collection_method, invoice.default_payment_method, invoice.auto_advance, invoice.application_fee_amount], ["charge_automatically", "pm_clone", true, 600]);
-  assert.equal(calls.some((call) => call.op === "invoices.sendInvoice"), false, "a charged invoice is paid on finalising, not emailed as a link");
+  assert.equal(calls.some((call) => call.op === "invoices.sendInvoice"), false, "a charged invoice is not emailed as a link");
+  const pay = calls.find((call) => call.op === "invoices.pay")!;
+  assert.deepEqual([pay.params.id, pay.params.off_session, pay.params.payment_method], ["in_1", true, "pm_clone"], "the card is charged now, not after Stripe's hour-long delay");
+  assert.equal(pay.options?.stripeAccount, "acct_tutor");
+});
+
+test("a declined or authentication-needed card leaves the invoice open instead of failing the request", async () => {
+  const calls: Call[] = [];
+  const declined = Object.assign(new Error("Your card was declined."), { type: "StripeCardError", code: "card_declined" });
+  const billing = stripeBilling("sk_test_fake", fakeStripe(calls, { payError: declined }) as never)!();
+  const sent = await billing.sendInvoice({ ...lesson, chargeAutomatically: true, autoChargeFromCustomerId: "cus_platform" });
+  assert.deepEqual(sent, { id: "in_1", url: "https://invoice.stripe.com/i/acct/in_1" });
+  const broken = Object.assign(new Error("boom"), { type: "StripeAPIError" });
+  const failing = stripeBilling("sk_test_fake", fakeStripe([], { payError: broken }) as never)!();
+  await assert.rejects(failing.sendInvoice({ ...lesson, chargeAutomatically: true, autoChargeFromCustomerId: "cus_platform" }), /boom/, "other errors are not swallowed");
 });
 
 test("if the platform customer has no saved card the lesson falls back to a hosted invoice", async () => {

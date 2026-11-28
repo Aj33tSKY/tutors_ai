@@ -80,8 +80,18 @@ export function stripeBilling(secretKey = process.env.STRIPE_SECRET_KEY, stripe 
       }, on("invoice"));
       await api.invoiceItems.create({ customer: input.customerId, invoice: invoice.id, currency: "gbp", amount: input.amountPence, description: input.itemDescription, metadata: { booking_id: input.bookingId } }, on("invoice-item"));
       const finalized = await api.invoices.finalizeInvoice(invoice.id, undefined, on("invoice-finalize"));
-      const sent = charge ? finalized : await api.invoices.sendInvoice(finalized.id, undefined, on("invoice-send"));
-      return { id: sent.id, url: sent.hosted_invoice_url ?? null };
+      let sent = finalized;
+      if (charge) {
+        // Stripe would wait an hour after finalising before its first automatic attempt (measured in the sandbox), so the student
+        // would sit "unpaid" for an hour. Collect now instead. A decline or a card that needs the student to authenticate is
+        // not a failure of this request: the invoice stays open and Stripe reports it (invoice.payment_failed or
+        // invoice.payment_action_required), which is what drives the lesson's payment status.
+        sent = await api.invoices.pay(finalized.id, { off_session: true, payment_method: defaultPaymentMethod }, on("invoice-pay")).catch((error: { type?: string }) => {
+          if (error?.type === "StripeCardError") return finalized;
+          throw error;
+        });
+      } else sent = await api.invoices.sendInvoice(finalized.id, undefined, on("invoice-send"));
+      return { id: sent.id, url: sent.hosted_invoice_url ?? finalized.hosted_invoice_url ?? null };
     },
   };
   return () => provider;
