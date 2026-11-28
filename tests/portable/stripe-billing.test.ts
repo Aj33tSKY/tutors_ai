@@ -118,9 +118,15 @@ test("a tutor's account is full-dashboard with Stripe collecting fees and losses
     retrieve: async () => ({ configuration: { merchant: { capabilities: { card_payments: { status: "active" } } } } }),
   }, accountLinks: { create: async (params: Record<string, unknown>) => { link = params; return { url: "https://connect.stripe.com/setup/x" }; } } } } };
   const billing = stripeBilling("sk_test_fake", stripe as never)!();
-  assert.equal(await billing.createPayoutAccount({ userId: "u1", email: "t@example.test" }), "acct_new");
+  assert.equal(await billing.createPayoutAccount({ userId: "u1", email: "t@example.test", fullName: "Tia Tutor", profileUrl: "https://app.test/tutors/u1" }), "acct_new");
   assert.equal(created.dashboard, "full");
   assert.deepEqual(Object.keys(created.configuration as object), ["merchant"], "no recipient configuration: nothing is transferred to the tutor");
+  // A tutor with no website of their own must not be stopped by Stripe's website question: their profile here is the business URL.
+  const profile = (created.defaults as { profile: { business_url: string; product_description: string } }).profile;
+  assert.equal(profile.business_url, "https://app.test/tutors/u1");
+  assert.match(profile.product_description, /tutoring/);
+  assert.equal((created.configuration as { merchant: { mcc: string } }).merchant.mcc, "8299");
+  assert.equal(created.display_name, "Tia Tutor");
   await billing.onboardingLink({ accountId: "acct_new", refreshUrl: "https://app.test/r", returnUrl: "https://app.test/ok" });
   assert.deepEqual((link.use_case as { account_onboarding: { configurations: string[] } }).account_onboarding.configurations, ["merchant"]);
   assert.equal(await billing.payoutsReady("acct_new"), true);
