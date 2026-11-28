@@ -257,7 +257,9 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
   // LiveKit events follow the same rule: persist the signed event, acknowledge, let the worker act on it.
   // A wrong path elsewhere answers 404 rather than a page, so a misconfigured webhook is visible to LiveKit.
   app.post("/v1/webhooks/livekit", async (c) => {
-    const key = process.env.LIVEKIT_API_KEY; const secret = process.env.LIVEKIT_API_SECRET;
+    // LiveKit signs webhooks with ONE key per server. When two environments share a server, that key is a dedicated webhook key held
+    // by both, so each environment keeps its own join key. Without one configured, the join key verifies webhooks as before.
+    const key = process.env.LIVEKIT_WEBHOOK_API_KEY || process.env.LIVEKIT_API_KEY; const secret = process.env.LIVEKIT_WEBHOOK_API_SECRET || process.env.LIVEKIT_API_SECRET;
     const verify = dependencies.verifyLiveKit !== undefined ? dependencies.verifyLiveKit : (key && secret ? (raw: string, header: string | undefined) => new WebhookReceiver(key, secret).receive(raw, header) : null);
     if (!verify) throw new AppError(503, "webhook_not_configured", "Webhook not configured");
     let event: WebhookEvent;

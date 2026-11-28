@@ -28,6 +28,10 @@ function hardened(response: Response, pathname: string): Response {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
     const { pathname } = new URL(request.url);
+    // One address for the site: www.<domain> permanently redirects to <domain>, keeping the path and query, so search engines and
+    // Stripe's website review see a single canonical site. Both names are attached to this Worker as custom domains.
+    const url = new URL(request.url);
+    if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     // Never let an unexpected failure escape as an uncaught exception: log it and answer with a clean 500.
     try { return hardened(await route(request, env, ctx, pathname), pathname); }
     catch (error) {

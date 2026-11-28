@@ -241,3 +241,28 @@ one LiveKit project" gap in `docs/CI-CD.md`.
   re-run `setup.sh`, then update the Vercel variables and redeploy together.
 - **State:** the only things worth backing up are `/opt/livekit/.env` and
   `caddy_data` (certificates, re-issued automatically if lost).
+
+
+## Sharing one server between staging and production (temporary)
+
+Until production has its own server, both environments can use this one. Add the second environment's webhook address to the
+server's `/opt/livekit/.env` as `EXTRA_WEBHOOK_URL=https://<site>/v1/webhooks/livekit`, then run the **Deploy LiveKit** workflow
+(it refuses while anyone is connected). `setup.sh` then generates and keeps, on the server only:
+
+| Key | Used by |
+| --- | --- |
+| `LIVEKIT_API_KEY` / `_SECRET` | staging: minting join tokens and talking to the server (unchanged) |
+| `PRODUCTION_LIVEKIT_API_KEY` / `_SECRET` | production: minting join tokens |
+| `LIVEKIT_WEBHOOK_API_KEY` / `_SECRET` | the one key LiveKit signs webhooks with; **both** Workers set it as `LIVEKIT_WEBHOOK_API_KEY` / `LIVEKIT_WEBHOOK_API_SECRET` to verify |
+
+The webhook goes to both addresses, so each Worker also receives the other's room events and ignores rooms it does not know.
+Egress already uploads to each environment's own bucket, so recordings do not mix.
+
+**The limit, stated plainly:** on one LiveKit server every configured key is a full key that can join any room, and webhooks are
+signed by exactly one key. So this separates credentials for rotation and hygiene (staging's key can be rotated without touching
+production, and production's join key never needs to sit in a local staging backup), but it is not a security boundary between the
+two environments. The boundary is a second server. **Swapping later:** create the production server with this runbook, set the
+`PRODUCTION_LIVEKIT_*` GitHub variables, set production's `NEXT_PUBLIC_LIVEKIT_URL`, join key and webhook key to the new server's
+values (the URL is baked into the build, so redeploy), then delete `EXTRA_WEBHOOK_URL` from the old server and redeploy it.
+
+Load: a call with its recording is the heavy case on a 2-vCPU server. Do not run staging lessons while a real lesson is live.
