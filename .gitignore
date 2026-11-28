@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+# The backup certificate is PUBLIC (it can only encrypt); the matching private key is never in the repository.
+!infra/backup/backup-cert.pem
 
 # debug
 npm-debug.log*
