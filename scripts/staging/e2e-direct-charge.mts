@@ -38,10 +38,9 @@ try {
   const invoice = await api.invoices.retrieve(paid.id, { expand: ["charge"] }, { stripeAccount: account.id }) as Stripe.Invoice & { charge?: Stripe.Charge | string | null };
   if (invoice.status !== "paid") throw new Error(`automatic payment did not settle: ${invoice.status}`);
   step("automatic payment settled on the tutor's account", `invoice ${invoice.id}, ${invoice.amount_paid} pence`);
-  const fees = await api.applicationFees.list({ limit: 5 });
-  const fee = fees.data.find((f) => f.account === account.id && f.amount === 600);
-  if (!fee) throw new Error("the platform's 600p application fee was not created");
-  step("the platform's share arrived as an application fee", `${fee.id}, ${fee.amount} pence`);
+  const charge = (await api.charges.list({ limit: 5 }, { stripeAccount: account.id })).data.find((c) => c.amount === 4000 && c.paid);
+  if (!charge || charge.application_fee_amount !== 600) throw new Error(`the charge on the tutor's account does not carry the 600p platform fee (${charge?.application_fee_amount})`);
+  step("the charge is on the tutor's account and carries the platform's share as an application fee", `${charge.id}, fee ${charge.application_fee_amount}p (${charge.application_fee})`);
 
   const hosted = await billing.sendInvoice({ ...base, bookingId: crypto.randomUUID(), chargeAutomatically: false, autoChargeFromCustomerId: null });
   const open = await api.invoices.retrieve(hosted.id, undefined, { stripeAccount: account.id });
