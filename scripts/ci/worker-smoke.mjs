@@ -12,6 +12,8 @@ const port = 8790;
 const base = `http://127.0.0.1:${port}`;
 const stripeSecret = "whsec_ci_only_not_a_real_secret";
 const livekit = { key: "ci-key", secret: "ci-secret-ci-secret-ci-secret-1234" };
+// Environments that share a LiveKit server verify webhooks with one dedicated key; each keeps its own join key.
+const webhook = { key: "ci-webhook-key", secret: "ci-webhook-secret-ci-webhook-secret-12" };
 const dir = mkdtempSync(join(tmpdir(), "worker-smoke-"));
 const envFile = join(dir, "smoke.env");
 writeFileSync(envFile, [
@@ -22,6 +24,8 @@ writeFileSync(envFile, [
   `STRIPE_WEBHOOK_SECRET=${stripeSecret}`,
   `LIVEKIT_API_KEY=${livekit.key}`,
   `LIVEKIT_API_SECRET=${livekit.secret}`,
+  `LIVEKIT_WEBHOOK_API_KEY=${webhook.key}`,
+  `LIVEKIT_WEBHOOK_API_SECRET=${webhook.secret}`,
   "APP_COMMIT_SHA=worker-smoke",
 ].join("\n") + "\n");
 
@@ -63,12 +67,16 @@ try {
 
   // LiveKit: same rule with its JWT signature.
   const lkBody = JSON.stringify({ event: "room_started", id: "EV_smoke", createdAt: t, room: { name: "smoke" } });
-  const token = new AccessToken(livekit.key, livekit.secret);
+  const token = new AccessToken(webhook.key, webhook.secret);
   token.sha256 = createHash("sha256").update(lkBody).digest("base64");
   const lkOk = await fetch(`${base}/v1/webhooks/livekit`, { method: "POST", headers: { authorization: await token.toJwt(), "content-type": "application/webhook+json" }, body: lkBody });
   check("LiveKit signature verifies on Workers", lkOk.status === 200, `status ${lkOk.status}`);
   const lkBad = await fetch(`${base}/v1/webhooks/livekit`, { method: "POST", headers: { authorization: "not.a.token", "content-type": "application/webhook+json" }, body: lkBody });
   check("bad LiveKit signature rejected", lkBad.status === 401, `status ${lkBad.status}`);
+  // With a dedicated webhook key configured, the join key must not verify webhooks.
+  const joinToken = new AccessToken(livekit.key, livekit.secret); joinToken.sha256 = createHash("sha256").update(lkBody).digest("base64");
+  const lkJoin = await fetch(`${base}/v1/webhooks/livekit`, { method: "POST", headers: { authorization: await joinToken.toJwt(), "content-type": "application/webhook+json" }, body: lkBody });
+  check("the join key does not verify webhooks when a webhook key is set", lkJoin.status === 401, `status ${lkJoin.status}`);
 
   check("no uncaught exceptions in the Worker log", !/Uncaught|error code: 1101/i.test(output));
 } catch (error) {

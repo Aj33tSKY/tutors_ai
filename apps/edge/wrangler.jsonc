@@ -30,7 +30,8 @@
     },
     "production": {
       "name": "tutors-production",
-      "routes": [{ "pattern": "app.hybridtutors.co.uk", "custom_domain": true }],
+      // The live site is the bare domain; www redirects to it (see worker.ts).
+      "routes": [{ "pattern": "hybridtutors.co.uk", "custom_domain": true }, { "pattern": "www.hybridtutors.co.uk", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *", "15 3 * * *"] },
       "queues": {
         "producers": [{ "binding": "JOBS", "queue": "tutors-jobs-production" }],

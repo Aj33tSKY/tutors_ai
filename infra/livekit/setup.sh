@@ -69,6 +69,35 @@ done
 LIVEKIT_API_KEY="${LIVEKIT_API_KEY:-API$(openssl rand -hex 6)}"
 LIVEKIT_API_SECRET="${LIVEKIT_API_SECRET:-$(openssl rand -hex 24)}"
 
+# Two environments can share one server until production gets its own. Set EXTRA_WEBHOOK_URL (in /opt/livekit/.env, or on the first
+# run) to the second environment's webhook address. Then the server holds three key pairs, all generated here and kept:
+#   LIVEKIT_API_KEY             the first environment's join key (unchanged)
+#   PRODUCTION_LIVEKIT_API_KEY  the second environment's join key
+#   LIVEKIT_WEBHOOK_API_KEY     the single key LiveKit signs webhooks with; both environments verify with it
+# Honest limit: on one server any key can join any room, and webhooks are signed by one key, so this separates credentials for
+# rotation and hygiene, not a hard wall. The wall is a second server.
+EXTRA_KEYS_YAML=""; WEBHOOK_SIGNING_KEY="$LIVEKIT_API_KEY"; WEBHOOK_URLS_YAML="    - $WEBHOOK_URL"; EXTRA_ENV=""
+if [ -n "${EXTRA_WEBHOOK_URL:-}" ]; then
+  case "$EXTRA_WEBHOOK_URL" in
+    https://*/v1/webhooks/livekit) ;;
+    *) echo "EXTRA_WEBHOOK_URL must look like https://<app-domain>/v1/webhooks/livekit." >&2; exit 1 ;;
+  esac
+  PRODUCTION_LIVEKIT_API_KEY="${PRODUCTION_LIVEKIT_API_KEY:-API$(openssl rand -hex 6)}"
+  PRODUCTION_LIVEKIT_API_SECRET="${PRODUCTION_LIVEKIT_API_SECRET:-$(openssl rand -hex 24)}"
+  LIVEKIT_WEBHOOK_API_KEY="${LIVEKIT_WEBHOOK_API_KEY:-API$(openssl rand -hex 6)}"
+  LIVEKIT_WEBHOOK_API_SECRET="${LIVEKIT_WEBHOOK_API_SECRET:-$(openssl rand -hex 24)}"
+  EXTRA_KEYS_YAML="  $PRODUCTION_LIVEKIT_API_KEY: $PRODUCTION_LIVEKIT_API_SECRET
+  $LIVEKIT_WEBHOOK_API_KEY: $LIVEKIT_WEBHOOK_API_SECRET"
+  WEBHOOK_SIGNING_KEY="$LIVEKIT_WEBHOOK_API_KEY"
+  WEBHOOK_URLS_YAML="$WEBHOOK_URLS_YAML
+    - $EXTRA_WEBHOOK_URL"
+  EXTRA_ENV="EXTRA_WEBHOOK_URL=$EXTRA_WEBHOOK_URL
+PRODUCTION_LIVEKIT_API_KEY=$PRODUCTION_LIVEKIT_API_KEY
+PRODUCTION_LIVEKIT_API_SECRET=$PRODUCTION_LIVEKIT_API_SECRET
+LIVEKIT_WEBHOOK_API_KEY=$LIVEKIT_WEBHOOK_API_KEY
+LIVEKIT_WEBHOOK_API_SECRET=$LIVEKIT_WEBHOOK_API_SECRET"
+fi
+
 umask 077
 cat > "$INSTALL_DIR/.env" <<ENV
 LIVEKIT_DOMAIN=$LIVEKIT_DOMAIN
@@ -76,12 +105,13 @@ TURN_DOMAIN=$TURN_DOMAIN
 WEBHOOK_URL=$WEBHOOK_URL
 LIVEKIT_API_KEY=$LIVEKIT_API_KEY
 LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET
+${EXTRA_ENV}
 ENV
 umask 022
 
 echo "==> Writing configuration to $INSTALL_DIR"
-export LIVEKIT_DOMAIN TURN_DOMAIN WEBHOOK_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET
-vars='${LIVEKIT_DOMAIN} ${TURN_DOMAIN} ${WEBHOOK_URL} ${LIVEKIT_API_KEY} ${LIVEKIT_API_SECRET}'
+export LIVEKIT_DOMAIN TURN_DOMAIN WEBHOOK_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET EXTRA_KEYS_YAML WEBHOOK_SIGNING_KEY WEBHOOK_URLS_YAML
+vars='${LIVEKIT_DOMAIN} ${TURN_DOMAIN} ${WEBHOOK_URL} ${LIVEKIT_API_KEY} ${LIVEKIT_API_SECRET} ${EXTRA_KEYS_YAML} ${WEBHOOK_SIGNING_KEY} ${WEBHOOK_URLS_YAML}'
 for name in livekit egress caddy; do
   envsubst "$vars" < "$SRC_DIR/$name.yaml.template" > "$INSTALL_DIR/$name.yaml"
 done

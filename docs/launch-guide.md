@@ -102,16 +102,25 @@ Still to do:
 - **Supabase:** Auth email templates and sender name.
 - **Resend:** sender name.
 
-## 7. Engineering still to do for production (phase D)
+## 7. Production: the pre-launch plan (free tier, shared video server)
+
+Decided 28 November 2026 for a launch with fewer than five users. Production is the bare domain **`hybridtutors.co.uk`** (`www` redirects to it; both are custom domains on the production Worker, see `wrangler.jsonc` and `worker.ts`). Stripe reviews the website at activation, so the site goes live first, on Stripe **test keys** (real cards are refused in test mode, so no real money can move), and live keys replace them after Stripe approves.
+
+- **Database:** the existing Supabase project **`tutors_ai`** (ref `rpbjleddyhopqpdhxuio`, Ireland, Free plan). It holds only demo data from the old app and its migrations stop at 24 September (`PRODUCTION_SUPABASE_BASELINE_VERSION=20260924184118`), so the release workflow brings it up to date. GitHub still lacks `PRODUCTION_SUPABASE_URL`, `PRODUCTION_SUPABASE_ANON_KEY`, `PRODUCTION_SUPABASE_POOLER_HOST` and `PRODUCTION_SITE_URL`. Staging is `tutors_dev`. Upgrading to Pro later is an in-place change with no migration.
+- **Free-plan safeguards:** no backups on the free plan, so add a nightly encrypted dump to R2 (still to build); projects pause after a week of inactivity, so `.github/workflows/keepalive.yml` checks each site daily (it also works as an uptime alarm). Pause also keeps the old `tutors` Vercel app in mind: it uses this project until retired.
+- **Video:** staging's Hetzner server is shared. Production gets its own join key and a dedicated webhook key on it, and both webhooks are delivered (see `infra/livekit/README.md`). A second server, hot-swapped in, comes once there are more than about five users.
+- **Admin:** production has no admin user. Sign up on the live site, then promote that account to admin in the database (a trusted operation, never done through the app) so tutor approvals can happen.
+- **Still to create:** Cloudflare R2 bucket and access key for production recordings; production OpenAI key (and rotate the old one); production Deepgram key (the earlier `tutors-production` key lives only in the legacy Vercel project, so make a fresh one); Resend SMTP and Google callback for `tutors_ai`; Auth Site URL and redirect list for `https://hybridtutors.co.uk`; Auth IP forwarding plus its secret key.
+- **Then:** release with the workflow (type `deploy`), run the end-to-end checks against production, activate Stripe live mode, send Stripe the website question, and pilot with real tutors.
+
+### Other production work (phase D and after)
 
 See the migration plan for detail. In short:
 
-- A paid Supabase project and plan; production secrets and the `app.hybridtutors.co.uk` DNS.
-- Production LiveKit server (reuse or add a second Hetzner box).
-- Live Stripe keys set by the founder; a production OpenAI key, and rotating the current one; separate Deepgram keys already exist for staging and production.
-- Auth IP forwarding secret for production (staging already has it).
-- Re-verify database role timeouts, then observe for several days.
+- Live Stripe keys and the two live webhook endpoints (section 4b), set by the founder.
+- Re-verify database role timeouts on production, then observe for several days.
 - Phase E retirement: old worker code, pg-boss, Docker, Caddy, Oracle VMs and the legacy Vercel projects, after production is stable.
+- Prerendering is off on staging (no prerender variable), so marketing pages are client-rendered there. Set the production prerender variable so search engines and link previews get ready-made pages.
 
 ## 8. Decisions waiting on the founder
 

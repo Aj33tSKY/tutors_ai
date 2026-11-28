@@ -119,6 +119,24 @@
       ]
     },
     {
+      "name": "LIVEKIT_WEBHOOK_API_KEY",
+      "required": false,
+      "secret": false,
+      "purpose": "Only when two environments share one LiveKit server: the dedicated key LiveKit signs webhooks with. Both environments hold it (LiveKit signs webhooks with a single key); each keeps its own LIVEKIT_API_KEY for joining. Unset: the join key verifies webhooks.",
+      "requiredIn": [
+        "api"
+      ]
+    },
+    {
+      "name": "LIVEKIT_WEBHOOK_API_SECRET",
+      "required": false,
+      "secret": true,
+      "purpose": "Secret of LIVEKIT_WEBHOOK_API_KEY. See that entry.",
+      "requiredIn": [
+        "api"
+      ]
+    },
+    {
       "name": "DEEPGRAM_API_KEY",
       "required": true,
       "secret": true,

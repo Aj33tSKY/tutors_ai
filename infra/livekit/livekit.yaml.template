@@ -17,7 +17,8 @@ turn:
   external_tls: true
 keys:
   ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+${EXTRA_KEYS_YAML}
 webhook:
-  api_key: ${LIVEKIT_API_KEY}
+  api_key: ${WEBHOOK_SIGNING_KEY}
   urls:
-    - ${WEBHOOK_URL}
+${WEBHOOK_URLS_YAML}
