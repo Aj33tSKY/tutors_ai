@@ -88,12 +88,12 @@ test("queue messages: invalid ones are dropped, successes acknowledged, failures
   const restore = quiet();
   const invalid = message({ kind: "nonsense" });
   const ok = message({ kind: "events" });
-  await runQueueBatch({ messages: [invalid.m, ok.m] }, runtime(async () => {}));
+  await runQueueBatch({ messages: [invalid.m, ok.m] }, {}, runtime(async () => {}));
   assert.equal(invalid.state.acked, true);
   assert.equal(ok.state.acked, true);
   const failing = () => runtime(async () => { throw new Error("database_unreachable"); });
   const first = message({ kind: "events" }, 1); const second = message({ kind: "events" }, 2); const last = message({ kind: "events" }, MAX_MESSAGE_ATTEMPTS);
-  await runQueueBatch({ messages: [first.m, second.m, last.m] }, failing());
+  await runQueueBatch({ messages: [first.m, second.m, last.m] }, {}, failing());
   restore();
   assert.deepEqual([first.state.retried, second.state.retried], [30, 60]);
   assert.deepEqual([last.state.acked, last.state.retried], [true, null]);

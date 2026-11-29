@@ -92,5 +92,29 @@ during phase C, recreate the A record and remove the Worker's custom domain.
   `job_step_failed` with a code only (provider messages can contain personal data).
 - Dashboard: Workers & Pages, the environment's Worker, Metrics and Observability (CPU time percentiles, errors, cron runs).
 - Cron schedules can take up to 15 minutes to start after a release that adds or changes them.
+
+## How background work is triggered
+
+A schedule that wakes the Worker every minute costs 43,000 requests a month per environment even when nobody is using the site, so
+work is started by the event that makes it possible, and the schedule is only a slow safety net:
+
+| Work | Started by |
+| --- | --- |
+| Apply a webhook | The webhook itself sends an `events` message (already so). A failed event asks for its own retry after its backoff (`retryIn`). |
+| Transcribe a recording | Applying a provider event (the recording-finished webhook) looks for due work and queues it. |
+| Summarise a lesson | A finished transcript, or the tutor completing the lesson (`POST /v1/bookings/:id/complete` sends a `candidates` message). |
+| Fail a recording stuck in `starting` | A delayed `reconcile` message sent when the reservation is made (190 s). |
+| Settle a recording whose end was never reported | Delayed `reconcile` messages: 630 s after it goes active, then every 10 minutes while recordings are still running; 120 s after a stop. |
+| Everything a lost message left behind | The sweep (`runScheduled`): **hourly on staging**, every minute on production until staging has proved this out. |
+
+All of it is idempotent (every step goes through the database's claim functions), so duplicate or late messages are harmless.
+Every scheduling call is best-effort: if the queue refuses a message the work is not failed, and the sweep finds it. A transcript job
+only queues summaries, never more transcripts, so jobs cannot feed themselves. Code: `packages/jobs/src/runner.ts` (`startDueWork`),
+`recording-control.ts` (`Checks`), `provider-events.ts` (`retryIn`), `apps/edge/src/jobs.ts` (`jobClients(env).schedule`).
+Tests: `tests/portable/event-driven-jobs.test.ts`.
+
+**Moving production to the hourly schedule:** change `triggers.crons` for `production` in `apps/edge/wrangler.jsonc` to
+`["0 * * * *", "15 3 * * *"]` after a staging lesson has gone from recording to summary with no sweep in between (watch
+`jobs_sweep` in `wrangler tail --env staging`: it should appear once an hour, and the summary should still arrive within a minute or two).
 - Local development: `npm run build:portable && npm run build:edge-assets`, put values in `apps/edge/.dev.vars`
   (gitignored), then `cd apps/edge && npx wrangler dev --local`.

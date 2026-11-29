@@ -19,9 +19,11 @@
       "name": "tutors-staging",
       // Deploying this takes over the hostname from the VPS: that is the staging cutover, never a routine deploy.
       "routes": [{ "pattern": "staging.hybridtutors.co.uk", "custom_domain": true }],
-      // Every minute: the sweep (due provider events, recording reconciliation, enqueue transcripts and summaries).
+      // Hourly: the safety net sweep (due provider events, recording reconciliation, enqueue transcripts and summaries). The work itself is
+      // started by events and timers (webhooks, finished recordings and transcripts, completed lessons, delayed queue messages), so this
+      // only finds what a lost message left behind. Production stays on the minute schedule until this has been proven on staging.
       // Daily: recording expiry. Must match DAILY_CRON in src/jobs.ts.
-      "triggers": { "crons": ["* * * * *", "15 3 * * *"] },
+      "triggers": { "crons": ["0 * * * *", "15 3 * * *"] },
       "queues": {
         "producers": [{ "binding": "JOBS", "queue": "tutors-jobs-staging" }],
         // One job per invocation keeps each well inside the 15-minute limit; max_concurrency bounds database connections.

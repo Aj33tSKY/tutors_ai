@@ -43,6 +43,8 @@ type Dependencies = {
   /** Called after a provider event is newly stored, so a host can process it at once. Failure here never fails the webhook:
    * the event is durable and the next sweep applies it. */
   onEventAccepted?: () => Promise<void>;
+  /** Called after a tutor completes a lesson, so a host can start its summary at once. Failure never fails the request. */
+  onLessonCompleted?: () => Promise<void>;
   client?: typeof requestClient; identify?: typeof identify; live?: LiveProvider | null; billing?: Billing | null; events?: EventIntake | null; verifyStripe?: StripeEventVerifier | null; chatModel?: LanguageModel; verifyLiveKit?: ((rawBody: string, authorization: string | undefined) => Promise<WebhookEvent>) | null };
 
 export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
@@ -374,7 +376,9 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     const id = uuid.parse(c.req.param("id"));
     const input = kind === "reschedule" ? rescheduleInput.parse(await c.req.json()) : kind === "cancel" ? cancelInput.parse(await c.req.json()) : {};
     const result = await c.get("client").rpc("tutor_change_lesson_v1", { p_id: id, p_kind: kind, p_input: input });
-    schedulingError(result.error); return c.json(result.data);
+    schedulingError(result.error);
+    if (kind === "complete") await dependencies.onLessonCompleted?.().catch(() => console.error(JSON.stringify({ event: "lesson_completed_notify_failed" })));
+    return c.json(result.data);
   });
   app.use("/v1/requests/*", async (c, next) => {
     const identity = await (dependencies.identify ?? identify)(c.get("client"));

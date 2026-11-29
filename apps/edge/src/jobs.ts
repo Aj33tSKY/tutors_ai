@@ -10,7 +10,7 @@ import { livekitEgress } from "../../../packages/jobs/src/livekit-egress.js";
 import { recordingStore } from "../../../packages/jobs/src/recording-store.js";
 import { expireRecordings, jobMessage, runJob, sweep, type JobClients, type JobMessage } from "../../../packages/jobs/src/runner.js";
 
-export type JobsQueue = { send(body: JobMessage): Promise<void>; sendBatch(messages: { body: JobMessage }[]): Promise<void> };
+export type JobsQueue = { send(body: JobMessage, options?: { delaySeconds?: number }): Promise<void>; sendBatch(messages: { body: JobMessage }[]): Promise<void> };
 export type JobsEnv = { JOBS?: JobsQueue };
 export type QueueMessage = { body: unknown; attempts: number; ack(): void; retry(options?: { delaySeconds?: number }): void };
 
@@ -36,7 +36,7 @@ export async function withJobsDatabase<T>(run: (pool: Pool) => Promise<T>): Prom
   finally { await pool.end().catch(() => undefined); }
 }
 
-export function jobClients(): JobClients {
+export function jobClients(env: JobsEnv = {}): JobClients {
   let store: JobClients["store"] = null;
   try { store = recordingStore(); } catch { /* R2 not configured: storage work stays switched off */ }
   return {
@@ -45,15 +45,17 @@ export function jobClients(): JobClients {
     store,
     transcription: Boolean(process.env.DEEPGRAM_API_KEY),
     summaries: aiConfigured(),
+    // Lets a job start the next one at once, or ask to be looked at again later (see packages/jobs/src/runner.ts).
+    schedule: env.JOBS ? (message, delaySeconds) => env.JOBS!.send(message, delaySeconds ? { delaySeconds } : undefined) : null,
   };
 }
 
-type Runtime = { database: typeof withJobsDatabase; clients: typeof jobClients };
+type Runtime = { database: typeof withJobsDatabase; clients: (env: JobsEnv) => JobClients };
 const realRuntime: Runtime = { database: withJobsDatabase, clients: jobClients };
 
 export async function runScheduled(cron: string, env: JobsEnv, runtime: Runtime = realRuntime) {
   await runtime.database(async (pool) => {
-    const clients = runtime.clients();
+    const clients = runtime.clients(env);
     if (cron === DAILY_CRON) { await expireRecordings(pool, clients); return; }
     await sweep(pool, clients, async (messages) => {
       if (!env.JOBS) throw new Error("The JOBS queue binding is missing");
@@ -62,12 +64,12 @@ export async function runScheduled(cron: string, env: JobsEnv, runtime: Runtime 
   });
 }
 
-export async function runQueueBatch(batch: { messages: QueueMessage[] }, runtime: Runtime = realRuntime) {
+export async function runQueueBatch(batch: { messages: QueueMessage[] }, env: JobsEnv = {}, runtime: Runtime = realRuntime) {
   for (const message of batch.messages) {
     const parsed = jobMessage.safeParse(message.body);
     if (!parsed.success) { console.error(JSON.stringify({ event: "job_message_invalid" })); message.ack(); continue; }
     try {
-      await runtime.database((pool) => runJob(pool, parsed.data, runtime.clients()));
+      await runtime.database((pool) => runJob(pool, parsed.data, runtime.clients(env)));
       message.ack();
     } catch (error) {
       // The database already counts attempts for transcription and summaries and releases their claims; this retry only
