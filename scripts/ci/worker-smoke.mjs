@@ -53,7 +53,10 @@ try {
   check("static shell served", page.status === 200 && (await page.text()).includes("<html"));
   check("static files carry the security headers", page.headers.get("x-frame-options") === "DENY" && page.headers.get("strict-transport-security") !== null);
   check("unknown page gets the app shell", (await fetch(`${base}/some/client/route`)).status === 200);
-  check("missing file is a real 404", (await fetch(`${base}/assets/does-not-exist.js`)).status === 404);
+  // Static assets answer deep links with the app shell themselves (assets `not_found_handling: single-page-application`), so a visit to
+  // /pricing does not run the Worker. The local runtime serves the shell for every unknown path, so "a missing script is a real 404"
+  // cannot be asserted here; the release workflow checks it against the deployed site, where Cloudflare only does this for navigations.
+  check("browser navigation to an unknown page gets the app shell", (await fetch(`${base}/some/client/route`, { headers: { "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document", Accept: "text/html" } })).status === 200);
   check("POST to a static path is 405, not an exception", (await fetch(`${base}/graphql`, { method: "POST", body: "{}" })).status === 405);
 
   // Stripe: an event type the app ignores is acknowledged only after its signature verifies (async Web Crypto on Workers).

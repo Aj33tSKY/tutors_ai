@@ -20,7 +20,10 @@ const titleOf = (metadata: { title?: unknown }, fallback: string) => `${typeof m
 export function LandingPage() {
   useTitle("Hybridtutors — A-Level STEM Tutoring, Grounded in Every Session");
   // A catalogue outage must not take the landing page down: it simply shows no tutors.
-  const tutors = useQuery({ queryKey: ["featured-tutors"], queryFn: async () => (await api.publicTutors("")).tutors.slice(0, 6), staleTime: 60_000, initialData: window.__PUBLIC_DATA__?.catalogue?.tutors.slice(0, 6) });
+  // The prerendered page already carries these tutors, and the showcase is not worth an API request on every visit (each one runs the
+  // Worker): trust the embedded copy until the next release. Without one, fetch once. The catalogue and profile pages do revalidate.
+  const embedded = window.__PUBLIC_DATA__?.catalogue?.tutors.slice(0, 6);
+  const tutors = useQuery({ queryKey: ["featured-tutors"], queryFn: async () => (await api.publicTutors("")).tutors.slice(0, 6), staleTime: embedded ? Infinity : 60_000, refetchOnWindowFocus: false, initialData: embedded });
   return <><Hero/><LearningConnection/><FeatureShowcase/><TutorShowcase tutors={tutors.data ?? []}/><HowItWorks/><CtaSection/></>;
 }
 export function PricingPage() { useTitle(titleOf(pricing, "Pricing")); return <PricingContent/>; }

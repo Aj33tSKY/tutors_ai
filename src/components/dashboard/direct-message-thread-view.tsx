@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileText, ImageIcon, Paperclip, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { usePolling } from "@/lib/use-polling";
 import { ATTACHMENT_ACCEPT, ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, MAX_MESSAGE_CHARACTERS, type MessagePage, type ThreadMessage } from "../../../packages/contracts/src/messaging";
 
 export type DisplayMessage = ThreadMessage;
@@ -13,7 +14,9 @@ export type MessageTransport = {
   newer(after: string | null): Promise<DisplayMessage[]>;
   older(before: string): Promise<MessagePage>;
 };
-const POLL_MS = 5000;
+// Every poll is an API request: 5 s while messages are flowing, easing to 30 s in a quiet thread, and none while the tab is hidden.
+const POLL_INITIAL_MS = 5000;
+const POLL_MAX_MS = 30000;
 const allowedTypes = new Set<string>(ATTACHMENT_TYPES);
 
 function merge(current: DisplayMessage[], incoming: DisplayMessage[]) {
@@ -45,17 +48,13 @@ export function DirectMessageThreadView({
   const latest = useRef<string | null>(initialMessages.at(-1)?.created_at ?? null);
   useEffect(() => { latest.current = messages.at(-1)?.created_at ?? null; }, [messages]);
 
-  const refresh = useCallback(async () => {
-    try { const incoming = await transport.newer(latest.current); if (incoming.length) setMessages((current) => merge(current, incoming)); }
-    catch { /* A missed poll is retried on the next tick; the thread stays usable. */ }
-  }, [transport]);
-  useEffect(() => {
-    // Hidden tabs stop polling and catch up as soon as they are visible again.
-    const tick = () => { if (document.visibilityState === "visible") void refresh(); };
-    const timer = window.setInterval(tick, POLL_MS);
-    document.addEventListener("visibilitychange", tick);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
-  }, [refresh]);
+  const { reset: pollSoon } = usePolling(async () => {
+    try {
+      const incoming = await transport.newer(latest.current);
+      if (incoming.length) { setMessages((current) => merge(current, incoming)); return true; }
+    } catch { /* A missed poll is retried on the next tick; the thread stays usable. */ }
+    return false;
+  }, { initialMs: POLL_INITIAL_MS, maxMs: POLL_MAX_MS });
 
   async function loadOlder() {
     const oldest = messages[0]?.created_at;
@@ -81,6 +80,7 @@ export function DirectMessageThreadView({
     try {
       const message = await transport.send({ body: trimmed, file });
       setMessages((current) => merge(current, [message]));
+      pollSoon(); // a reply is likely soon
       setBody("");
       setFile(null);
     } catch (caught) {

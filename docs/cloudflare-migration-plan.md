@@ -1,7 +1,7 @@
 # Cloudflare migration plan
 
 Status: **approved 16 November 2026.** Spike, phase B (refactor) and the phase C staging cutover are done; staging has run on the
-Worker since 19 November 2026. Open: real-call acceptance and an observation window, then phase A prerequisites for production. Operations: [cloudflare-deployment.md](cloudflare-deployment.md).
+Worker since 19 November 2026. **Production went live on 29 November 2026** (phase D) at `https://hybridtutors.co.uk` on the Supabase Free plan with a shared video server. Open: an observation window on both environments, the request-budget work (backlog), Stripe live mode, and phase E retirement. Operations: [cloudflare-deployment.md](cloudflare-deployment.md).
 
 Evidence for every claim below is in `docs/cloudflare-spike.md` on draft PR #69 (branch `spike/cloudflare-workers`),
 which also holds the spike code (`apps/edge/`). Read it before changing any of the decisions here.
@@ -81,10 +81,10 @@ Each of these was measured; none is visible from reading the code.
       secret key acts as service_role and bypasses RLS.
 - [x] Statement timeouts set on the `tutors_events` (5 s) and `tutors_worker` (60 s) roles in the release grant step.
       Still to verify through the pooler after the first release that runs it.
-- [ ] Workers Paid plan on the Cloudflare account.
-- [ ] Custom SMTP for Supabase Auth. **Proven necessary on 19 November:** the built-in sender allowed two confirmation emails, then
+- [x] Workers Paid plan on the Cloudflare account.
+- [x] Custom SMTP for Supabase Auth (Resend, domain verified; done on both projects). **Proven necessary on 19 November:** the built-in sender allowed two confirmation emails, then
       answered `over_email_send_rate_limit` to everyone else for the next hour. Needs a sending domain (SPF/DKIM records) and a provider account.
-- [ ] A paid Supabase plan (and compute size) chosen for production.
+- [x] Production plan chosen: **Free** for the first few users (decided 28 November). Upgrade to Pro in place when there are real users; the free plan has no backups, so `backup-database.yml` makes encrypted nightly dumps to R2.
 
 ### B. Refactor (step 2, code only) — done
 
@@ -136,8 +136,13 @@ the worker earlier would have stopped staging's transcripts and summaries before
 
 ### D. Production
 
-- [ ] Production Supabase plan and secrets; production hostname and DNS; webhook switches; observe; keep the previous
+- [x] Production Supabase project (`tutors_ai`, empty), secrets, hostname (`hybridtutors.co.uk`, `www` redirects) and DNS: released 29 November 2026
+      (run 46267283766), job owner handed over to `worker`, Stripe webhooks (sandbox) pointing at the live domain.
+- [x] Shared Hetzner LiveKit server with separate production keys and a dedicated webhook key.
+- [x] `hello@hybridtutors.co.uk` forwarding (Cloudflare Email Routing) and nightly encrypted database backups.
+- [ ] Real sign-up, lesson and card on the live domain; first admin; observe for several days; keep the previous
       path available until the rollback window closes.
+- [ ] Stripe live mode (founder), then live webhook endpoints and a restricted key.
 
 ### E. Retire (step 4)
 
@@ -156,9 +161,10 @@ unchanged. Queues and Cron Triggers are included at this volume.
 
 ## Open decisions
 
-- Production Supabase plan and compute size (connection limits rise only with compute size).
-- Production hostname, and when to delete the Oracle staging VM (after phase C).
+- When to upgrade production Supabase from Free to Pro, and its compute size (connection limits rise only with compute size).
+- When to add a second, production-only video server (planned after about five users), and when to delete the Oracle VMs (phase E).
 - Deepgram callback mode (no waiting) or the current synchronous call inside a Queue job.
+- How far to cut Worker requests (see backlog, "Request budget on Workers").
 
 ## Temporary resources to remove
 

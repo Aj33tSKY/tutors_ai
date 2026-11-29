@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LiveKitRoom, VideoConference, useRoomContext } from "@livekit/components-react";
 import { ConnectionState, Room, RoomEvent, type RoomOptions } from "livekit-client";
 import "@livekit/components-styles";
+import { usePolling } from "@/lib/use-polling";
 import { Check, LoaderCircle, Maximize2, Minimize2, Play, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -90,24 +91,12 @@ export function VideoRoom({
     else await roomRef.current?.requestFullscreen?.();
   }
 
-  useEffect(() => {
-    if (isTutor || joined) return;
-    let active = true;
-    const checkTutorPresence = async () => {
-      try {
-        const present = await presenceAction(bookingId);
-        if (active) setTutorPresent(present);
-      } catch {
-        // Keep the waiting state and retry on the next poll.
-      }
-    };
-    void checkTutorPresence();
-    const interval = window.setInterval(checkTutorPresence, 2_500);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-    };
-  }, [bookingId, isTutor, joined, presenceAction]);
+  // Before joining, a student learns the tutor has arrived. Stops once the tutor is seen (joining does not need it kept fresh), pauses
+  // while the tab is hidden, and slows from 2.5 s to 10 s while the tutor is absent: every poll is an API request.
+  usePolling(async () => {
+    try { const present = await presenceAction!(bookingId); setTutorPresent(present); return present; }
+    catch { return false; /* keep the waiting state and retry */ }
+  }, { enabled: !isTutor && !joined && !tutorPresent && Boolean(presenceAction), immediate: true, initialMs: 2_500, maxMs: 10_000 });
 
   async function joinAsTutor(withRecording: boolean) {
     setJoining(true);

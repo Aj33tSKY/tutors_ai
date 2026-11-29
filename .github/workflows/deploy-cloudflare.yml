@@ -217,6 +217,16 @@ jobs:
             --var "NEXT_PUBLIC_SUPABASE_ANON_KEY:$PUBLIC_SUPABASE_ANON_KEY"
       - name: Check the public site
         run: bash scripts/ci/smoke-check-deployment.sh "$SITE_URL" /health/ready
+      - name: Check that static routing behaves
+        # Deep links are answered by the static assets without running the Worker (single-page-application fallback), which must
+        # only happen for browser navigations. A request for a missing script has to stay a 404, or a stale tab would be handed HTML.
+        # A warning until this has been seen to hold on the real platform; then make it an error.
+        run: |
+          code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Mode: no-cors' -H 'Sec-Fetch-Dest: script' "$SITE_URL/assets/does-not-exist.js")"
+          nav="$(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' "$SITE_URL/some/client/route")"
+          echo "missing script: $code (want 404); navigation to an unknown page: $nav (want 200)"
+          [ "$code" = 404 ] || echo "::warning::A missing script answered $code instead of 404."
+          [ "$nav" = 200 ] || { echo "::error::Navigation to an unknown page answered $nav; deep links are broken."; exit 1; }
       - name: Record what was released
         if: needs.preflight.outputs.environment == 'production'
         env:

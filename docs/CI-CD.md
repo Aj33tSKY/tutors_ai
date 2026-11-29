@@ -1,5 +1,7 @@
 # CI/CD and environment promotion plan
 
+> **Status 29 November 2026.** Both environments now deploy through `.github/workflows/deploy-cloudflare.yml` (staging on every merge to `main`, production by manual dispatch with the typed confirmation). The Vercel-specific sections below describe the retired path; see [cloudflare-deployment.md](cloudflare-deployment.md) and [launch-guide.md](launch-guide.md) for what is current. Nightly database backups: `backup-database.yml`; keep-alive and uptime check: `keepalive.yml`.
+
 This runbook describes how changes should move from development to production for the Tutors app. For the day-to-day version — which branch to start from, where to open a pull request, how to write a migration — see [development-workflow.md](development-workflow.md); this document is the infrastructure behind it. It separates application deployment (Vercel) from database deployment (Supabase), and keeps production changes reviewed and gated.
 
 ## Recommended target workflow
