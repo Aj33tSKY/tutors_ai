@@ -13,12 +13,13 @@
   #stage { position: relative; width: 720px; height: 720px; overflow: hidden; background: #e9e6f3; color: var(--ink); font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .tile { position: absolute; top: 14px; bottom: 14px; width: 341px; border-radius: 24px; overflow: hidden; background: #d9d4ea; }
   .tile.l { left: 14px; } .tile.r { right: 14px; }
-  .tile .pic { position: absolute; inset: -40px; background-size: cover; filter: blur(28px) saturate(.8) brightness(1.3) contrast(.82); }
-  .tile .wash { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.46) 0%, rgba(255,255,255,.22) 48%, rgba(70,48,150,.2) 100%), rgba(124, 92, 245, .1); }
+  .tile .pic { position: absolute; inset: -30px; background-size: auto 100%; background-repeat: no-repeat; background-position: 100% 50%; filter: blur(5px) saturate(.98) brightness(1.05) contrast(.97); }
+  .tile .wash { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 34%, rgba(60,40,140,.22) 100%), rgba(124, 92, 245, .06); }
   .tile .ring { position: absolute; inset: 0; border-radius: 24px; box-shadow: inset 0 0 0 0 var(--violet); }
   .glass { background: rgba(255, 255, 255, .8); border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 1px 2px rgba(40, 24, 100, .08), 0 14px 34px -12px rgba(40, 24, 100, .28); }
   .top { position: absolute; left: 52px; top: 40px; display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 550; letter-spacing: -.005em; }
-  .top .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0524d; } .top .sub { color: var(--faint); font-weight: 450; }
+  .top .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0524d; }
+  .top .dot.pulse { box-shadow: 0 0 0 0 rgba(224, 82, 77, .5); } .top .sub { color: var(--faint); font-weight: 450; }
   .name { position: absolute; bottom: 194px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border-radius: 999px; font-size: 13px; font-weight: 550; }
   .name svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .name.l { left: 52px; } .name.r { right: 52px; }
@@ -44,7 +45,7 @@
 <div id="stage">
   <div class="tile l"><div class="pic" id="picL"></div><div class="wash"></div><div class="ring" id="ringL"></div></div>
   <div class="tile r"><div class="pic" id="picR"></div><div class="wash"></div><div class="ring" id="ringR"></div></div>
-  <div class="top glass"><span class="dot"></span>Live lesson <span class="sub" id="subj"></span></div>
+  <div class="top glass"><span class="dot pulse" id="rec"></span>Live lesson <span class="sub" id="subj"></span></div>
   <div class="name glass l" id="nameL"></div><div class="name glass r" id="nameR"></div>
   <div class="bars l" id="barsL"></div><div class="bars r" id="barsR"></div>
   <div class="insight glass l" id="insL"></div><div class="insight glass r" id="insR"></div>
@@ -66,8 +67,8 @@ let D = null, speech = null;
 function build(data) {
   D = data.lesson; speech = data.speech;
   const bg = (path) => `url("../../public/images/marketing/${path}")`;
-  document.getElementById("picL").style.backgroundImage = bg("learning-together.webp"); document.getElementById("picL").style.backgroundPosition = "86% 38%";
-  document.getElementById("picR").style.backgroundImage = bg("revision-moment.webp"); document.getElementById("picR").style.backgroundPosition = "76% 42%";
+  document.getElementById("picL").style.backgroundImage = bg("learning-together.webp");   // the tutor sits at the right of this photograph
+  document.getElementById("picR").style.backgroundImage = bg("revision-moment.webp"); document.getElementById("picR").style.backgroundPosition = "90% 50%";   // the student sits a little left of the right edge
   document.getElementById("subj").textContent = D.subject;
   document.getElementById("nameL").innerHTML = `${MIC}${D.tutorName}`; document.getElementById("nameR").innerHTML = `${MIC}Student`;
   for (const side of ["L", "R"]) document.getElementById("bars" + side).innerHTML = Array.from({ length: BARS }, () => "<i></i>").join("");
@@ -93,16 +94,19 @@ window.setLesson = build;
 window.render = function (t) {
   t = ((t % 12) + 12) % 12;
   const clear = 1 - smooth(clamp((t - CLEAR[0]) / (CLEAR[1] - CLEAR[0])));
-  // A slow drift of the camera, closing the loop at t = 12.
-  const drift = Math.sin((2 * Math.PI * t) / 12);
-  document.getElementById("picL").style.transform = `translate(${(drift * 6).toFixed(2)}px, ${(drift * -3).toFixed(2)}px) scale(${(1.04 + 0.01 * drift).toFixed(4)})`;
-  document.getElementById("picR").style.transform = `translate(${(drift * -6).toFixed(2)}px, ${(drift * 3).toFixed(2)}px) scale(${(1.04 - 0.01 * drift).toFixed(4)})`;
   const tu = clamp((t - TUTOR[0]) / (TUTOR[1] - TUTOR[0])), su = clamp((t - STUDENT[0]) / (STUDENT[1] - STUDENT[0]));
   const tSpeaking = t >= TUTOR[0] && t <= TUTOR[1], sSpeaking = t >= STUDENT[0] && t <= STUDENT[1];
   const tGate = smooth(clamp((t - TUTOR[0]) / 0.25)) * (1 - smooth(clamp((t - TUTOR[1]) / 0.25))), sGate = smooth(clamp((t - STUDENT[0]) / 0.25)) * (1 - smooth(clamp((t - STUDENT[1]) / 0.25)));
   document.getElementById("barsL").classList.toggle("idle", tGate < 0.05); document.getElementById("barsR").classList.toggle("idle", sGate < 0.05);
   drawBars(document.getElementById("barsL"), 0.02 + 0.98 * tGate * (tSpeaking ? level("tutor", tu) : 0), t, 0);
   drawBars(document.getElementById("barsR"), 0.02 + 0.98 * sGate * (sSpeaking ? level("student", su) : 0), t, 2.4);
+  const w = (k, ph) => Math.sin((2 * Math.PI * t * k) / 12 + ph);   // k whole cycles per loop, so t = 12 matches t = 0
+  const lt = tGate * (tSpeaking ? level("tutor", tu) : 0), ls = sGate * (sSpeaking ? level("student", su) : 0);
+  const cam = (ph, amp) => ({ x: amp * (w(1, ph) * 1.0 + w(3, ph + 1.3) * 0.45 + w(7, ph + 2.1) * 0.16), y: amp * (w(2, ph + 0.7) * 0.7 + w(5, ph + 2.6) * 0.3), r: 0.5 * (w(2, ph + 0.2) * 0.7 + w(5, ph) * 0.3) });
+  const cL = cam(0, 6), cR = cam(2.2, 6);
+  document.getElementById("picL").style.transform = `translate(${cL.x.toFixed(2)}px, ${cL.y.toFixed(2)}px) rotate(${cL.r.toFixed(3)}deg) scale(${(1.0 + 0.012 * tGate + 0.03 * lt).toFixed(4)})`;
+  document.getElementById("picR").style.transform = `translate(${cR.x.toFixed(2)}px, ${cR.y.toFixed(2)}px) rotate(${cR.r.toFixed(3)}deg) scale(${(1.0 + 0.012 * sGate + 0.03 * ls).toFixed(4)})`;
+  const rec = document.getElementById("rec"); const pulse = 0.5 + 0.5 * Math.sin((2 * Math.PI * t * 8) / 12); rec.style.opacity = (0.55 + 0.45 * pulse).toFixed(3); rec.style.boxShadow = `0 0 0 ${(6 * pulse).toFixed(2)}px rgba(224, 82, 77, ${(0.28 * (1 - pulse)).toFixed(3)})`;
   document.getElementById("ringL").style.boxShadow = `inset 0 0 0 ${(4 * tGate).toFixed(2)}px rgba(101, 53, 219, ${(0.9 * tGate).toFixed(3)})`;
   document.getElementById("ringR").style.boxShadow = `inset 0 0 0 ${(4 * sGate).toFixed(2)}px rgba(14, 165, 233, ${(0.9 * sGate).toFixed(3)})`;
   // Live transcription: the tutor's turn, then the student's replaces it.

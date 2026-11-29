@@ -29,11 +29,14 @@ use with the demo playing, against ~68% for the live canvas demo in the hero.
 ## The hero video call
 
 `scripts/demo/hero-call.html`, rendered as `hero-call` (720 x 720 CSS px, square so a wider or narrower slot can crop the sides; the
-important elements sit at least 52 px from the edges). A tutor and a student on a video call, deliberately blurred out (the two
-photographs in `public/images/marketing` at 28 px blur, washed lilac), with simple bar waveforms driven by the app's real speech-energy data
+important elements sit at least 52 px from the edges). A tutor and a student on a video call, softened rather than hidden (the two
+photographs in `public/images/marketing`, framed on the person, at 5 px blur with a light lilac wash, so you can see who is doing what), with simple bar waveforms driven by the app's real speech-energy data
 for the same lesson, live transcription with the key moment highlighted, the insight cards the lesson produces, and a "saved to your lesson
 memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible, pause button, reduced-motion poster).
-It fills the right half of the hero on desktop and sits square under the copy when the hero stacks.
+It is shown whole at every width (`object-fit: contain` on a panel in the video's own lilac, so a wide monitor never crops the top and bottom) and sits square under the copy when the hero stacks.
+The photographs are stills, so the life is added in the scene: handheld camera movement, the speaker's tile pushing in with their voice
+(real speech energy), and a pulsing recording dot, all periodic so the loop closes. Real footage would be better still; the scene can take it
+(extract frames with ffmpeg and use them as the tile backgrounds).
 
 ## Rendering
 
