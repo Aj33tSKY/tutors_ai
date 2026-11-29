@@ -67,13 +67,15 @@ What costs requests today:
 - **Client polling during lessons**, the largest source: the lobby refreshes every 5 s, tutor presence is checked every 2.5 s, and each open message thread polls every 5 s. One person waiting an hour can make 1,000-1,500 requests.
 - **Revalidation of prerendered pages.** Once prerendered, each home or tutor page view still calls the API to check for withdrawn tutors.
 
-Proposed, in order of value (none done yet):
+Done in the request-budget change (branch `perf/request-budget`):
 
-1. Set `PRODUCTION_PRERENDER_API_ORIGIN=https://hybridtutors.co.uk` (and the staging equivalent) so marketing, tutor and legal pages are static files. Pages only change on release, so add a small workflow to rebuild the static pages when a tutor is approved or withdrawn (or nightly).
-2. Set the assets option `not_found_handling` to `"single-page-application"` so deep links get the app shell without running the Worker, and move the `www` to bare-domain redirect to a Cloudflare Redirect Rule (the Worker no longer sees those requests).
-3. Make polling cheaper: pause when the tab is hidden, back off (2.5 s to 15 s) while nothing changes, and stop once the lesson is joined.
-4. Only revalidate prerendered data on the catalogue and profile pages, not on every marketing page view.
-5. Keep the minute cron until volumes justify 5 minutes.
+1. **Prerendering is on** for both environments (`PRODUCTION_PRERENDER_API_ORIGIN`, `STAGING_PRERENDER_API_ORIGIN`): marketing, tutor and legal pages are static files, and the release fails if the prerender fails. The pages only change on a release, so after approving or withdrawing a tutor, rerun **Deploy to Cloudflare** to refresh them (a withdrawn tutor's page is also marked noindex once a browser sees it gone). An automatic refresh is not built: production releases stay a human decision.
+2. **Deep links no longer run the Worker.** Assets use `not_found_handling: "single-page-application"`, so a browser navigation to `/login` or `/dashboard` gets the app shell from the static layer. The release checks it on the deployed site (a missing script must still 404: a warning until seen to hold on the real platform; the local runtime serves the shell for everything, so the Worker smoke test cannot assert it).
+3. **`www` redirects at the edge.** A Cloudflare Redirect Rule ("Redirect from WWW to root": `https://www.*` to `https://${1}`, 301) sends those requests away before they reach the Worker. It is a zone setting, not code; recreate it if the zone is rebuilt. The Worker keeps its own redirect as a fallback.
+4. **Polling is polite** (`src/lib/polling.ts`, `use-polling.ts`, tested in `tests/portable/polling.test.ts`): nothing runs while the tab is hidden; the lobby backs off from 5 s to 15 s, the pre-join presence check from 2.5 s to 10 s and stops once the tutor is seen, and message threads from 5 s to 30 s, resetting when messages arrive or one is sent.
+5. **The landing page trusts its embedded tutors** instead of calling the API on every visit; the catalogue and profile pages still revalidate.
+
+Still open: the minute cron (below, being reviewed).
 
 ## Application test coverage
 
