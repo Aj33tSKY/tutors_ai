@@ -1,0 +1,53 @@
+[
+  {
+    "id": "physics",
+    "tab": "Physics",
+    "tabNote": "Magnetic force",
+    "subject": "A-Level Physics",
+    "tutorName": "Mr. Johnson",
+    "tutor": "The magnetic force changes direction, not the particle's speed.",
+    "student": "Oh, so it can accelerate without getting any faster!",
+    "evidence": "accelerate without getting any faster",
+    "reviewLabel": "Key breakthrough",
+    "review": "The student expresses the distinction in their own words, showing understanding in this example.",
+    "approach": "Reframing the idea",
+    "memory": ["Magnetic force changes direction, not speed", "You explained it in your own words", "Next: practise F = qvB on two questions"],
+    "chipsA": [["target", "Topic", "Magnetic force"], ["book", "Level", "A-Level Physics"], ["check", "Goal", "Exam-style practice"], ["bulb", "Last time", "Circular motion"], ["mic", "Recording", "With consent"], ["phone", "Tutor", "Mr. Johnson"], ["book", "Notes", "Saving as you talk"], ["target", "Focus", "Speed vs velocity"]],
+    "chipsB": [["bulb", "Teaching approach", "Reframing the idea"], ["check", "Key breakthrough", "In their own words"], ["target", "Concept", "Acceleration"], ["bulb", "Misconception", "Faster = accelerating"], ["book", "Linked to", "Circular motion"], ["check", "Confidence", "Growing"], ["target", "Next step", "F = qvB practice"], ["book", "Evidence", "38 seconds in"]],
+    "chipsC": [["check", "Summary", "Saved"], ["book", "Flashcards", "6 created"], ["bulb", "Revision chat", "Ready to ask"], ["target", "Next lesson", "Thursday 4:30"], ["check", "Homework", "2 questions"], ["book", "Transcript", "Searchable"], ["target", "Progress", "Up this month"], ["bulb", "Memory", "Remembers this"]]
+  },
+  {
+    "id": "maths",
+    "tab": "Maths",
+    "tabNote": "Differentiation",
+    "subject": "A-Level Maths",
+    "tutorName": "Ms. Okafor",
+    "tutor": "Now try differentiating x cubed without any hints.",
+    "student": "Three x squared. Multiply by the power, then subtract one.",
+    "evidence": "Multiply by the power",
+    "reviewLabel": "What went well",
+    "review": "The student gives the correct derivative and explains the rule, without a hint in this turn.",
+    "approach": "Removing the scaffold",
+    "memory": ["Power rule: multiply by the power, subtract one", "You explained the rule without a hint", "Next: worded rate-of-change questions"],
+    "chipsA": [["target", "Topic", "Differentiation"], ["book", "Level", "A-Level Maths"], ["check", "Goal", "Worded questions"], ["bulb", "Last time", "Gradients"], ["mic", "Recording", "With consent"], ["phone", "Tutor", "Ms. Okafor"], ["book", "Notes", "Saving as you talk"], ["target", "Focus", "The power rule"]],
+    "chipsB": [["bulb", "Teaching approach", "Removing the scaffold"], ["check", "What went well", "Explained the method"], ["target", "Concept", "Power rule"], ["bulb", "Watch for", "Negative powers"], ["book", "Linked to", "Gradients"], ["check", "Confidence", "Growing"], ["target", "Next step", "Worded questions"], ["book", "Evidence", "52 seconds in"]],
+    "chipsC": [["check", "Summary", "Saved"], ["book", "Flashcards", "5 created"], ["bulb", "Revision chat", "Ready to ask"], ["target", "Next lesson", "Friday 5:00"], ["check", "Homework", "4 questions"], ["book", "Transcript", "Searchable"], ["target", "Progress", "Up this month"], ["bulb", "Memory", "Remembers this"]]
+  },
+  {
+    "id": "chemistry",
+    "tab": "Chemistry",
+    "tabNote": "Units and calculations",
+    "subject": "A-Level Chemistry",
+    "tutorName": "Dr. Hughes",
+    "tutor": "Your calculation is right. What is missing from the final answer?",
+    "student": "The units. It should be moles per litre.",
+    "evidence": "The units",
+    "reviewLabel": "What went well",
+    "review": "The student supplies the missing units after a prompt. Checking units is a useful final step.",
+    "approach": "Checking exam technique",
+    "memory": ["Always finish with the units: mol per litre", "You spotted the omission after one prompt", "Next: titration calculations, with units"],
+    "chipsA": [["target", "Topic", "Concentration"], ["book", "Level", "A-Level Chemistry"], ["check", "Goal", "Exam technique"], ["bulb", "Last time", "Moles"], ["mic", "Recording", "With consent"], ["phone", "Tutor", "Dr. Hughes"], ["book", "Notes", "Saving as you talk"], ["target", "Focus", "Final answers"]],
+    "chipsB": [["bulb", "Teaching approach", "Checking technique"], ["check", "What went well", "Spotted the omission"], ["target", "Concept", "Units"], ["bulb", "Watch for", "Millilitres first?"], ["book", "Linked to", "Moles"], ["check", "Confidence", "Steady"], ["target", "Next step", "Titration sums"], ["book", "Evidence", "41 seconds in"]],
+    "chipsC": [["check", "Summary", "Saved"], ["book", "Flashcards", "6 created"], ["bulb", "Revision chat", "Ready to ask"], ["target", "Next lesson", "Monday 4:00"], ["check", "Homework", "3 questions"], ["book", "Transcript", "Searchable"], ["target", "Progress", "Up this month"], ["bulb", "Memory", "Remembers this"]]
+  }
+]

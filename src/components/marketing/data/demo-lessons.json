@@ -1,0 +1,47 @@
+[
+ {
+  "id": "physics",
+  "tab": "Physics",
+  "tabNote": "Magnetic force",
+  "subject": "A-Level Physics",
+  "tutorName": "Mr. Johnson",
+  "tutor": "The magnetic force changes direction, not the particle's speed.",
+  "student": "Oh, so it can accelerate without getting any faster!",
+  "review": "The student expresses the distinction in their own words, showing understanding in this example.",
+  "memory": [
+   "Magnetic force changes direction, not speed",
+   "You explained it in your own words",
+   "Next: practise F = qvB on two questions"
+  ]
+ },
+ {
+  "id": "maths",
+  "tab": "Maths",
+  "tabNote": "Differentiation",
+  "subject": "A-Level Maths",
+  "tutorName": "Ms. Okafor",
+  "tutor": "Now try differentiating x cubed without any hints.",
+  "student": "Three x squared. Multiply by the power, then subtract one.",
+  "review": "The student gives the correct derivative and explains the rule, without a hint in this turn.",
+  "memory": [
+   "Power rule: multiply by the power, subtract one",
+   "You explained the rule without a hint",
+   "Next: worded rate-of-change questions"
+  ]
+ },
+ {
+  "id": "chemistry",
+  "tab": "Chemistry",
+  "tabNote": "Units and calculations",
+  "subject": "A-Level Chemistry",
+  "tutorName": "Dr. Hughes",
+  "tutor": "Your calculation is right. What is missing from the final answer?",
+  "student": "The units. It should be moles per litre.",
+  "review": "The student supplies the missing units after a prompt. Checking units is a useful final step.",
+  "memory": [
+   "Always finish with the units: mol per litre",
+   "You spotted the omission after one prompt",
+   "Next: titration calculations, with units"
+  ]
+ }
+]

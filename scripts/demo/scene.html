@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+  The lesson demo scene. Everything on screen is a pure function of time: window.render(t) positions every chip, swaps the card's
+  face, types its words and sets the motion blur, so scripts/demo/render.mjs can draw it frame by frame and encode a video.
+  Light theme. 1280 x 480 CSS px (rendered at 2x). The loop is seamless: t = 12 draws exactly what t = 0 draws.
+-->
+<style>
+  @font-face { font-family: "Geist Variable"; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --ink: #17122b; --muted: #6b6680; --faint: #8a859b; --violet: #6535db; --violet-deep: #4c16ca; --tint: #efeaff; }
+  html, body { margin: 0; background: transparent; }
+  #stage { position: relative; width: 1280px; height: 480px; overflow: hidden; border-radius: 28px; color: var(--ink);
+    font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background: radial-gradient(ellipse 60% 70% at 50% 46%, #fbfaff 0%, #f1f0f9 62%, #e9e8f3 100%); }
+  .chip { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 11px; padding: 10px 20px 10px 11px; border-radius: 16px;
+    background: rgba(255, 255, 255, .94); box-shadow: 0 1px 2px rgba(40, 24, 100, .07), 0 8px 22px -8px rgba(40, 24, 100, .16); white-space: nowrap; }
+  .chip .ic { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--violet); display: grid; place-items: center; flex: none; }
+  .chip .ic svg, .head .ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chip b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; }
+  .chip span.s { display: block; font-size: 13px; color: var(--muted); line-height: 1.25; }
+  #card { position: absolute; left: 420px; top: 112px; width: 440px; height: 258px; border-radius: 22px; background: #fff;
+    box-shadow: 0 1px 3px rgba(40, 24, 100, .08), 0 30px 60px -18px rgba(40, 24, 100, .26); will-change: transform; }
+  .face { position: absolute; inset: 0; padding: 22px 26px 0; }
+  .head { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
+  .head .ic { width: 28px; height: 28px; border-radius: 9px; background: var(--tint); color: var(--violet); display: grid; place-items: center; }
+  .head .sub { font-weight: 450; color: var(--faint); }
+  .head .right { margin-left: auto; font-size: 13px; font-weight: 450; color: var(--faint); display: flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0524d; }
+  .lab { margin-top: 15px; font-size: 12.5px; color: var(--faint); font-weight: 500; letter-spacing: .01em; }
+  .line { margin-top: 3px; font-size: 17.5px; line-height: 1.32; letter-spacing: -.012em; font-weight: 450; }
+  .line .w { display: inline; }
+  .hl { background: linear-gradient(var(--tint), var(--tint)) 0 88% / 0% 78% no-repeat; border-radius: 4px; box-decoration-break: clone; color: var(--violet-deep); font-weight: 520; }
+  .note { margin-top: 12px; font-size: 14.5px; line-height: 1.45; color: var(--muted); letter-spacing: -.005em; }
+  .pill { position: absolute; left: 26px; bottom: 22px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: var(--tint); color: var(--violet-deep); font-size: 13px; font-weight: 550; }
+  .pill.solid { background: var(--violet); color: #fff; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--violet); display: inline-block; }
+  .bullet { display: flex; gap: 11px; align-items: flex-start; margin-top: 13px; font-size: 16px; line-height: 1.35; letter-spacing: -.01em; font-weight: 450; }
+  .bullet .tick { flex: none; width: 22px; height: 22px; margin-top: 0; border-radius: 50%; background: var(--tint); color: var(--violet); display: grid; place-items: center; }
+  .bullet .tick svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<div id="stage"><div id="chips"></div><div id="card"></div></div>
+<svg width="0" height="0" style="position:absolute"><defs id="filters"></defs></svg>
+<script>
+const ICONS = {
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  check: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0"/><path d="M12 19v3"/>',
+  tick: '<path d="M20 6 9 17l-5-5"/>',
+};
+const svg = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+const SLOTS = [[30, 26], [330, 46], [690, 24], [1085, 44], [60, 402], [390, 420], [720, 400], [1100, 418]];
+const TRAVEL = 1800;
+const PHASES = { S1: [0, 4.4], T1: [4.4, 5.3], S2: [5.3, 8.6], T2: [8.6, 9.5], S3: [9.5, 11.3], T3: [11.3, 12.0] };
+const SWAPS = { T1: [4.66, 5.04], T2: [8.86, 9.24], T3: [11.46, 11.84] };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const inCubic = (u) => u * u * u, outCubic = (u) => 1 - Math.pow(1 - u, 3), smooth = (u) => u * u * (3 - 2 * u);
+let L = null, chipEls = [], faces = {}, nFilter = 0;
+
+function build(lesson) {
+  L = lesson; chipEls = []; document.getElementById("chips").innerHTML = ""; document.getElementById("filters").innerHTML = "";
+  ["chipsA", "chipsB", "chipsC"].forEach((key, set) => L[key].forEach(([icon, title, sub], i) => {
+    const el = document.createElement("div"); el.className = "chip";
+    el.innerHTML = `<div class="ic">${svg(icon)}</div><div><b>${title}</b><span class="s">${sub}</span></div>`;
+    const id = "mb" + nFilter++; document.getElementById("filters").insertAdjacentHTML("beforeend", `<filter id="${id}" x="-60%" y="-20%" width="220%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>`);
+    document.getElementById("chips").appendChild(el); chipEls.push({ el, set, i, filter: document.querySelector(`#${id} feGaussianBlur`), id });
+  }));
+  const words = (text, cls = "") => text.split(" ").map((w) => `<span class="w ${cls}">${w} </span>`).join("");
+  const ev = L.student.indexOf(L.evidence);
+  const quote = ev < 0 ? L.student : `${L.student.slice(0, ev)}<span class="hl">${L.evidence}</span>${L.student.slice(ev + L.evidence.length)}`;
+  document.getElementById("card").innerHTML = `
+    <div class="face" id="f1"><div class="head"><div class="ic">${svg("phone")}</div>Live lesson <span class="sub">${L.subject}</span><div class="right"><span class="dot"></span>Recording</div></div>
+      <div class="lab">Tutor · ${L.tutorName}</div><div class="line" id="tw">${words(L.tutor)}</div>
+      <div class="lab" id="slab" style="margin-top:12px">Student</div><div class="line" id="sw">${words(L.student)}</div>
+      <div class="pill" id="p1"><i></i>Listening · notes saving as you talk</div></div>
+    <div class="face" id="f2"><div class="head"><div class="ic">${svg("bulb")}</div>Lesson review <span class="sub">${L.subject}</span><div class="right">${L.reviewLabel}</div></div>
+      <div class="lab">The student said</div><div class="line" id="q">“${quote}”</div>
+      <div class="note" id="n">${L.review}</div><div class="pill" id="p2"><i></i>Teaching approach · ${L.approach}</div></div>
+    <div class="face" id="f3"><div class="head"><div class="ic">${svg("book")}</div>Saved to your lesson memory<div class="right">Just now</div></div>
+      ${L.memory.map((m, k) => `<div class="bullet" id="b${k}"><div class="tick"><svg viewBox="0 0 24 24">${ICONS.tick}</svg></div><div>${m}</div></div>`).join("")}
+      <div class="pill solid" id="p3">Ready to revise</div></div>`;
+  faces = { f1: document.getElementById("f1"), f2: document.getElementById("f2"), f3: document.getElementById("f3") };
+}
+
+/** x offset of a chip at time t (px). Sets A, B, C show in S1, S2, S3; each swipes out to the left and the next set swipes in from the right. */
+function chipX(c, t) {
+  const stagger = (c.i % 4) * 0.045 + (c.i < 4 ? 0 : 0.03), exitDur = 0.56, enterDur = 0.62;
+  const win = (phase) => PHASES[phase];
+  const out = (phase) => { const [a] = win(phase); return -TRAVEL * inCubic(clamp((t - a - stagger) / exitDur)); };
+  const inn = (phase) => { const [a] = win(phase); return TRAVEL * (1 - outCubic(clamp((t - a - stagger) / enterDur))); };
+  if (c.set === 0) return t < PHASES.T1[0] ? 0 : t < PHASES.T3[0] ? out("T1") : inn("T3");
+  if (c.set === 1) return t < PHASES.T1[0] ? TRAVEL : t < PHASES.T2[0] ? inn("T1") : out("T2");
+  return t < PHASES.T2[0] ? TRAVEL : t < PHASES.T3[0] ? inn("T2") : out("T3");
+}
+function chipY(c, t) { // a small float while a set is at rest, zero when it starts or stops moving
+  const rest = c.set === 0 ? [0, 4.4] : c.set === 1 ? [5.3, 8.6] : [9.5, 11.3];
+  const u = clamp((t - rest[0]) / (rest[1] - rest[0]));
+  return Math.sin(Math.PI * u) * 4 * Math.sin(c.i * 1.7 + 0.6);
+}
+/** The old face fades out in the first half of a swap and the new one in at the second half, so their words never overlap. */
+function faceOpacity(name, t) {
+  const out = (sw) => 1 - smooth(clamp((t - sw[0]) / ((sw[1] - sw[0]) * 0.45)));
+  const inn = (sw) => smooth(clamp((t - (sw[0] + (sw[1] - sw[0]) * 0.55)) / ((sw[1] - sw[0]) * 0.45)));
+  if (name === "f1") return t < SWAPS.T1[0] ? 1 : t < SWAPS.T3[0] ? out(SWAPS.T1) : inn(SWAPS.T3);
+  if (name === "f2") return t < SWAPS.T1[0] ? 0 : t < SWAPS.T2[0] ? inn(SWAPS.T1) : out(SWAPS.T2);
+  return t < SWAPS.T2[0] ? 0 : t < SWAPS.T3[0] ? inn(SWAPS.T2) : out(SWAPS.T3);
+}
+const reveal = (root, t, t0, t1) => { const ws = root.querySelectorAll(".w"); ws.forEach((w, k) => { const at = t0 + (t1 - t0) * (k / ws.length); w.style.opacity = clamp((t - at) / 0.18); }); };
+const fadeIn = (el, t, at, rise = 8) => { const u = smooth(clamp((t - at) / 0.35)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * rise}px)`; };
+
+window.setLesson = build;
+window.render = function (t) {
+  t = ((t % 12) + 12) % 12;
+  for (const c of chipEls) {
+    const base = SLOTS[c.i], x = base[0] + chipX(c, t), y = base[1] + chipY(c, t);
+    const dx = (chipX(c, Math.min(12, t + 0.008)) - chipX(c, Math.max(0, t - 0.008))) / 0.016;      // px per second
+    const sigma = Math.min(70, Math.abs(dx) / 60 / 2.2);                                              // 180-degree shutter at 30 fps
+    c.el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+    c.el.style.visibility = x > 1290 || x < -420 ? "hidden" : "visible";
+    if (sigma > 0.35) { c.filter.setAttribute("stdDeviation", `${sigma.toFixed(2)} 0`); c.el.style.filter = `url(#${c.id})`; } else c.el.style.filter = "none";
+  }
+  const swapNow = [SWAPS.T1, SWAPS.T2, SWAPS.T3].some((s) => t >= s[0] - 0.05 && t <= s[1] + 0.05);
+  for (const [name, el] of Object.entries(faces)) { const o = faceOpacity(name, t); el.style.opacity = o; el.style.visibility = o < 0.003 ? "hidden" : "visible"; el.style.transform = `translateY(${(1 - o) * (name === "f1" ? 0 : 8)}px)`; }
+  const pulse = ["T1", "T2", "T3"].reduce((m, k) => { const [a, b] = PHASES[k]; return t >= a && t <= b ? Math.sin(Math.PI * (t - a) / (b - a)) : m; }, 0);
+  document.getElementById("card").style.transform = `scale(${(1 - 0.012 * pulse).toFixed(4)})`;
+  // Face 1: the tutor and the student speak in turn. When the loop returns to it (after t = 11.3) it starts again from empty.
+  const t1 = t >= PHASES.T3[0] ? 0 : t;
+  reveal(document.getElementById("tw"), t1, 0.5, 2.4); reveal(document.getElementById("sw"), t1, 2.7, 4.0);
+  document.getElementById("slab").style.opacity = clamp((t1 - 2.55) / 0.2); fadeIn(document.getElementById("p1"), t1, 3.95, 6);
+  // Face 2: the moment that mattered is highlighted, then explained.
+  document.querySelector("#q .hl").style.backgroundSize = `${(smooth(clamp((t - 6.0) / 0.6)) * 100).toFixed(1)}% 78%`;
+  fadeIn(document.getElementById("n"), t, 6.5); fadeIn(document.getElementById("p2"), t, 7.3, 6);
+  // Face 3: what is kept.
+  [9.9, 10.25, 10.6].forEach((at, k) => fadeIn(document.getElementById("b" + k), t, at)); fadeIn(document.getElementById("p3"), t, 10.95, 6);
+};
+</script>

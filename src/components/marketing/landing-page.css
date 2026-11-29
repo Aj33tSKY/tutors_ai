@@ -287,3 +287,28 @@
 }
 .conversation-recording__icon { display: block; width: 21px; height: 21px; color: #d65350; }
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
+
+/* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
+.landing-demo { padding-block: 96px 24px; text-align: center; }
+.landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
+.landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
+.landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
+.landing-demo__tab { border: 0; border-radius: 999px; padding: 11px 24px; background: transparent; color: var(--foreground); font: 500 14px/1.2 var(--font-body); cursor: pointer; transition: background .25s, color .25s; }
+.landing-demo__tab:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.landing-demo__tab[aria-selected="true"] { background: var(--foreground); color: var(--background); }
+.landing-demo__stage { position: relative; max-width: 1280px; aspect-ratio: 8 / 3; overflow: hidden; border-radius: 28px; background: #eeedf7; box-shadow: 0 1px 2px rgba(40, 24, 100, .08), 0 30px 70px -30px rgba(40, 24, 100, .3); }
+.landing-demo__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity .35s ease; }
+.landing-demo__video[data-active="true"] { opacity: 1; visibility: visible; }
+.landing-demo__frame { position: relative; max-width: 1280px; margin: 34px auto 0; }
+.landing-demo__control { position: absolute; right: 2px; top: calc(100% + 10px); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); font: 500 12.5px/1.2 var(--font-body); cursor: pointer; }
+.landing-demo__control:hover, .landing-demo__control:focus-visible { color: var(--foreground); }
+.landing-demo__text { max-width: 640px; margin: 16px auto 0; text-align: left; color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
+.landing-demo__text summary { cursor: pointer; width: fit-content; margin-inline: auto; color: var(--foreground); font-weight: 500; }
+.landing-demo__text p { margin: 10px 0 0; }
+.landing-demo__text ul { margin: 10px 0 0; padding-left: 20px; }
+@media (max-width: 700px) {
+  .landing-demo { padding-block: 64px 16px; }
+  /* The scene is 8:3; a phone shows its centre (the card and the nearest chips) at a readable size. */
+  .landing-demo__stage { aspect-ratio: 6 / 5; border-radius: 20px; }
+  .landing-demo__tab { padding: 10px 16px; }
+}
