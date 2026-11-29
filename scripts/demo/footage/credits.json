@@ -1,0 +1,5 @@
+{
+  "_note": "Record where each clip came from and its licence. The clips themselves are not committed (they are git-ignored).",
+  "tutor": { "file": "tutor.mp4", "source": "", "author": "", "licence": "", "licenceUrl": "" },
+  "student": { "file": "student.mp4", "source": "", "author": "", "licence": "", "licenceUrl": "" }
+}

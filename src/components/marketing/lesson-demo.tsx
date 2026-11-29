@@ -1,25 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Pause, Play } from "lucide-react";
 import lessons from "./data/demo-lessons.json";
 
 /**
  * The lesson demo under the hero: three short videos (one per tutor lesson) of a card that stays put while its content changes and the
  * chips around it swipe past with real motion blur. They are rendered from scripts/demo/scene.html by scripts/demo/render.mjs, so
  * they cost the page a hardware-decoded video instead of live drawing. Only the visible, selected video plays; nothing plays for
- * visitors who prefer reduced motion unless they press play; there is always a pause button and a text version.
+ * visitors who prefer reduced motion (they see the still poster).
  */
 export function LessonDemo() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  // Visitors who prefer reduced motion see the still poster and may press play.
-  const [optedIn, setOptedIn] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -37,7 +33,7 @@ export function LessonDemo() {
     return () => observer.disconnect();
   }, []);
 
-  const shouldPlay = inView && !paused && (!reduced || optedIn);
+  const shouldPlay = inView && !reduced;
   useEffect(() => {
     const run = () => videos.current.forEach((video, index) => {
       if (!video) return;
@@ -54,7 +50,6 @@ export function LessonDemo() {
     setActive(index);
     const video = videos.current[index];
     if (video) video.currentTime = 0;
-    setPaused(false);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -65,7 +60,6 @@ export function LessonDemo() {
     tabs.current[next]?.focus();
   };
   const lesson = lessons[active];
-  const running = shouldPlay;
 
   return (
     <section className="landing-demo" aria-labelledby="demo-title">
@@ -90,19 +84,7 @@ export function LessonDemo() {
             </video>
           ))}
         </div>
-          <button type="button" className="landing-demo__control" aria-label={running ? "Pause the demo" : "Play the demo"}
-            onClick={() => { if (reduced && !optedIn) { setOptedIn(true); setPaused(false); } else setPaused(running); }}>
-            {running ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-            {running ? "Pause" : "Play"}
-          </button>
         </div>
-        <details className="landing-demo__text">
-          <summary>Read this lesson as text</summary>
-          <p><strong>{lesson.tutorName}:</strong> {lesson.tutor}</p>
-          <p><strong>Student:</strong> {lesson.student}</p>
-          <p>{lesson.review}</p>
-          <ul>{lesson.memory.map((line) => <li key={line}>{line}</li>)}</ul>
-        </details>
       </div>
     </section>
   );

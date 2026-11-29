@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 
 /**
  * The hero's picture: a pre-rendered video call between a tutor and a student, blurred out, with simple bar waveforms, live
  * transcription and the insights the lesson produces (scripts/demo/hero-call.html, rendered by scripts/demo/render.mjs). It plays
- * only while it is on screen, never for visitors who prefer reduced motion unless they press play, and always has a pause button.
+ * only while it is on screen, and not at all for visitors who prefer reduced motion (they see the still poster).
  * The still poster is what loads first, so the page looks complete before any video data arrives.
  */
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(true);
-  const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [optedIn, setOptedIn] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +28,7 @@ export function HeroVideo() {
     return () => observer.disconnect();
   }, []);
 
-  const playing = inView && !paused && (!reduced || optedIn);
+  const playing = inView && !reduced;
   useEffect(() => {
     const node = video.current;
     if (!node) return;
@@ -48,10 +45,6 @@ export function HeroVideo() {
         <source src="/demo/hero-call.webm" type="video/webm" />
         <source src="/demo/hero-call.mp4" type="video/mp4" />
       </video>
-      <button type="button" className="landing-hero__video-control" aria-label={playing ? "Pause the video" : "Play the video"}
-        onClick={() => { if (reduced && !optedIn) { setOptedIn(true); setPaused(false); } else setPaused(playing); }}>
-        {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-      </button>
     </>
   );
 }

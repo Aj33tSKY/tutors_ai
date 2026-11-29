@@ -20,8 +20,8 @@ use with the demo playing, against ~68% for the live canvas demo in the hero.
   `src/components/marketing/data/demo-lessons.json` (captions and the text version). `--preview` writes a handful of frames to `/tmp`.
   Re-render after changing the scene, the lessons or the brand colours, and commit the outputs (about 0.9 MB per lesson).
 - **Page:** `src/components/marketing/lesson-demo.tsx`. Only the selected, visible video plays; the other two are not even fetched
-  (`preload="none"`). Visitors who prefer reduced motion see the poster and can press play; there is always a pause button; each lesson
-  has a "Read this lesson as text" alternative; the videos are hidden from assistive technology because the text carries the content.
+  (`preload="none"`). Visitors who prefer reduced motion see the poster. There are no player controls and no text alternative by design
+  (the videos are hidden from assistive technology, so they are decoration).
 - **Motion:** the chips live on one wide canvas (pages A, B, C and A again, one stage width apart). A pan moves the whole canvas as one
   rigid sheet (ease in and out over 1 s, every chip at the same speed), and the motion blur follows that one speed. At rest nothing
   moves. Page A repeats at the end, which is what closes the loop.
@@ -31,12 +31,12 @@ use with the demo playing, against ~68% for the live canvas demo in the hero.
 `scripts/demo/hero-call.html`, rendered as `hero-call` (720 x 720 CSS px, square so a wider or narrower slot can crop the sides; the
 important elements sit at least 52 px from the edges). A tutor and a student on a video call, softened rather than hidden (the two
 photographs in `public/images/marketing`, framed on the person, at 5 px blur with a light lilac wash, so you can see who is doing what), with simple bar waveforms driven by the app's real speech-energy data
-for the same lesson, live transcription with the key moment highlighted, the insight cards the lesson produces, and a "saved to your lesson
-memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible, pause button, reduced-motion poster).
+for the same lesson, live transcription with the key moment highlighted (the speaker is named in the transcript card, so the tiles carry no labels), the insight cards the lesson produces, and a "saved to your lesson
+memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible; visitors who prefer reduced motion see the still poster; there are deliberately no player controls).
 It is shown whole at every width (`object-fit: contain` on a panel in the video's own lilac, so a wide monitor never crops the top and bottom) and sits square under the copy when the hero stacks.
 The photographs are stills, so the life is added in the scene: handheld camera movement, the speaker's tile pushing in with their voice
-(real speech energy), and a pulsing recording dot, all periodic so the loop closes. Real footage would be better still; the scene can take it
-(extract frames with ffmpeg and use them as the tile backgrounds).
+(real speech energy), and a pulsing recording dot, all periodic so the loop closes. **Real footage:** drop `tutor.mp4` and `student.mp4` into `scripts/demo/footage/` and re-render; see the README there for what to look for, the
+licence checklist and the optional settings. The loop crossfades each clip's end into its start, so any 14 s+ clip loops seamlessly.
 
 ## Rendering
 
