@@ -40,7 +40,7 @@ export default {
     }
   },
   async scheduled(controller: { cron: string }, env: Env) { await runScheduled(controller.cron, env); },
-  async queue(batch: { messages: QueueMessage[] }) { await runQueueBatch(batch); },
+  async queue(batch: { messages: QueueMessage[] }, env: Env) { await runQueueBatch(batch, env); },
 };
 
 async function route(request: Request, env: Env, ctx: ExecutionContextLike, pathname: string): Promise<Response> {
@@ -58,6 +58,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContextLike, path
     app ??= createApp(readConfig(), {
       // A newly stored webhook is processed at once through the queue; the once-a-minute sweep is the safety net.
       onEventAccepted: async () => { if (env.JOBS) await env.JOBS.send({ kind: "events" }); },
+      // A completed lesson may be waiting only for this (its transcript exists): look for a summary to write now.
+      onLessonCompleted: async () => { if (env.JOBS) await env.JOBS.send({ kind: "candidates" }); },
     });
   } catch (error) {
     console.error(JSON.stringify({ event: "config_invalid", message: error instanceof Error ? error.message.slice(0, 300) : "unknown" }));

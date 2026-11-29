@@ -35,7 +35,11 @@ export interface EventEffects {
   setDefaultPaymentMethod(customerId: string, setupIntentId: string): Promise<void>;
   /** Present on a worker with LiveKit credentials; recording events wait (and retry) without it. */
   recording?(event: NormalizedEvent, attempts: number): Promise<void>;
+  /** Asks the host to process events again after this many seconds, so a retry does not wait for the next sweep. Optional: the sweep is the fallback. */
+  retryIn?(seconds: number): Promise<void>;
 }
+/** How long a failed event waits by default; mirrors `private.provider_event_fail` (30 s per attempt, at most 5 minutes). */
+export const defaultRetrySeconds = (attempts: number) => Math.min(Math.max(attempts, 1), 10) * 30;
 /** Thrown by a handler to choose its own retry delay instead of the default backoff. */
 export class RetryAfter extends Error { constructor(readonly seconds: number, readonly code = "retry") { super(code); } }
 /** Thrown by a handler when no retry can help; the event is ended and visible as abandoned. */
@@ -63,10 +67,15 @@ export async function processProviderEvents(pool: Pool, effects: EventEffects, l
       applied++;
     } catch (error) {
       if (error instanceof Abandon) { await pool.query("select private.provider_event_abandon($1,$2)", [row.id, error.code]); continue; }
-      if (error instanceof RetryAfter) { await pool.query("select private.provider_event_fail($1,$2,$3)", [row.id, error.code, error.seconds]); continue; }
+      if (error instanceof RetryAfter) {
+        await pool.query("select private.provider_event_fail($1,$2,$3)", [row.id, error.code, error.seconds]);
+        await effects.retryIn?.(error.seconds).catch(() => undefined);
+        continue;
+      }
       // Store a short code only. Provider payloads and messages can contain personal data.
       const code = error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : "handler_failed";
       await pool.query("select private.provider_event_fail($1,$2)", [row.id, code]);
+      await effects.retryIn?.(defaultRetrySeconds(row.attempts)).catch(() => undefined);
       console.error(JSON.stringify({ event: "provider_event_failed", eventId: row.id, code }));
     }
   }

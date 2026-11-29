@@ -476,11 +476,11 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     await pool.query("update public.session_recordings set status='stopping', created_at=now()-interval '20 minutes' where booking_id=$1 and status='active'", [roomBooking]);
     await pool.query("insert into public.session_recordings(booking_id,storage_path,status,kind,created_at) values($1,'stale/path.ogg','starting','audio',now()-interval '10 minutes')", [roomBooking]);
     described.set("eg_audio_2", { finished: true, outcome: { ok: true, endedAt: "2026-11-15T12:00:00.000Z", filename: `${roomBooking}/final.ogg` } });
-    assert.equal(await reconcileRecordings(restricted, media), 2);
+    assert.equal((await reconcileRecordings(restricted, media)).settled, 2);
     rows = await state();
     assert.ok(rows.some((row) => row.storage_path === `${roomBooking}/final.ogg` && row.status === "ready"), "a lost egress_ended is settled from LiveKit's own record");
     assert.equal(rows.find((row) => row.storage_path === "stale/path.ogg")!.status, "failed");
-    assert.equal(await reconcileRecordings(restricted, media), 0, "reconciliation is idempotent");
+    assert.equal((await reconcileRecordings(restricted, media)).settled, 0, "reconciliation is idempotent");
     assert.deepEqual(normalizeLiveKitEvent({ event: "participant_joined", room: { name: "lobby" }, participant: { identity: "x" } } as unknown as WebhookEvent), null, "rooms that are not bookings are ignored");
     assert.equal(normalizeStripeEvent({ type: "invoice.paid", data: { object: { id: "in_1", metadata: { booking_id: "not-a-uuid" } } } }), null, "events without a valid booking are ignored");
     await assert.rejects(restricted.query("select * from auth.users"));
