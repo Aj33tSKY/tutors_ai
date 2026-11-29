@@ -1,5 +1,5 @@
 // Renders the landing-page demos to video. Usage:
-//   node scripts/demo/render.mjs [physics|maths|chemistry|hero|all] [--preview]
+//   node scripts/demo/render.mjs [physics|maths|chemistry|hero|all] [--preview]  (the hero needs the clips in scripts/demo/footage/)
 // "physics", "maths" and "chemistry" are the tabbed lesson demos under the hero (scene.html); "hero" is the blurred video-call scene
 // in the hero (hero-call.html). Each scene is drawn frame by frame (everything on screen is a pure function of time), then encoded to
 // WebM (VP9) and MP4 (H.264) with ffmpeg, plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
@@ -20,37 +20,37 @@ const wanted = args.find((a) => !a.startsWith("--")) ?? "all";
 
 /** Every scene to render. `data` is handed to the page's setLesson(). */
 const scenes = [
-  ...lessons.map((lesson) => ({ id: lesson.id, file: "scene.html", width: 1280, height: 480, data: lesson, posterAt: 4.2, moments: [0, 2, 4, 4.7, 4.95, 5.6, 7.2, 8.9, 9.1, 10.9, 11.5, 11.9] })),
-  // The hero call uses the physics lesson, and its real speech energy (scenario 3 of the app's lesson data).
-  { id: "hero-call", file: "hero-call.html", width: 720, height: 720, posterAt: 9.2, moments: [0, 1.6, 3.2, 4.9, 5.5, 7, 9.2, 10.4, 11.5],
-    data: { lesson: lessons.find((l) => l.id === "physics"), speech: { tutor: speech.exchanges[3].tutor, student: speech.exchanges[3].student } } },
+  ...lessons.map((lesson) => ({ id: lesson.id, file: "scene.html", width: 1280, height: 480, seconds: SECONDS, data: lesson, posterAt: 4.2, moments: [0, 2, 4, 4.7, 4.95, 5.6, 7.2, 8.9, 9.1, 10.9, 11.5, 11.9] })),
+  // The hero: a blurred video call, three duos in a row (12 s each, with a motion-blurred swipe between them), 36 s in all.
+  { id: "hero-call", file: "hero-call.html", width: 720, height: 720, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.3, 11.5, 11.7, 14, 20, 23.5, 26, 32, 35.5], data: null },
 ];
 const aliases = { hero: "hero-call" };
 
 /**
- * Real footage for the hero's two tiles. Put a clip for each person in scripts/demo/footage/ (tutor.mp4, student.mp4; mp4, mov, webm or
- * m4v) and, optionally, settings.json next to them: { "tutor": { "start": 2.5, "position": "50% 30%" }, "student": { ... }, "blur": 3 }.
- * `start` is where in the clip to begin (seconds); `position` is where the person sits in the frame (CSS object-position). Each clip
- * needs at least 14 s after `start`; the loop crossfades its own end into its start. Without clips the scene uses its photographs.
+ * Real footage for the hero: scripts/demo/footage/settings.json lists the duos (see the README there). Each clip is cut from `start`,
+ * 14 s of it is turned into numbered frames, optional `delogo` ("x:y:w:h", in source pixels) paints out a logo, and a clip shorter
+ * than that plays forwards and backwards. The speech energy driving the waveform bars comes from the app's lesson-speech data.
  */
 function prepareFootage() {
-  const dir = join(here, "footage"); if (!existsSync(dir)) return null;
-  const files = readdirSync(dir); const settings = existsSync(join(dir, "settings.json")) ? JSON.parse(readFileSync(join(dir, "settings.json"), "utf8")) : {};
-  const find = (who) => files.find((f) => new RegExp(`^${who}\\.(mp4|mov|webm|m4v)$`, "i").test(f));
-  if (!find("tutor") || !find("student")) { if (find("tutor") || find("student")) console.warn("Footage needs BOTH tutor.* and student.*: using the photographs."); return null; }
-  const out = { blur: settings.blur ?? 3 };
-  for (const who of ["tutor", "student"]) {
-    const frames = join("/tmp", `demo-footage-${who}`); rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true });
-    const s = settings[who] ?? {};
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(s.start ?? 0), "-i", join(dir, find(who)), "-t", "13", "-an", "-vf", "fps=30,scale=-2:1500:flags=lanczos", "-q:v", "3", join(frames, "%04d.jpg")]);
-    const n = readdirSync(frames).length; if (n < 390) throw new Error(`${who}: only ${(n / 30).toFixed(1)} s of footage after the start point; the loop needs 13 s. Choose a longer clip or an earlier start.`);
-    out[who] = { dir: "file://" + frames, frames: n, position: s.position ?? "50% 30%" };
-  }
-  console.log("hero-call: using real footage from scripts/demo/footage/");
-  return out;
+  const dir = join(here, "footage"), file = join(dir, "settings.json");
+  if (!existsSync(file)) throw new Error("scripts/demo/footage/settings.json is missing; see scripts/demo/footage/README.md");
+  const settings = JSON.parse(readFileSync(file, "utf8")), pages = [];
+  settings.duos.forEach((duo, k) => {
+    const page = { lesson: lessons.find((l) => l.id === duo.lesson), speech: { tutor: speech.exchanges[duo.speech].tutor, student: speech.exchanges[duo.speech].student }, footage: {} };
+    if (!page.lesson) throw new Error(`Unknown lesson "${duo.lesson}" in settings.json`);
+    for (const who of ["tutor", "student"]) {
+      const c = duo[who], frames = join("/tmp", `demo-footage-${k}-${who}`); rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true });
+      const vf = [...(c.delogo ? [`delogo=${c.delogo}`] : []), "fps=30", "scale=-2:1500:flags=lanczos"].join(",");
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(c.start ?? 0), "-i", join(dir, c.file), "-t", "14", "-an", "-vf", vf, "-q:v", "4", join(frames, "%04d.jpg")]);
+      const n = readdirSync(frames).length; if (n < 30) throw new Error(`${c.file}: nothing left after ${c.start ?? 0} s`);
+      page.footage[who] = { dir: "file://" + frames, frames: n, position: c.position ?? "50% 30%" };
+    }
+    pages.push(page);
+  });
+  console.log(`hero-call: ${pages.length} duos from scripts/demo/footage/`);
+  return { blur: settings.blur ?? 8, pages };
 }
-const footage = scenes.some((s) => s.id === "hero-call") && (wanted === "hero" || wanted === "hero-call" || wanted === "all") ? prepareFootage() : null;
-if (footage) scenes.find((s) => s.id === "hero-call").data.footage = footage;
+if (wanted === "hero" || wanted === "hero-call" || wanted === "all") scenes.find((s) => s.id === "hero-call").data = prepareFootage();
 const chosen = wanted === "all" ? scenes : scenes.filter((s) => s.id === (aliases[wanted] ?? wanted));
 if (!chosen.length) throw new Error(`No scene "${wanted}". Choose one of: ${scenes.map((s) => s.id).join(", ")}, hero, all`);
 const out = join(root, "public/demo"); mkdirSync(out, { recursive: true });
@@ -71,7 +71,7 @@ for (const scene of chosen) {
     console.log(`${scene.id}: preview frames in ${dir}`); await page.close(); continue;
   }
   const frames = join("/tmp", `demo-frames-${scene.id}`); rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true });
-  const n = FPS * SECONDS, started = Date.now();
+  const n = FPS * scene.seconds, started = Date.now();
   for (let f = 0; f < n; f++) await shot(f / FPS, join(frames, `${String(f).padStart(4, "0")}.jpg`));
   const input = ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "%04d.jpg")];
   execFileSync("ffmpeg", [...input, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "37", "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-an", join(out, `${scene.id}.webm`)]);

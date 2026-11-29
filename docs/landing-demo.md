@@ -34,9 +34,7 @@ photographs in `public/images/marketing`, framed on the person, at 5 px blur wit
 for the same lesson, live transcription with the key moment highlighted (the speaker is named in the transcript card, so the tiles carry no labels), the insight cards the lesson produces, and a "saved to your lesson
 memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible; visitors who prefer reduced motion see the still poster; there are deliberately no player controls).
 It is shown whole at every width (`object-fit: contain` on a panel in the video's own lilac, so a wide monitor never crops the top and bottom) and sits square under the copy when the hero stacks.
-The photographs are stills, so the life is added in the scene: handheld camera movement, the speaker's tile pushing in with their voice
-(real speech energy), and a pulsing recording dot, all periodic so the loop closes. **Real footage:** drop `tutor.mp4` and `student.mp4` into `scripts/demo/footage/` and re-render; see the README there for what to look for, the
-licence checklist and the optional settings. The loop crossfades each clip's end into its start, so any 14 s+ clip loops seamlessly.
+The hero shows three duos (physics, maths, chemistry), each a tutor clip and a student clip blurred at 8 px, 12 s each. The canvas swipes with motion blur between duos (36 s loop, closing on the first duo). Clips live in `scripts/demo/footage/` (git-ignored) and are listed in `settings.json`; see the README there. A page's content depends only on its own clock, so the loop is seamless.
 
 ## Rendering
 

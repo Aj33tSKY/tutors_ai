@@ -1,17 +1,29 @@
 {
-  "_note": "Record where each clip came from and its licence. The clips themselves are not committed (they are git-ignored).",
-  "tutor": {
-    "file": "tutor.mp4",
-    "source": "Pexels clip 7262257 (4K, 25fps)",
-    "author": "see the clip's Pexels page",
-    "licence": "Pexels License (free commercial use) - confirm on the clip page",
-    "licenceUrl": "https://www.pexels.com/license/"
-  },
-  "student": {
-    "file": "student.mp4",
-    "source": "Pexels clip 15173832 (vertical 4K), slowed to 0.82x to reach 13 s",
-    "author": "see the clip's Pexels page",
-    "licence": "Pexels License (free commercial use) - confirm on the clip page",
-    "licenceUrl": "https://www.pexels.com/license/"
+  "_note": "Source and licence of each clip. The clips themselves are not committed (git-ignored).",
+  "clips": {
+    "physics-tutor.mp4": {
+      "source": "Pexels 7262257",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    },
+    "physics-student.mp4": {
+      "source": "Pexels 15173832 (slowed to 0.82x)",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    },
+    "maths-tutor.mp4": {
+      "source": "'Dividing and Flipping Signs in Equations' (HeyGen / Getty Images)",
+      "licence": "Stock footage licensed by the site owner (HeyGen/Getty Images clips; watermarks painted out) - keep the licence record"
+    },
+    "maths-student.mp4": {
+      "source": "'Simplifying the Equation First' (HeyGen)",
+      "licence": "Stock footage licensed by the site owner (HeyGen/Getty Images clips; watermarks painted out) - keep the licence record"
+    },
+    "chemistry-tutor.mp4": {
+      "source": "'Walking Through This Problem Together' (HeyGen)",
+      "licence": "Stock footage licensed by the site owner (HeyGen/Getty Images clips; watermarks painted out) - keep the licence record"
+    },
+    "chemistry-student.mp4": {
+      "source": "Pexels 12691773",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    }
   }
 }

@@ -1,35 +1,23 @@
-# Footage for the hero video
+# Hero footage
 
-The hero's two tiles show a tutor and a student on a video call. Until real clips are supplied they use two still photographs with a
-little synthetic movement. To use real footage, put two clips in this folder:
+The hero is a blurred video call, three duos in a row (physics, maths, chemistry). Each duo is a tutor clip and a student clip; the canvas
+swipes with motion blur from one duo to the next, and the 36 s loop closes on the first duo.
 
-- `tutor.mp4` — an adult who looks like a tutor, speaking to camera (a webcam-style, head-and-shoulders shot).
-- `student.mp4` — a younger person at a desk who looks like a student: listening, nodding, writing, glancing at the screen.
-
-(`.mp4`, `.mov`, `.webm` or `.m4v`.) Then run `node scripts/demo/render.mjs hero` and commit the new files in `public/demo/` (not the clips).
-
-## What makes a good clip
-
-- **Length:** at least 14 seconds of usable footage after the start point (the loop needs 13 s and crossfades its own end into its start).
-- **Camera:** locked off (no zooms or pans), person fills the middle of the frame, eyes roughly a third of the way down. Landscape is
-  fine; the tile crops to a tall portrait slice, so keep the person near the centre or note where they are (see settings).
-- **Resolution:** 1080p or better. 4K is fine.
-- **Motion:** natural and small (nodding, a pen moving, a glance). Avoid cuts, text overlays, logos and watermarks.
-- **Audio:** ignored (the rendered video is silent).
-
-## Licence (important)
-
-Use footage you are allowed to use commercially without attribution, and record each clip in `credits.json`. Free libraries such as
-Pexels, Pixabay, Mixkit and Coverr publish licences that allow this, but check the clip's own page: some restrict implying that the
-people endorse a product, and clips of identifiable people are best kept softly blurred, as they are here. Do not commit the clips.
-
-## Optional `settings.json` (next to the clips)
+`settings.json` lists the duos:
 
 ```json
-{ "tutor": { "start": 2.5, "position": "60% 30%" }, "student": { "start": 0, "position": "50% 35%" }, "blur": 3 }
+{ "blur": 8, "duos": [ { "lesson": "physics", "speech": 3,
+  "tutor":   { "file": "physics-tutor.mp4",   "start": 0, "position": "44% 30%" },
+  "student": { "file": "physics-student.mp4", "start": 0, "position": "50% 30%", "delogo": "x:y:w:h" } } ] }
 ```
 
-`start` is where in the clip to begin, in seconds. `position` is where the person sits in the frame, as a CSS `object-position`
-(`50% 30%` = centred horizontally, a little above the middle). `blur` is the blur in pixels (default 3; the photographs use 5).
+- `lesson` picks the captions and insights (`lessons.json`); `speech` is which recorded exchange (0 to 31) drives the waveform bars.
+- `file` sits in this folder. `start` is where in the clip to begin (seconds). `position` is where the person sits in the frame (CSS `object-position`).
+- `delogo` paints out a logo or watermark rectangle (source pixels) before the frame is blurred.
+- Each clip supplies 14 s. A shorter clip plays forwards, then backwards.
+- `blur` is the blur in pixels (8 hides identity but keeps movement readable).
 
-Preview before the full render (about 15 seconds): `node scripts/demo/render.mjs hero --preview`, then look in `/tmp/demo-preview-hero-call`.
+What makes a good clip: a locked-off camera, one person near the middle, 1080p or better, no cuts or overlays; a tutor who talks and gestures,
+a student who listens, nods, writes or glances. Check each clip's licence on its own page and record it in `credits.json`.
+The clips are git-ignored (large), so keep the originals; re-render with `node scripts/demo/render.mjs hero` (add `--preview` for a few
+frames in /tmp first; `--moments=3.7,11.5` picks the times).
