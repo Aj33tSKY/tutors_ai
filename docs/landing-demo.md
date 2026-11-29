@@ -1,4 +1,10 @@
-# Landing-page lesson demo
+# Landing-page videos
+
+Two pre-rendered videos replace what used to be live drawing on the landing page: the hero's blurred video call, and the tabbed lesson demo under it.
+Both are hardware-decoded video, so the page sits at 3-4% main-thread use at the top (the old live hero was 99% on a throttled phone, 68% after the first
+rewrite).
+
+## The lesson demo (under the hero)
 
 The demo under the hero ("A lesson that keeps working after the call") is three short pre-rendered videos, one per tutor lesson, not
 live code. A card stays put while its content changes (live lesson, review, saved memory) and the chips around it swipe past with real
@@ -16,4 +22,26 @@ use with the demo playing, against ~68% for the live canvas demo in the hero.
 - **Page:** `src/components/marketing/lesson-demo.tsx`. Only the selected, visible video plays; the other two are not even fetched
   (`preload="none"`). Visitors who prefer reduced motion see the poster and can press play; there is always a pause button; each lesson
   has a "Read this lesson as text" alternative; the videos are hidden from assistive technology because the text carries the content.
-- **Not done yet:** a dark-theme render (the stage is light on both themes), and the hero's own live demo is still in place.
+- **Motion:** the chips live on one wide canvas (pages A, B, C and A again, one stage width apart). A pan moves the whole canvas as one
+  rigid sheet (ease in and out over 1 s, every chip at the same speed), and the motion blur follows that one speed. At rest nothing
+  moves. Page A repeats at the end, which is what closes the loop.
+
+## The hero video call
+
+`scripts/demo/hero-call.html`, rendered as `hero-call` (720 x 720 CSS px, square so a wider or narrower slot can crop the sides; the
+important elements sit at least 52 px from the edges). A tutor and a student on a video call, deliberately blurred out (the two
+photographs in `public/images/marketing` at 28 px blur, washed lilac), with simple bar waveforms driven by the app's real speech-energy data
+for the same lesson, live transcription with the key moment highlighted, the insight cards the lesson produces, and a "saved to your lesson
+memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible, pause button, reduced-motion poster).
+It fills the right half of the hero on desktop and sits square under the copy when the hero stacks.
+
+## Rendering
+
+`node scripts/demo/render.mjs hero` renders the hero; `physics`, `maths`, `chemistry` or `all` render the others.
+
+## Still to do
+
+- A dark-theme render (the stages are light on both themes).
+- The live demo code is now unused (`lesson-signal.tsx`, `audio-waveform.tsx`, the `conversation-*.css` files and the related hero rules in
+  `landing-page.css`/`globals.css`); the lesson data and speech energy in `data/` are still read by the render script. Delete the rest once
+  the videos have been reviewed on real devices.
