@@ -44,6 +44,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -111,6 +113,9 @@
   /* violet is the one loud voice — CTAs, active states, key numbers. White text on it clears 6.8:1. */
   --primary: var(--brand);
   --primary-foreground: #ffffff;
+  /* filled buttons: violet in the light theme (white text), plain white in the dark theme */
+  --cta: var(--brand);
+  --cta-foreground: #ffffff;
 
   --secondary: #f4f2fa;
   --secondary-foreground: var(--foreground);
@@ -167,6 +172,9 @@
   --popover: #131020;
   --popover-foreground: #efecf7;
   --primary-foreground: #14101f;
+  /* buttons are plain white in dark mode; the lighter violet (--brand) stays for accents, links, rings and the tutor's voice */
+  --cta: #ffffff;
+  --cta-foreground: #14101f;
   --sidebar-primary-foreground: #14101f;
   --sidebar-accent-foreground: #14101f;
   --secondary: #1d1929;
