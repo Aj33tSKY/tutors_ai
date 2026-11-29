@@ -7,7 +7,7 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-14",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "./.assets", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/v1/*", "/health/*"] },
+  "assets": { "directory": "./.assets", "binding": "ASSETS", "not_found_handling": "single-page-application", "html_handling": "drop-trailing-slash", "run_worker_first": ["/v1/*", "/health/*"] },
   "workers_dev": false,
   "observability": { "enabled": true },
   "queues": {
@@ -21,7 +21,8 @@
       "routes": [{ "pattern": "staging.hybridtutors.co.uk", "custom_domain": true }],
       // Hourly: the safety net sweep (due provider events, recording reconciliation, enqueue transcripts and summaries). The work itself is
       // started by events and timers (webhooks, finished recordings and transcripts, completed lessons, delayed queue messages), so this
-      // only finds what a lost message left behind. Production stays on the minute schedule until this has been proven on staging.
+      // only finds what a lost message left behind. Proven on staging on 29 November 2026: a recorded lesson reached its summary in
+      // about 30 seconds with no sweep involved.
       // Daily: recording expiry. Must match DAILY_CRON in src/jobs.ts.
       "triggers": { "crons": ["0 * * * *", "15 3 * * *"] },
       "queues": {
@@ -34,7 +35,8 @@
       "name": "tutors-production",
       // The live site is the bare domain; www redirects to it (see worker.ts).
       "routes": [{ "pattern": "hybridtutors.co.uk", "custom_domain": true }, { "pattern": "www.hybridtutors.co.uk", "custom_domain": true }],
-      "triggers": { "crons": ["* * * * *", "15 3 * * *"] },
+      // Same schedule as staging, see above.
+      "triggers": { "crons": ["0 * * * *", "15 3 * * *"] },
       "queues": {
         "producers": [{ "binding": "JOBS", "queue": "tutors-jobs-production" }],
         "consumers": [{ "queue": "tutors-jobs-production", "max_batch_size": 1, "max_concurrency": 5, "max_retries": 3, "dead_letter_queue": "tutors-jobs-production-failed" }]
