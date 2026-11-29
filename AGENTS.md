@@ -19,6 +19,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - [docs/testing-plan.md](docs/testing-plan.md) — proposed application and database upgrade coverage, repeatable fixtures, and defects found during design.
 - [docs/backlog.md](docs/backlog.md) — known work deliberately not done yet, and why.
 - [docs/mvp_plan.md](docs/mvp_plan.md) — product scope.
+- [brand/README.md](brand/README.md) — the official logo files (violet, black, white), colours and usage rules. The app's mark is generated from them: `src/components/marketing/logo-mark-data.ts`.
 
 ## Things that have already caught someone out
 

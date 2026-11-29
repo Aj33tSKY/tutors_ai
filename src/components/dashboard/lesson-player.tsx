@@ -230,7 +230,7 @@ export function LessonPlayer({
             {marks.map((mark) => (
               <div
                 key={mark.id}
-                className="absolute inset-y-0 rounded-full bg-saffron/45"
+                className="absolute inset-y-0 rounded-full bg-brand/45"
                 style={{ left: `${percent(mark.from)}%`, width: `${percent(mark.to) - percent(mark.from)}%` }}
               />
             ))}
@@ -240,7 +240,7 @@ export function LessonPlayer({
               {marks.map((mark) => (
                 <div
                   key={mark.id}
-                  className="absolute inset-y-0 rounded-full bg-saffron"
+                  className="absolute inset-y-0 rounded-full bg-brand"
                   style={{ left: `${percent(mark.from)}%`, width: `${percent(mark.to) - percent(mark.from)}%` }}
                 />
               ))}

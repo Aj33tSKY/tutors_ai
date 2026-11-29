@@ -1,35 +1,55 @@
 import { useId } from "react";
+import { MARK_DATA as M, WORD_DATA as W } from "./logo-mark-data";
 
 /**
- * The Hybridtutors mark. Three identical slabs make the H: two stems and a crossbar that is the same slab turned on its side.
- * The crossbar is violet (the complement of the green) and see-through; where it passes over a stem the colour deepens, and that overlap is bounded by a curve running from
- * the band's lower edge at the stem's left to its upper edge at the stem's right. The geometry is generated, so keep
- * public/favicon.svg and public/logo.svg (same shapes) in step if you change it.
+ * The Hybridtutors mark: two identical pillars joined by a ribbon that grows out of the left pillar's outer edge, crosses in front,
+ * and joins the right pillar's outer edge, its back strand showing through the gap. The geometry and colours are generated from
+ * the approved master (brand/svg/hybridtutors-mark-violet.svg) into logo-mark-data.ts; do not redraw it by hand.
  */
-const SLAB = "M0 0L10.00 2.10Q16.0 3.36 16.0 11.36V48.6L6.00 46.50Q0 45.24 0 37.24Z";
-const LENS = ["M11.90 24.31H27.90A16.0 19.94 0 0 1 11.90 44.25Z", "M36.10 18.95H52.10A16.0 19.94 0 0 1 36.10 38.89Z"] as const;
-const UNDER = ["M10.90 36.28L28.90 32.29V70H10.90Z", "M35.10 30.91L53.10 26.92V70H35.10Z"] as const;
-const STEMS = ["translate(11.9 4)", "translate(36.1 10.6)"] as const;
-const BAND = "translate(32.0 31.60) rotate(77.5) scale(1.0) translate(-8.0 -24.3)";
-const COLORS = { upper: "#58CC02", lower: "#34B857", band: "#9A8BFF", deep: "#2E1F73" };
+const SHADOW_OFFSETS = Array.from({ length: 10 }, (_, i) => 6 + i * 4);
+const TINT = M.GRADS.gt.stops[0][1];
+
+function Gradient({ id, name }: { id: string; name: keyof typeof M.GRADS }) {
+  const g = M.GRADS[name];
+  return (
+    <linearGradient id={`${name}-${id}`} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} gradientUnits={g.user ? "userSpaceOnUse" : undefined}>
+      {g.stops.map(([offset, color, opacity]) => <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />)}
+    </linearGradient>
+  );
+}
 
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   const id = useId().replace(/:/g, "");
+  const u = (name: string) => `url(#${name}-${id})`;
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true" fill="none">
+    <svg viewBox={M.VIEWBOX} className={className} aria-hidden="true" fill="none">
       <defs>
-        <clipPath id={`all-${id}`}>{STEMS.map((t) => <path key={t} d={SLAB} transform={t} />)}</clipPath>
-        <clipPath id={`lens-${id}`}>{LENS.map((d) => <path key={d} d={d} />)}</clipPath>
-        {STEMS.map((t, i) => <clipPath key={t} id={`stem${i}-${id}`}><path d={SLAB} transform={t} /></clipPath>)}
+        {(Object.keys(M.GRADS) as Array<keyof typeof M.GRADS>).map((name) => <Gradient key={name} id={id} name={name} />)}
+        <clipPath id={`cf-${id}`}><path d={M.FRONT} /></clipPath>
+        <clipPath id={`cb-${id}`}><path d={M.LEFT} /><path d={M.RIGHT} /><rect x={M.GAP.x} y="0" width={M.GAP.w} height="1000" /></clipPath>
+        <clipPath id={`cs-${id}`}><path d={M.LEFT} /><path d={M.RIGHT} /></clipPath>
       </defs>
-      {STEMS.map((t, i) => (
-        <g key={t}>
-          <path d={SLAB} transform={t} fill={COLORS.upper} />
-          <g clipPath={`url(#stem${i}-${id})`}><path d={UNDER[i]} fill={COLORS.lower} /></g>
+      <g clipPath={u("cb")}><path d={M.BACK} fill={u("gback")} /></g>
+      <path d={M.LEFT} fill={u("gp")} /><path d={M.RIGHT} fill={u("gp")} />
+      <g clipPath={u("cs")}><path d={M.LEFT} fill={u("gpb")} /><path d={M.RIGHT} fill={u("gpb")} /></g>
+      <g clipPath={u("cs")}>{SHADOW_OFFSETS.map((dy) => <path key={dy} d={M.FRONT} fill={M.SHADOW} opacity=".055" transform={`translate(0 ${dy})`} />)}</g>
+      <g clipPath={u("cb")}>
+        <path d={M.FRONT} fill={u("gfront")} />
+        <g clipPath={u("cf")}>
+          <path d={M.FRONT} fill={u("gwr")} /><path d={M.FRONT} fill={u("gwl")} />
+          <path d={M.LEFT} fill={u("gt")} /><path d={M.RIGHT} fill={TINT} opacity=".14" />
         </g>
-      ))}
-      <g transform={BAND}><path d={SLAB} fill={COLORS.band} /></g>
-      <g clipPath={`url(#all-${id})`}><g clipPath={`url(#lens-${id})`}><g transform={BAND}><path d={SLAB} fill={COLORS.deep} /></g></g></g>
+      </g>
+    </svg>
+  );
+}
+
+/** The word "Hybridtutors" as the brand's outlined lettering (Plus Jakarta Sans ExtraBold), in the text colour of its surroundings. */
+function WordmarkText({ className }: { className?: string }) {
+  const top = -(W.cap + 45), height = W.cap + 45 + 215;
+  return (
+    <svg viewBox={`-10 ${top} ${W.width + 20} ${height}`} className={className} role="img" aria-label="Hybridtutors">
+      <path d={W.d} fill="currentColor" />
     </svg>
   );
 }
@@ -38,12 +58,8 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 export function Wordmark({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
-      <LogoMark className="size-9 shrink-0" />
-      {!compact && (
-        <span className="font-heading text-[1.25rem] leading-none tracking-[-0.025em]">
-          <span className="font-semibold">Hybrid</span><span className="font-normal">tutors</span>
-        </span>
-      )}
+      <LogoMark className="h-9 w-[1.7rem] shrink-0" />
+      {!compact && <WordmarkText className="h-[1.1rem] w-auto" />}
     </span>
   );
 }

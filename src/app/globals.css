@@ -7,9 +7,10 @@
 /* ---------------------------------------------------------------------------
    Hybridtutors design system — consumer app pass.
    Light, neutral surfaces; one friendly sans everywhere; soft shadows
-   and generous rounding instead of hairlines and tight radii. Green
-   (#58cc02) is the single brand accent, blue (#1cb0f6) is the quiet
-   secondary, a deep blue is reserved for one deliberate full-bleed block.
+   and generous rounding instead of hairlines and tight radii. Violet
+   (the logo's tonal violet) is the single brand accent; a sky blue is
+   the quiet secondary (the student's voice); neutrals carry a faint
+   violet tint so the whole app feels like one family.
 --------------------------------------------------------------------------- */
 
 @theme inline {
@@ -54,7 +55,7 @@
   --color-raised: var(--raised);
   --color-hairline: var(--hairline);
   --color-cream: var(--cream);
-  --color-saffron: var(--saffron);
+  --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-rust: var(--rust);
   --color-violet: var(--violet);
@@ -83,21 +84,21 @@
 }
 
 :root {
-  /* --- core brand tones — green/blue/white palette --- */
-  --ink: #17181a;
+  /* --- core brand tones — tonal violet, with a sky-blue secondary --- */
+  --ink: #17122b;
   --raised: #ffffff;
-  --hairline: #e4e4e7;
-  --cream: #fafafa;
-  --saffron: #58cc02;
-  --brand-strong: #237000;
-  --rust: #1272a0;
-  /* second brand colour: violet, the complement of the green. Used for the logo band, the "you" / student voice and secondary
-     accents; green stays the one loud voice for actions. */
-  --brand-2: #7c5cff;
-  --brand-2-soft: #9a8bff;
-  --brand-2-deep: #2e1f73;
-  --brand-2-ink: #6b4ee6;
-  --violet: var(--brand-2);
+  --hairline: #e6e3f0;
+  --cream: #faf9fd;
+  --brand: #6535db;
+  --brand-strong: #4c16ca;
+  --rust: #4c16ca;
+  /* second brand colour: sky blue, the quiet partner to the violet. Used for the "you" / student voice and secondary accents;
+     violet stays the one loud voice for actions. */
+  --brand-2: #0ea5e9;
+  --brand-2-soft: #7dd3fc;
+  --brand-2-deep: #0c4a6e;
+  --brand-2-ink: #0369a1;
+  --violet: var(--brand);
   --ember-flame: #0ea5e9;
 
   --background: #ffffff;
@@ -107,42 +108,41 @@
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
 
-  /* green is the one loud voice — CTAs, active states, key numbers.
-     Dark ink text on it clears ~10:1 contrast; white only clears ~2:1. */
-  --primary: var(--saffron);
-  --primary-foreground: var(--ink);
+  /* violet is the one loud voice — CTAs, active states, key numbers. White text on it clears 6.8:1. */
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
 
-  --secondary: #f2f3f5;
+  --secondary: #f4f2fa;
   --secondary-foreground: var(--foreground);
 
-  --muted: #f2f3f5;
-  --muted-foreground: #606060;
+  --muted: #f4f2fa;
+  --muted-foreground: #5f5a70;
 
   /* neutral by default — brand colour is used deliberately, not on every hover */
-  --accent: #f2f3f5;
+  --accent: #f4f2fa;
   --accent-foreground: var(--foreground);
 
   --destructive: #dc2626;
   --border: var(--hairline);
-  --input: #e2e2e6;
-  --ring: var(--saffron);
+  --input: #e3e0ee;
+  --ring: var(--brand);
 
-  --chart-1: var(--saffron);
-  --chart-2: var(--violet);
+  --chart-1: var(--brand);
+  --chart-2: var(--brand-2);
   --chart-3: var(--ember-flame);
   --chart-4: var(--rust);
   --chart-5: #9ca3af;
 
   --radius: 0.5rem;
 
-  --sidebar: #fafafa;
+  --sidebar: #faf9fd;
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--saffron);
-  --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: var(--saffron);
-  --sidebar-accent-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand);
+  --sidebar-accent-foreground: #ffffff;
   --sidebar-border: var(--hairline);
-  --sidebar-ring: var(--saffron);
+  --sidebar-ring: var(--brand);
 
   /* rhythm: tighter, app-like — not magazine-scale whitespace */
   --section-y: clamp(3rem, 6vw, 6rem);
@@ -151,29 +151,35 @@
 
 :root.dark {
   color-scheme: dark;
-  --brand-2-ink: #b6a3ff;
-  --ink: #edf2f4;
-  --raised: #131b24;
-  --hairline: #29343d;
-  --cream: #0d141b;
-  --background: #0b1117;
-  --foreground: #edf2f4;
-  --card: #121a22;
-  --card-foreground: #edf2f4;
-  --popover: #121a22;
-  --popover-foreground: #edf2f4;
-  --primary-foreground: #17181a;
-  --secondary: #1c252e;
-  --secondary-foreground: #edf2f4;
-  --muted: #1c252e;
-  --muted-foreground: #a0adb7;
-  --accent: #1c252e;
-  --accent-foreground: #edf2f4;
-  --border: #29343d;
-  --input: #29343d;
-  --sidebar: #10171e;
-  --sidebar-foreground: #edf2f4;
-  --sidebar-border: #29343d;
+  --brand: #9b7bff;
+  --brand-strong: #b6a3ff;
+  --rust: #b6a3ff;
+  --brand-2: #38bdf8;
+  --brand-2-ink: #7dd3fc;
+  --ink: #efecf7;
+  --raised: #15121f;
+  --hairline: #2a2538;
+  --cream: #0f0c19;
+  --background: #0d0b16;
+  --foreground: #efecf7;
+  --card: #131020;
+  --card-foreground: #efecf7;
+  --popover: #131020;
+  --popover-foreground: #efecf7;
+  --primary-foreground: #14101f;
+  --sidebar-primary-foreground: #14101f;
+  --sidebar-accent-foreground: #14101f;
+  --secondary: #1d1929;
+  --secondary-foreground: #efecf7;
+  --muted: #1d1929;
+  --muted-foreground: #a9a3b8;
+  --accent: #1d1929;
+  --accent-foreground: #efecf7;
+  --border: #2a2538;
+  --input: #2a2538;
+  --sidebar: #110e1b;
+  --sidebar-foreground: #efecf7;
+  --sidebar-border: #2a2538;
 }
 
 
@@ -207,14 +213,14 @@
     text-wrap: balance;
   }
 
-  /* One focus ring everywhere, in amber — clearly visible on a light canvas. */
+  /* One focus ring everywhere, in the brand violet. */
   :focus-visible {
-    outline: 2px solid var(--saffron);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--saffron) 25%, transparent);
+    background: color-mix(in oklab, var(--brand) 25%, transparent);
     color: var(--ink);
   }
 
@@ -329,7 +335,7 @@
     pointer-events: none;
     background: radial-gradient(
       60% 55% at 50% 0%,
-      color-mix(in oklab, var(--saffron) 7%, transparent),
+      color-mix(in oklab, var(--brand) 7%, transparent),
       transparent 70%
     );
   }
@@ -473,7 +479,7 @@
   :root:not(.dark) .lesson-waveform--tutor,
   :root:not(.dark) .lesson-waveform--student { color: #285124; }
   :root:not(.dark) .lesson-signal__timeline { background: rgb(22 33 42 / 18%); }
-  :root:not(.dark) .lesson-signal__timeline span { background: #58cc02; }
+  :root:not(.dark) .lesson-signal__timeline span { background: var(--brand); }
 
   @keyframes lesson-timeline {
     0%, 3% { transform: scaleX(0); }

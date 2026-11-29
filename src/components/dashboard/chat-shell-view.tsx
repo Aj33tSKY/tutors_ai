@@ -82,7 +82,7 @@ export function ChatShellView({
         <form onSubmit={(event) => { event.preventDefault(); void createConversation(); }}>
           <button
             type="submit"
-            className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2.5 text-sm font-medium shadow-sm transition-colors hover:border-saffron hover:text-brand-strong"
+            className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3.5 py-2.5 text-sm font-medium shadow-sm transition-colors hover:border-brand hover:text-brand-strong"
           >
             <Plus className="size-4" /> New chat
           </button>
@@ -118,7 +118,7 @@ export function ChatShellView({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b border-border/70 pb-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-saffron/15 text-brand-strong">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand-strong">
             <Sparkles className="size-4" />
           </span>
           <div>
@@ -169,7 +169,7 @@ export function ChatShellView({
                 <button
                   key={s}
                   onClick={() => submit(s)}
-                  className="rounded-md border border-border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-colors hover:border-saffron hover:text-brand-strong"
+                  className="rounded-md border border-border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-colors hover:border-brand hover:text-brand-strong"
                 >
                   {s}
                 </button>
@@ -190,7 +190,7 @@ export function ChatShellView({
                 </div>
               ) : (
                 <div key={m.id} className="flex gap-3">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-saffron/15 text-brand-strong">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand-strong">
                     <Sparkles className="size-3.5" />
                   </span>
                   <div className="max-w-[85%] pt-0.5 text-sm leading-relaxed text-foreground">
@@ -204,7 +204,7 @@ export function ChatShellView({
 
           {status === "submitted" && (
             <div className="flex items-center gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-saffron/15 text-brand-strong">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand-strong">
                 <Sparkles className="size-3.5" />
               </span>
               <div className="flex items-center gap-2 pt-0.5 text-sm text-muted-foreground">

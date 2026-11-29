@@ -7,7 +7,7 @@ export function ProgressRing({
   size = 112,
   stroke = 2,
   label,
-  color = "var(--saffron)",
+  color = "var(--brand)",
   track = "var(--hairline)",
 }: {
   value: number;
