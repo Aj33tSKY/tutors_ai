@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { driveVideo } from "./autoplay-video";
 import lessons from "./data/demo-lessons.json";
 
 /**
@@ -33,18 +34,16 @@ export function LessonDemo() {
     return () => observer.disconnect();
   }, []);
 
-  const shouldPlay = inView && !reduced;
+  const want = useRef({ active: 0, play: false });
+  const drivers = useRef<Array<ReturnType<typeof driveVideo>>>([]);
   useEffect(() => {
-    const run = () => videos.current.forEach((video, index) => {
-      if (!video) return;
-      video.muted = true; // autoplay is only allowed for muted video; React does not always set the attribute
-      if (index === active && shouldPlay && !document.hidden) void video.play().catch(() => undefined);
-      else video.pause();
-    });
-    run();
-    document.addEventListener("visibilitychange", run);
-    return () => document.removeEventListener("visibilitychange", run);
-  }, [active, shouldPlay]);
+    drivers.current = videos.current.flatMap((video, index) => (video ? [driveVideo(video, () => want.current.play && want.current.active === index)] : []));
+    return () => { drivers.current.forEach((d) => d.dispose()); drivers.current = []; };
+  }, []);
+  useEffect(() => {
+    want.current = { active, play: inView && !reduced };
+    drivers.current.forEach((d) => d.sync());
+  }, [active, inView, reduced]);
 
   const select = (index: number) => {
     setActive(index);
@@ -78,7 +77,7 @@ export function LessonDemo() {
         <div ref={stage} id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${lesson.id}`} className="landing-demo__stage">
           {lessons.map((item, index) => (
             <video key={item.id} ref={(node) => { videos.current[index] = node; }} className="landing-demo__video" data-active={index === active} muted loop playsInline
-              preload={index === active ? "metadata" : "none"} poster={`/demo/${item.id}-poster.jpg`} aria-hidden="true" tabIndex={-1}>
+              preload={index === active ? "auto" : "none"} poster={`/demo/${item.id}-poster.jpg`} aria-hidden="true" tabIndex={-1}>
               <source src={`/demo/${item.id}.webm`} type="video/webm" />
               <source src={`/demo/${item.id}.mp4`} type="video/mp4" />
             </video>

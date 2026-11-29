@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { driveVideo } from "./autoplay-video";
 
 /**
  * The hero's picture: a pre-rendered video call between a tutor and a student, blurred out, with simple bar waveforms, live
@@ -12,6 +13,8 @@ export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(true);
   const [reduced, setReduced] = useState(false);
+  const wanted = useRef(false);
+  const driver = useRef<ReturnType<typeof driveVideo> | null>(null);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -27,24 +30,21 @@ export function HeroVideo() {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-
-  const playing = inView && !reduced;
   useEffect(() => {
     const node = video.current;
     if (!node) return;
-    node.muted = true; // autoplay is only allowed for muted video; React does not always set the attribute
-    const run = () => { if (playing && !document.hidden) void node.play().catch(() => undefined); else node.pause(); };
-    run();
-    document.addEventListener("visibilitychange", run);
-    return () => document.removeEventListener("visibilitychange", run);
-  }, [playing]);
+    driver.current = driveVideo(node, () => wanted.current);
+    return () => { driver.current?.dispose(); driver.current = null; };
+  }, []);
+  useEffect(() => {
+    wanted.current = inView && !reduced;
+    driver.current?.sync();
+  }, [inView, reduced]);
 
   return (
-    <>
-      <video ref={video} className="landing-hero__video" muted loop playsInline preload="metadata" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
-        <source src="/demo/hero-call.webm" type="video/webm" />
-        <source src="/demo/hero-call.mp4" type="video/mp4" />
-      </video>
-    </>
+    <video ref={video} className="landing-hero__video" muted loop playsInline preload="auto" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
+      <source src="/demo/hero-call.webm" type="video/webm" />
+      <source src="/demo/hero-call.mp4" type="video/mp4" />
+    </video>
   );
 }
