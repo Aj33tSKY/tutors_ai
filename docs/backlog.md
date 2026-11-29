@@ -67,7 +67,7 @@ What costs requests today:
 - **Client polling during lessons**, the largest source: the lobby refreshes every 5 s, tutor presence is checked every 2.5 s, and each open message thread polls every 5 s. One person waiting an hour can make 1,000-1,500 requests.
 - **Revalidation of prerendered pages.** Once prerendered, each home or tutor page view still calls the API to check for withdrawn tutors.
 
-Done in the request-budget change (branch `perf/request-budget`):
+Done in the request-budget change (PR #99):
 
 1. **Prerendering is on** for both environments (`PRODUCTION_PRERENDER_API_ORIGIN`, `STAGING_PRERENDER_API_ORIGIN`): marketing, tutor and legal pages are static files, and the release fails if the prerender fails. The pages only change on a release, so after approving or withdrawing a tutor, rerun **Deploy to Cloudflare** to refresh them (a withdrawn tutor's page is also marked noindex once a browser sees it gone). An automatic refresh is not built: production releases stay a human decision.
 2. **Deep links no longer run the Worker.** Assets use `not_found_handling: "single-page-application"`, so a browser navigation to `/login` or `/dashboard` gets the app shell from the static layer. The release checks it on the deployed site (a missing script must still 404: a warning until seen to hold on the real platform; the local runtime serves the shell for everything, so the Worker smoke test cannot assert it).
@@ -75,7 +75,7 @@ Done in the request-budget change (branch `perf/request-budget`):
 4. **Polling is polite** (`src/lib/polling.ts`, `use-polling.ts`, tested in `tests/portable/polling.test.ts`): nothing runs while the tab is hidden; the lobby backs off from 5 s to 15 s, the pre-join presence check from 2.5 s to 10 s and stops once the tutor is seen, and message threads from 5 s to 30 s, resetting when messages arrive or one is sent.
 5. **The landing page trusts its embedded tutors** instead of calling the API on every visit; the catalogue and profile pages still revalidate.
 
-Still open: the minute cron (below, being reviewed).
+Cron: replaced by event-driven jobs plus a slow safety-net sweep (see "How background work is triggered" in [cloudflare-deployment.md](cloudflare-deployment.md)). Staging sweeps hourly; production stays per-minute until a staging lesson has proved it, then moves to hourly.
 
 ## Application test coverage
 
