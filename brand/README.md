@@ -30,8 +30,7 @@ Sizes in `png/` are pixel widths (`-2400` is the largest). Marks are square-ish 
 | Ribbon, light | `#DCCFFC` |
 | Ribbon, mid | `#AE91F3` |
 | Ribbon, back strand | `#591FE0` |
-| Wordmark "Hybrid" | `#1F1041` |
-| Wordmark "tutors" | `#5D23E7` |
+| Wordmark (the whole word) | `#1F1041` (a near-black violet) |
 
 The pillars and ribbon are gradients; take colours from the files, not from this table, when exact tones matter.
 
@@ -41,7 +40,7 @@ The pillars and ribbon are gradients; take colours from the files, not from this
 - **Minimum size:** the full logo 120 px wide (or 30 mm in print); the mark alone 24 px tall. Below that, use the mark only.
 - **Do not** recolour, stretch, rotate, add effects or outlines, rearrange the mark and wordmark, or place the violet logo on a busy or
   violet background (use white).
-- **The name** is written "Hybridtutors", one word; the wordmark shows "Hybrid" in the dark ink and "tutors" in violet.
+- **The name** is written "Hybridtutors", one word; the whole wordmark is one dark colour (`#1F1041` in the violet logo; pure black or white in the one-colour versions). Only the mark carries the violet.
 - There is no 16 px favicon here yet: the gradients and the back strand do not survive at that size, so it needs a simplified drawing.
 
 ## About the files
