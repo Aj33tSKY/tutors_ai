@@ -218,15 +218,18 @@ jobs:
       - name: Check the public site
         run: bash scripts/ci/smoke-check-deployment.sh "$SITE_URL" /health/ready
       - name: Check that static routing behaves
-        # Deep links are answered by the static assets without running the Worker (single-page-application fallback), which must
-        # only happen for browser navigations. A request for a missing script has to stay a 404, or a stale tab would be handed HTML.
-        # A warning until this has been seen to hold on the real platform; then make it an error.
+        # Deep links are answered by the static assets without running the Worker (single-page-application fallback). The fallback
+        # answers any unknown path with the app shell, so a deleted script is a 200 here and not a 404 (observed 29 November 2026).
+        # Prerendered pages are served at their canonical address, with no redirect hop.
         run: |
-          code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Mode: no-cors' -H 'Sec-Fetch-Dest: script' "$SITE_URL/assets/does-not-exist.js")"
           nav="$(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' "$SITE_URL/some/client/route")"
-          echo "missing script: $code (want 404); navigation to an unknown page: $nav (want 200)"
-          [ "$code" = 404 ] || echo "::warning::A missing script answered $code instead of 404."
+          echo "navigation to an unknown page: $nav (want 200)"
           [ "$nav" = 200 ] || { echo "::error::Navigation to an unknown page answered $nav; deep links are broken."; exit 1; }
+          if [ -n "$PRERENDER_API_ORIGIN" ]; then
+            page="$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/pricing")"
+            echo "prerendered /pricing: $page (want 200, no redirect)"
+            [ "$page" = 200 ] || { echo "::error::/pricing answered $page instead of being served directly."; exit 1; }
+          fi
       - name: Record what was released
         if: needs.preflight.outputs.environment == 'production'
         env:

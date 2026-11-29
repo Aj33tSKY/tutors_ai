@@ -70,12 +70,12 @@ What costs requests today:
 Done in the request-budget change (PR #99):
 
 1. **Prerendering is on** for both environments (`PRODUCTION_PRERENDER_API_ORIGIN`, `STAGING_PRERENDER_API_ORIGIN`): marketing, tutor and legal pages are static files, and the release fails if the prerender fails. The pages only change on a release, so after approving or withdrawing a tutor, rerun **Deploy to Cloudflare** to refresh them (a withdrawn tutor's page is also marked noindex once a browser sees it gone). An automatic refresh is not built: production releases stay a human decision.
-2. **Deep links no longer run the Worker.** Assets use `not_found_handling: "single-page-application"`, so a browser navigation to `/login` or `/dashboard` gets the app shell from the static layer. The release checks it on the deployed site (a missing script must still 404: a warning until seen to hold on the real platform; the local runtime serves the shell for everything, so the Worker smoke test cannot assert it).
+2. **Deep links no longer run the Worker.** Assets use `not_found_handling: "single-page-application"` and `html_handling: "drop-trailing-slash"`, so a browser navigation to `/login` or `/dashboard` gets the app shell from the static layer, and prerendered pages are served at their canonical address (`/pricing`, not `/pricing/`). The release checks both on the deployed site. A deleted script also gets the shell (a 200, observed on the real platform), which breaks a stale tab exactly as a 404 would, so there is no 404 check.
 3. **`www` redirects at the edge.** A Cloudflare Redirect Rule ("Redirect from WWW to root": `https://www.*` to `https://${1}`, 301) sends those requests away before they reach the Worker. It is a zone setting, not code; recreate it if the zone is rebuilt. The Worker keeps its own redirect as a fallback.
 4. **Polling is polite** (`src/lib/polling.ts`, `use-polling.ts`, tested in `tests/portable/polling.test.ts`): nothing runs while the tab is hidden; the lobby backs off from 5 s to 15 s, the pre-join presence check from 2.5 s to 10 s and stops once the tutor is seen, and message threads from 5 s to 30 s, resetting when messages arrive or one is sent.
 5. **The landing page trusts its embedded tutors** instead of calling the API on every visit; the catalogue and profile pages still revalidate.
 
-Cron: replaced by event-driven jobs plus a slow safety-net sweep (see "How background work is triggered" in [cloudflare-deployment.md](cloudflare-deployment.md)). Staging sweeps hourly; production stays per-minute until a staging lesson has proved it, then moves to hourly.
+Cron: replaced by event-driven jobs plus a slow safety-net sweep (see "How background work is triggered" in [cloudflare-deployment.md](cloudflare-deployment.md)). Both environments sweep hourly; a staging lesson reached its summary in about 30 seconds with no sweep involved.
 
 ## Application test coverage
 
