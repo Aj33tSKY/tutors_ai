@@ -1,5 +1,17 @@
 {
   "_note": "Record where each clip came from and its licence. The clips themselves are not committed (they are git-ignored).",
-  "tutor": { "file": "tutor.mp4", "source": "", "author": "", "licence": "", "licenceUrl": "" },
-  "student": { "file": "student.mp4", "source": "", "author": "", "licence": "", "licenceUrl": "" }
+  "tutor": {
+    "file": "tutor.mp4",
+    "source": "Pexels clip 7262257 (4K, 25fps)",
+    "author": "see the clip's Pexels page",
+    "licence": "Pexels License (free commercial use) - confirm on the clip page",
+    "licenceUrl": "https://www.pexels.com/license/"
+  },
+  "student": {
+    "file": "student.mp4",
+    "source": "Pexels clip 15173832 (vertical 4K), slowed to 0.82x to reach 13 s",
+    "author": "see the clip's Pexels page",
+    "licence": "Pexels License (free commercial use) - confirm on the clip page",
+    "licenceUrl": "https://www.pexels.com/license/"
+  }
 }
