@@ -80,6 +80,14 @@ the old record first (note its settings so it can be restored), then run the rel
 Test credentials live in `~/.tutors-backups/cf-test/` (never in the repo). Cloudflare's bot protection rejects scripted clients with a
 default library User-Agent (error 1010); send a browser User-Agent.
 
+## Production (live since 29 November 2026)
+
+- Hostnames `hybridtutors.co.uk` and `www.hybridtutors.co.uk` are custom domains of `tutors-production` (`wrangler.jsonc`); the Worker answers `www` with a 301 to the bare domain. Neither name had DNS records beforehand, so the first release attached them cleanly.
+- Supabase project `tutors_ai` (Free plan). Release-owner connection: session pooler, port 5432, user `postgres.<ref>`. Runtime logins `tutors_worker` and `tutors_events` were created once by hand (random passwords, no privileges beyond the release grant step) and their transaction-pooler URLs are the Worker secrets `APP_JOBS_DATABASE_URL` and `APP_EVENTS_DATABASE_URL`.
+- Secrets live on the Worker (`wrangler secret put --env production`) and in Bitwarden; see launch-guide section 7. Stripe is on sandbox keys until live mode is approved.
+- **After the first release on any new database, hand over the job owner** (`node dist/job-ownership.mjs legacy paused`, then `paused worker`) or nothing transcribes.
+- Mail: `hello@` forwards through Cloudflare Email Routing; Auth mail is sent by Resend from `send.hybridtutors.co.uk`.
+
 ## Rollback
 
 `cd apps/edge && npx wrangler rollback --env <env>` returns the previous Worker version within seconds. Database

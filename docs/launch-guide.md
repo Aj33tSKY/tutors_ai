@@ -1,6 +1,6 @@
 # Launch guide: business, payments and what is left
 
-Written 26 November 2026 for the founder. It records decisions, the reasoning behind them, and what to do next, so none of it has to be rediscovered. Items marked **verify** are my understanding and were not confirmed against official documentation.
+Written 26 November 2026 for the founder; status brought up to date on 29 November 2026. It records decisions, the reasoning behind them, and what to do next, so none of it has to be rediscovered. Items marked **verify** are my understanding and were not confirmed against official documentation.
 
 Related: [cloudflare-migration-plan.md](cloudflare-migration-plan.md) (hosting phases), [cloudflare-deployment.md](cloudflare-deployment.md) (runbook), [backlog.md](backlog.md).
 
@@ -10,7 +10,8 @@ Related: [cloudflare-migration-plan.md](cloudflare-migration-plan.md) (hosting p
 - **Verified end to end on staging:** a recorded lesson through to transcript and summary; sign-up with email confirmation through Resend; saving a card in the Stripe sandbox; Google sign-in as far as Google's own login page (a person must complete the last step once).
 - **Brand:** the product is **Hybridtutors** (one word). Logo, colours (green `#58CC02`, violet `#7C5CFF`) and name are in the repo; see the memory note on branding.
 - **Email:** Resend is the sender for Supabase Auth, with `hybridtutors.co.uk` verified. This replaced Supabase's built-in sender, which allowed about two emails an hour.
-- **Production does not exist yet** (phase D of the migration plan).
+- **Production is live (29 November 2026)** at `https://hybridtutors.co.uk` (`www` redirects to it): one Cloudflare Worker `tutors-production`, Supabase project `tutors_ai` (Free plan), the shared Hetzner video server with production's own keys, Stripe in **test mode** until Stripe approves live mode. Release run 46267283766 applied 19 migrations, re-granted the restricted logins, deployed and passed the health check; the job owner is `worker` and the cron schedules are firing.
+- **Email:** `hello@hybridtutors.co.uk` forwards to the founder's inbox through Cloudflare Email Routing (rule created 29 November 2026; MX and SPF records added on the apex; Resend keeps using the `send.` subdomain, so the two do not clash). The catch-all is off, so mail to any other address at the domain bounces. Receiving only: replying *as* `hello@` needs Resend or Gmail "send as", not done.
 
 ## 2. Business structure: sole trader to start
 
@@ -111,8 +112,9 @@ Decided 28 November 2026 for a launch with fewer than five users. Production is 
 - **Video:** staging's Hetzner server is shared. Production gets its own join key and a dedicated webhook key on it, and both webhooks are delivered (see `infra/livekit/README.md`). A second server, hot-swapped in, comes once there are more than about five users.
 - **Admin:** production has no admin user. Sign up on the live site, then promote that account to admin in the database (a trusted operation, never done through the app) so tutor approvals can happen.
 - **Job owner switch (easy to miss, and nothing transcribes without it).** `private.lesson_job_control.owner` defaults to `legacy`, and the Worker's jobs only run when it is `worker`. After the migrations reach `tutors_ai`, run the documented hand-over once, from a build of the repo with the release-owner connection in `APP_JOBS_MIGRATION_DATABASE_URL`: `node dist/job-ownership.mjs legacy paused`, then `node dist/job-ownership.mjs paused worker` (see `docs/lesson-worker-handover.md`; use the built `dist/job-ownership.mjs`, the `.ts` file does not run directly). It was found on staging on 28 November 2026: staging had been left on `legacy`, so lessons recorded fine but the Worker never enqueued transcription (the sweep log shows `enqueued: 0`), and it had only appeared to work because the old Vercel cron was doing it. Set it on staging the same way; done on 28 November.
-- **Still to create:** Cloudflare R2 bucket and access key for production recordings; production OpenAI key (and rotate the old one); production Deepgram key (the earlier `tutors-production` key lives only in the legacy Vercel project, so make a fresh one); Resend SMTP and Google callback for `tutors_ai`; Auth Site URL and redirect list for `https://hybridtutors.co.uk`; Auth IP forwarding plus its secret key.
-- **Then:** release with the workflow (type `deploy`), run the end-to-end checks against production, activate Stripe live mode, send Stripe the website question, and pilot with real tutors.
+- **Done on 28 and 29 November 2026:** production R2 buckets (`tutors-recordings-prod`, `tutors-backups-prod`, each with a token scoped to its own bucket only, verified by denied access to the others); production OpenAI and Deepgram keys (separate from staging); Resend SMTP and the Google callback for `tutors_ai`; Auth Site URL and redirect list; Auth IP forwarding with its secret key; the two restricted database logins (`tutors_worker`, `tutors_events`, both through the transaction pooler on port 6543); the production Worker's secrets; two Stripe **sandbox** webhook endpoints (platform and Connect) pointing at `https://hybridtutors.co.uk/v1/webhooks/stripe`.
+- **Secrets inventory:** every secret is saved in Bitwarden (folder "Hybridtutors") by `~/.tutors-backups/save-secrets-to-bitwarden.py`, which reads each value, saves it as a Secure Note and reads it back to verify; it tops up items and reports (`--update` overwrites) changed values. After it is confirmed, the pasted values are cleared from `.env.local`.
+- **Still to do:** a real sign-up on the live site (email and Google), the first admin account (sign up, then promote in the database), prerendering the public pages and the request-budget work (see backlog, "Request budget on Workers"), then Stripe live mode (4b) and a pilot with real tutors.
 
 ### Other production work (phase D and after)
 
@@ -121,7 +123,7 @@ See the migration plan for detail. In short:
 - Live Stripe keys and the two live webhook endpoints (section 4b), set by the founder.
 - Re-verify database role timeouts on production, then observe for several days.
 - Phase E retirement: old worker code, pg-boss, Docker, Caddy, Oracle VMs and the legacy Vercel projects, after production is stable.
-- Prerendering is off on staging (no prerender variable), so marketing pages are client-rendered there. Set the production prerender variable so search engines and link previews get ready-made pages.
+- Prerendering is off on both environments (no `*_PRERENDER_API_ORIGIN` variable), so marketing pages are client-rendered and every visit to a non-root path runs the Worker. Plan and numbers: backlog, "Request budget on Workers".
 
 ## 7a. Backups (production database)
 

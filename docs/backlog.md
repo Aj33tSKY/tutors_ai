@@ -54,7 +54,26 @@ The staging server works and has been load-tested with four simultaneous session
 - **One server, no failover.** An outage means no calls until it is restarted or rebuilt. Take a snapshot after a known-good state, and rehearse the rollback to LiveKit Cloud.
 - **`setup.sh` restarts every service even when only one changed**, so a small config change still drops calls. Restarting only what changed would let more deploys be harmless.
 - **Dependabot does not watch `infra/livekit/docker-compose.yaml`.** Image versions are pinned by hand, with a rule that Egress stays at or above v1.15.0. Adding the `docker-compose` ecosystem would raise upgrade pull requests; version coupling between LiveKit and Egress means they need reviewing together.
-- **Production does not exist yet.** Server, domains, deploy key and the `PRODUCTION_LIVEKIT_*` settings are all still to create; steps are in the infra README.
+- **Production shares staging's server** (decided 28 November 2026, fewer than five users). It has its own join key and a dedicated webhook key, but any key can join any room, so this is hygiene rather than isolation. Add a production-only server and hot-swap it in after about five users.
+
+## Request budget on Workers
+
+The Workers Paid plan includes 10 million requests and 30 million CPU-milliseconds a month; beyond that it is $0.30 per extra million requests, so the limit is a price step and not a wall. Static files served by the assets layer are free and unmetered; a request costs only when the Worker runs. Measured on 28-29 November 2026 (24 hours): staging 360 page and API requests, 1,443 cron runs, 15 queue runs; production 63 requests since release.
+
+What costs requests today:
+
+- **Cron, every minute** (the sweep): about 43,000 a month per environment, 0.4% of the allowance. Cheap, so left alone; moving to every 5 minutes would save about 35,000 and delay only safety-net work, because webhooks already enqueue work immediately.
+- **Non-root page loads.** With `not_found_handling: "none"`, any path that is not a file (`/pricing`, `/login`, every deep link) runs the Worker once to return the app shell. A full page load on a prerendered path would cost nothing.
+- **Client polling during lessons**, the largest source: the lobby refreshes every 5 s, tutor presence is checked every 2.5 s, and each open message thread polls every 5 s. One person waiting an hour can make 1,000-1,500 requests.
+- **Revalidation of prerendered pages.** Once prerendered, each home or tutor page view still calls the API to check for withdrawn tutors.
+
+Proposed, in order of value (none done yet):
+
+1. Set `PRODUCTION_PRERENDER_API_ORIGIN=https://hybridtutors.co.uk` (and the staging equivalent) so marketing, tutor and legal pages are static files. Pages only change on release, so add a small workflow to rebuild the static pages when a tutor is approved or withdrawn (or nightly).
+2. Set the assets option `not_found_handling` to `"single-page-application"` so deep links get the app shell without running the Worker, and move the `www` to bare-domain redirect to a Cloudflare Redirect Rule (the Worker no longer sees those requests).
+3. Make polling cheaper: pause when the tab is hidden, back off (2.5 s to 15 s) while nothing changes, and stop once the lesson is joined.
+4. Only revalidate prerendered data on the catalogue and profile pages, not on every marketing page view.
+5. Keep the minute cron until volumes justify 5 minutes.
 
 ## Application test coverage
 
