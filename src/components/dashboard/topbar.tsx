@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { HandMenu as Menu } from "@/components/marketing/hand-icons";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/marketing/wordmark";
 import { DashboardNav } from "./sidebar";

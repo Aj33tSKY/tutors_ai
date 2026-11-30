@@ -2,7 +2,8 @@
 
 import { AppLink as Link } from "@/components/navigation";
 import { createContext, useContext, useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Pencil, Search } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { HandCalendarPlus as CalendarPlus, HandChevronDown as ChevronDown, HandChevronLeft as ChevronLeft, HandChevronRight as ChevronRight, HandSearch as Search } from "@/components/marketing/hand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
