@@ -1,14 +1,47 @@
 {
   "blur": 8,
   "duos": [
-    { "lesson": "physics", "speech": 3,
-      "tutor": { "file": "physics-tutor.mp4", "start": 0, "position": "44% 30%" },
-      "student": { "file": "physics-student.mp4", "start": 0, "position": "50% 30%" } },
-    { "lesson": "maths", "speech": 0,
-      "tutor": { "file": "maths-tutor.mp4", "start": 0, "position": "50% 30%", "delogo": "493:375:400:200" },
-      "student": { "file": "maths-student.mp4", "start": 0, "position": "50% 30%" } },
-    { "lesson": "chemistry", "speech": 1,
-      "tutor": { "file": "chemistry-tutor.mp4", "start": 0, "position": "52% 30%" },
-      "student": { "file": "chemistry-student.mp4", "start": 0, "position": "46% 30%" } }
+    {
+      "lesson": "physics",
+      "speech": 3,
+      "tutor": {
+        "file": "physics-tutor.mp4",
+        "start": 0,
+        "position": "44% 30%"
+      },
+      "student": {
+        "file": "physics-student.mp4",
+        "start": 0,
+        "position": "50% 30%"
+      }
+    },
+    {
+      "lesson": "maths",
+      "speech": 0,
+      "tutor": {
+        "file": "maths-tutor.mp4",
+        "start": 0,
+        "position": "43% 30%"
+      },
+      "student": {
+        "file": "maths-student.mp4",
+        "start": 0,
+        "position": "50% 30%"
+      }
+    },
+    {
+      "lesson": "chemistry",
+      "speech": 1,
+      "tutor": {
+        "file": "chemistry-tutor.mp4",
+        "start": 0,
+        "position": "52% 30%"
+      },
+      "student": {
+        "file": "chemistry-student.mp4",
+        "start": 0,
+        "position": "46% 30%"
+      }
+    }
   ]
 }

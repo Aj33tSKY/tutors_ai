@@ -87,7 +87,7 @@ function makePage(index, cfg) {
   q(".insight.r").innerHTML = `<div class="ic">${CHECK}</div><div><b>${D.reviewLabel}</b><span class="s">In their own words</span></div>`;
   q(".cap-t .who span").textContent = `${D.tutorName} · tutor`; q(".cap-s .who span").textContent = "Student";
   q(".cap-t .text").innerHTML = words(D.tutor, D.tutorEvidence); q(".cap-s .text").innerHTML = words(D.student, D.evidence);
-  for (const [who, side] of [["tutor", ".tile.l"], ["student", ".tile.r"]]) q(side + " img").style.objectPosition = cfg.footage[who].position;
+  for (const [who, side] of [["tutor", ".tile.l"], ["student", ".tile.r"]]) { const img = q(side + " img"); img.style.objectPosition = cfg.footage[who].position; if (cfg.footage[who].zoom) { img.style.transformOrigin = "50% 0"; img.style.transform = `scale(${cfg.footage[who].zoom})`; } }
   const el = { picL: q(".tile.l .pic"), picR: q(".tile.r .pic"), ringL: q(".tile.l .ring"), ringR: q(".tile.r .ring"), barsL: q(".bars.l"), barsR: q(".bars.r"), insL: q(".insight.l"), insR: q(".insight.r"),
     capT: q(".cap-t"), capS: q(".cap-s"), saved: q(".saved"), imgL: q(".tile.l img"), imgR: q(".tile.r img") };
   document.getElementById("canvas").appendChild(root);

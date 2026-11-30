@@ -43,7 +43,7 @@ function prepareFootage() {
       const vf = [...(c.delogo ? [`delogo=${c.delogo}`] : []), "fps=30", "scale=-2:1500:flags=lanczos"].join(",");
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(c.start ?? 0), "-i", join(dir, c.file), "-t", "14", "-an", "-vf", vf, "-q:v", "4", join(frames, "%04d.jpg")]);
       const n = readdirSync(frames).length; if (n < 30) throw new Error(`${c.file}: nothing left after ${c.start ?? 0} s`);
-      page.footage[who] = { dir: "file://" + frames, frames: n, position: c.position ?? "50% 30%" };
+      page.footage[who] = { dir: "file://" + frames, frames: n, position: c.position ?? "50% 30%", zoom: c.zoom };
     }
     pages.push(page);
   });
