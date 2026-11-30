@@ -11,6 +11,7 @@ import HowItWorksContent, { metadata as howItWorks } from "../../../src/app/(mar
 import AboutContent, { metadata as about } from "../../../src/app/(marketing)/about/page.js";
 import TermsContent, { metadata as terms } from "../../../src/app/(marketing)/terms/page.js";
 import PrivacyContent, { metadata as privacy } from "../../../src/app/(marketing)/privacy/page.js";
+import RefundsContent, { metadata as refunds } from "../../../src/app/(marketing)/refunds/page.js";
 import "../../../src/components/marketing/landing-page.css";
 import { api } from "./api.js";
 
@@ -29,5 +30,6 @@ export function LandingPage() {
 export function PricingPage() { useTitle(titleOf(pricing, "Pricing")); return <PricingContent/>; }
 export function HowItWorksPage() { useTitle(titleOf(howItWorks, "How it works")); return <HowItWorksContent/>; }
 export function TermsPage() { useTitle(titleOf(terms, "Terms of service")); return <TermsContent/>; }
+export function RefundsPage() { useTitle(titleOf(refunds, "Cancellation and refund policy")); return <RefundsContent/>; }
 export function PrivacyPage() { useTitle(titleOf(privacy, "Privacy policy")); return <PrivacyContent/>; }
 export function AboutPage() { useTitle(titleOf(about, "About")); return <AboutContent/>; }

@@ -28,15 +28,19 @@ export function stripeBilling(secretKey = process.env.STRIPE_SECRET_KEY, stripe 
       return session.url;
     },
     async portalSession({ customerId, returnUrl }) { return (await api.billingPortal.sessions.create({ customer: customerId, return_url: returnUrl })).url; },
-    async createPayoutAccount({ userId, email }) {
+    async createPayoutAccount({ userId, email, fullName, profileUrl }) {
       // Direct charges: the tutor is the seller, so this is a full-dashboard account in which Stripe collects fees and carries
       // negative balances. That is the generally available combination Stripe documents for a full dashboard (both collectors
       // must be "stripe"); it leaves the platform with no liability for a tutor's refunds or disputes. Only the merchant
       // configuration is needed: the tutor takes the payment themselves, nothing is transferred to them.
+      // Business details are pre-filled so a tutor with no website of their own is not stopped by Stripe's "your website"
+      // question: the tutor's public profile on this platform is the page that promotes their service. The tutor can still edit it
+      // in Stripe's hosted onboarding. 8299 is "other educational services".
       const account = await api.v2.core.accounts.create({
-        contact_email: email, dashboard: "full", identity: { country: "GB" },
-        defaults: { currency: "gbp", responsibilities: { fees_collector: "stripe", losses_collector: "stripe" } },
-        configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+        contact_email: email, display_name: fullName, dashboard: "full", identity: { country: "GB" },
+        defaults: { currency: "gbp", responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
+          profile: { business_url: profileUrl, product_description: "I give one-to-one online A-Level tutoring through the Hybridtutors platform. Students find me on Hybridtutors and book lessons by the hour, and I invoice each lesson after it takes place." } },
+        configuration: { merchant: { mcc: "8299", capabilities: { card_payments: { requested: true } } } },
       }, { idempotencyKey: `payout-account:${userId}` });
       return account.id;
     },

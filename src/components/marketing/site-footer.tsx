@@ -28,6 +28,7 @@ const COLUMNS = [
       { href: "/about#compliance", label: "Compliance" },
       { href: "/terms", label: "Terms of service" },
       { href: "/privacy", label: "Privacy policy" },
+      { href: "/refunds", label: "Cancellations & refunds" },
     ],
   },
 ];

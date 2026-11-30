@@ -48,7 +48,7 @@ export async function checkBrowser(input: { url: string; anonKey: string; studen
       if (text) await expect(page.getByRole("heading", { name: new RegExp(text) })).toBeVisible();
     }
     assert.deepEqual(pageErrors, [], "public pages raise no script errors");
-    for (const [path, heading] of [["/terms", "Terms of service"], ["/privacy", "Privacy policy"]] as const) {
+    for (const [path, heading] of [["/terms", "Terms of service"], ["/privacy", "Privacy policy"], ["/refunds", "Cancellation and refund policy"]] as const) {
       await page.goto(`${origin}${path}`);
       await expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeVisible();
     }

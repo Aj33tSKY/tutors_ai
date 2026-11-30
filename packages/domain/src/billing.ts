@@ -11,7 +11,8 @@ export interface BillingProvider {
   savedMethod(customerId: string): Promise<SavedMethod | null>;
   setupSession(input: { customerId: string; successUrl: string; cancelUrl: string }): Promise<string>;
   portalSession(input: { customerId: string; returnUrl: string }): Promise<string>;
-  createPayoutAccount(input: { userId: string; email: string }): Promise<string>;
+  /** `profileUrl` is the tutor's public profile on this platform: it is the business website Stripe asks for, so tutors need none of their own. */
+  createPayoutAccount(input: { userId: string; email: string; fullName: string; profileUrl: string }): Promise<string>;
   onboardingLink(input: { accountId: string; refreshUrl: string; returnUrl: string }): Promise<string>;
   dashboardLink(accountId: string): Promise<string>;
   /** True once the tutor's account can take card payments, which is what invoicing on it needs. */
@@ -115,7 +116,7 @@ export async function startPayoutOnboarding(client: SupabaseClient, identity: Id
   databaseResult(row.error);
   let accountId = row.data?.stripe_account_id as string | null | undefined;
   if (!accountId) {
-    const created = await viaProvider(() => provider_.createPayoutAccount({ userId: identity.id, email: identity.email }));
+    const created = await viaProvider(() => provider_.createPayoutAccount({ userId: identity.id, email: identity.email, fullName: identity.profile.full_name, profileUrl: `${origin}/tutors/${identity.id}` }));
     const claimed = await client.rpc("claim_stripe_account_v1", { p_account: created });
     databaseResult(claimed.error); accountId = claimed.data as string;
   }

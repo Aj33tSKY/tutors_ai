@@ -26,7 +26,7 @@ const SECTIONS: LegalSection[] = [
   { id: "payments", title: "Payments", body: <>
     <P>Lessons are sold by the tutor, not by {LEGAL.product}. After your free first lesson with a tutor, the tutor invoices each completed lesson through Stripe and you pay the tutor, either by paying the invoice or, if you turn on automatic payment, from the card you saved. The invoice, receipt and card statement show the tutor’s business as the seller. {LEGAL.product} takes a platform fee from the tutor’s payment (currently 15%).</P>
     <P>By saving a payment method you authorise charges for lessons you have had. Tutors are paid through their own Stripe account and must complete Stripe’s checks. We do not store card numbers.</P>
-    <P>Because the tutor is the seller, a refund request or a card dispute about a lesson is between you and the tutor through Stripe. If a problem cannot be resolved, contact us at <Contact/> and we will help where we can.</P></> },
+    <P>Cancellations, late cancellations and refunds follow our <Link href="/refunds" className="underline underline-offset-4">Cancellation and refund policy</Link>. Because the tutor is the seller, a refund request or a card dispute about a lesson is between you and the tutor through Stripe. If a problem cannot be resolved, contact us at <Contact/> and we will help where we can.</P></> },
   { id: "ai", title: "The revision assistant", body: <>
     <P>The revision assistant uses artificial intelligence and works from your own lesson notes. It can be wrong or incomplete. Check important facts against your tutor, your exam board’s specification, or your textbook. It is a study aid, not a substitute for a tutor or for official guidance.</P></> },
   { id: "conduct", title: "Acceptable use", body: <>

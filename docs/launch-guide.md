@@ -37,7 +37,7 @@ These steps need personal and bank details, so the founder does them in the Stri
 4. **Keys:** the live secret key never goes in chat or a file. When production is built, the founder runs the secret-setting command themselves. Prefer a **restricted key** with only the permissions the app needs; the list will be produced when production is built.
 5. **Staging stays on sandbox keys.** Nothing in the app changes until production exists.
 6. **Enable Connect on the sandbox first**, then on live. Dashboard, Connect, platform setup. Choose the platform/marketplace option where connected accounts have their own full Stripe account and handle their own fees and losses.
-7. **Publish a refund and cancellation policy** and link it. Stripe typically wants one on the site. The Terms currently do not cover refunds or cancellations; the founder needs to decide the rules (for example free cancellation up to 24 hours before a lesson).
+7. **Refund and cancellation policy:** a default policy is published at `/refunds` (see section 4a). It is a draft the founder should confirm. **Publish** and link it. Stripe typically wants one on the site. The Terms currently do not cover refunds or cancellations; the founder needs to decide the rules (for example free cancellation up to 24 hours before a lesson).
 
 Whether a sole trader can run a Connect platform in the UK is **not confirmed from Stripe's own documentation**; check by starting activation and reading what Connect offers. The general guidance is that sole traders need only HMRC registration ([Stripe's UK guide](https://stripe.com/resources/more/how-to-register-a-business-in-the-uk)).
 
@@ -72,12 +72,21 @@ How it works now:
 - **Webhooks:** invoice events from tutors' accounts arrive through a separate **Connect** endpoint with its own signing secret, `STRIPE_CONNECT_WEBHOOK_SECRET`. Both endpoints post to `/v1/webhooks/stripe`; the API accepts a signature from either secret.
 - **Terms and Privacy** now say the tutor is the seller, that refunds and disputes are between student and tutor through Stripe, and that name, email and saved method are shared with the tutor's Stripe account.
 
-Known gaps and things to verify:
+Proven against the real Stripe sandbox on 28 November 2026 (`scripts/staging/e2e-direct-charge.mts`, on an onboarded test tutor): the student's customer is created on the tutor's account; the saved card is cloned onto it and charged there; the charge is on the tutor's account and carries the 600p application fee on a 4000p lesson; without a saved card the invoice is a hosted link; and `invoice.paid` events from the tutor's account reach the staging Worker through the Connect webhook endpoint (`scripts/staging/setup-connect-webhook.mts` creates it and stores its secret).
 
-- **Not yet proven against real Stripe.** The sandbox account has not been set up for Connect (Stripe returns `non_connect_platform_accounts_v2_access_blocked`), and the platform account itself is not activated. Order: enable Connect in the sandbox (dashboard, Connect, platform setup), then run `scripts/staging/setup-connect-webhook.mts` (creates the Connect webhook endpoint and stores its secret on the staging Worker) and `scripts/staging/e2e-direct-charge.mts` (a real sandbox invoice, card clone and application fee, on a throwaway Custom account).
-- **Tutor onboarding** for a full-dashboard account needs a person (identity checks), so it cannot be fully automated; test it by hand with a second Stripe login.
+Found while testing, and fixed:
+
+- **Stripe waits an hour** before its first automatic attempt on an invoice finalised through the API (`next_payment_attempt` was one hour out). The adapter now pays the invoice off-session straight after finalising; a decline or a card needing authentication leaves it open and the webhook reports it.
+- **Tutors need no website of their own.** Stripe asks for a business URL; the app pre-fills it with the tutor's public profile on this platform, plus a product description, industry code 8299 and display name (`defaults.profile` and `configuration.merchant.mcc` in Accounts v2, field names proven in the sandbox). The tutor can edit them in Stripe's page. **Not yet confirmed with Stripe** that a marketplace profile page is accepted for a sole-trader seller: send the support question in section 3 and run a small live pilot.
+- **Return from onboarding:** Stripe confirms a new account a few seconds after the tutor comes back, so the Payouts page re-checks every 4 seconds for a minute instead of asking them to press Connect again.
+
+Known gaps:
+
+- Sandbox verification only passes with Stripe's test values (date of birth 1 Jan 1901, address line `address_full_match`); real data fails by design.
+- **Tutor onboarding is heavy for a real tutor:** a Stripe login with two-step verification, a passport or driving licence, and a bank account. The Payouts page now says so up front. Pilot with real tutors.
 - A card is cloned for each automatically charged invoice, so a student charged repeatedly by the same tutor accumulates cloned methods on that tutor's account. Reusing one would be a refinement.
-- Refunds and disputes happen in the tutor's Stripe dashboard. The app does not yet show dispute events (a `charge.dispute.created` handler would let the platform support students and tutors).
+- Refunds and disputes happen in the tutor's Stripe dashboard. The app does not show dispute events (a `charge.dispute.created` handler would let the platform support students and tutors).
+- Cancelling a lesson is tutor-only in the app (students ask the tutor), and the refund policy is not enforced by software.
 - Existing Express-style accounts: none exist, because payout onboarding never worked in the sandbox, so no migration was needed.
 
 ### Other options, and why I would not lead with them
@@ -85,6 +94,25 @@ Known gaps and things to verify:
 - **Off-platform payment** (tutors invoice students themselves): zero liability for you, but you lose the fee, payment protection and the lesson history that makes the product worth using. Students and tutors also drift off-platform.
 - **Pre-paid credits sold by the platform:** the platform is the seller and holds customers' money, which raises both liability and regulatory questions.
 - **Other marketplace payment providers:** they also generally leave the platform responsible for sellers unless a Connect-style structure is used. Stripe Connect with direct charges is the cleanest fit for this app.
+
+### 4a. The default cancellation and refund policy (drafted 28 November 2026)
+
+Published at `/refunds`, linked from the footer and the Terms. It was drafted for the founder to confirm, so change anything that does not suit:
+
+- First lesson with each tutor free, cancellable at any time.
+- Cancel 24 hours or more before: no charge. Less than 24 hours: the tutor may charge up to the full price. No-show (not joined within 15 minutes): the tutor may charge the full price.
+- Tutor cancels, is more than 15 minutes late without good reason, or a technical fault stops the lesson: no charge, or a full refund if paid.
+- A lesson not as agreed: tell the tutor within 7 days; the tutor offers a make-up lesson or a full or partial refund; unresolved cases go to the platform, which can act on the tutor's profile but cannot take money from the tutor's account.
+- Refunds are issued by the tutor through Stripe to the original card and take 5 to 10 working days.
+- The platform's fee is not mentioned: when a lesson is refunded, the application fee is not returned automatically, so decide whether to return it and build a process before promising anything.
+
+### 4b. Going live with Stripe (do these when ready; they need your personal and bank details)
+
+1. Finish activating the Stripe account in live mode: business type individual/sole proprietor, legal name, date of birth, home address, phone, bank account for payouts, identity document, website and description. Use `hybridtutors.co.uk` for the website once production is up. Complete the Connect platform profile in live mode ("Tell us about your platform").
+2. Send the support question about marketplace profile pages as the seller's business URL (section 3).
+3. Create the **two live webhook endpoints** pointing at `https://app.hybridtutors.co.uk/v1/webhooks/stripe`: one for the platform (checkout.session.completed) and one listening to Connected accounts (invoice.paid, invoice.payment_failed, invoice.payment_action_required). Each has its own secret: `STRIPE_WEBHOOK_SECRET` and `STRIPE_CONNECT_WEBHOOK_SECRET` on the production Worker, set by the founder. Make the Connect secret required for production.
+4. Create a restricted live key and set it as `STRIPE_SECRET_KEY` yourself. Permissions it needs: Accounts (v2 read/write), Customers, Payment methods, Invoices and invoice items, Checkout sessions, Setup intents, Billing portal sessions, Application fees (read). Prefer starting from the sandbox key's usage and trimming.
+5. Pilot with two or three real tutors before opening up. Check each can finish onboarding with the pre-filled website, and run one real small lesson payment.
 
 ## 5. Email
 
@@ -142,8 +170,8 @@ The free Supabase plan has no backups, so `.github/workflows/backup-database.yml
 ## 8. Decisions waiting on the founder
 
 1. ~~Legal name and contact email~~ Done: Ajeet Joseph Prabu, trading as Hybridtutors; hello@hybridtutors.co.uk (mailbox still to set up).
-2. Refund and cancellation rules. With direct charges the tutor is the seller, so decide whether the platform sets a default policy for all tutors or each tutor sets their own, then publish it and link it from the Terms.
-3. ~~Direct charges~~ Done, pending the sandbox proof above.
+2. Confirm or change the default refund and cancellation rules (section 4a). Decide whether to return the platform fee on refunds.
+3. ~~Direct charges~~ Done and proven in the sandbox.
 4. When to form a limited company.
 5. Set up the `hello@` forwarding (Cloudflare Email Routing).
-6. Enable Connect on the Stripe sandbox (then on live).
+6. ~~Enable Connect on the sandbox~~ Done. Live mode: section 4b.

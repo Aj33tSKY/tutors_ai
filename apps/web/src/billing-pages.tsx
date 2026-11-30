@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard, ExternalLink, Landmark, Receipt, ShieldCheck } from "lucide-react";
@@ -58,8 +58,17 @@ export function StudentBillingPage() {
   </Frame>;
 }
 
+// Stripe confirms a newly onboarded account a few seconds after the tutor comes back, so the first read on return still says
+// "not ready". Re-check every few seconds for up to a minute instead of making the tutor press the button again.
+const RECHECK_EVERY_MS = 4000; const RECHECK_FOR_MS = 60000;
 export function PayoutsPage() {
-  const payouts = useQuery({ queryKey: ["payouts"], queryFn: api.payouts });
+  const [search] = useSearchParams();
+  const returning = search.get("onboarding") === "return";
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => { if (!returning) return; const timer = setTimeout(() => setGaveUp(true), RECHECK_FOR_MS); return () => clearTimeout(timer); }, [returning]);
+  const payouts = useQuery({ queryKey: ["payouts"], queryFn: api.payouts,
+    refetchInterval: (query) => returning && !gaveUp && !query.state.data?.payoutsEnabled ? RECHECK_EVERY_MS : false });
+  const confirming = returning && !gaveUp && Boolean(payouts.data?.connected) && !payouts.data?.payoutsEnabled;
   const onboarding = useRedirect(api.startPayoutOnboarding);
   const dashboard = useRedirect(api.openPayoutDashboard);
   if (payouts.error) return <Guard error={payouts.error}/>;
@@ -70,8 +79,9 @@ export function PayoutsPage() {
     <Card><CardHeader><CardTitle className="flex items-center gap-2"><Landmark className="size-4"/> Stripe Connect</CardTitle></CardHeader><CardContent className="space-y-3">
       {!configured ? <p className="text-sm text-muted-foreground">Payments are not configured for this environment.</p>
         : payoutsEnabled ? <><p className="text-sm text-muted-foreground">Your Stripe account is ready. When you invoice a lesson, the student pays you directly and Hybridtutors takes its platform fee. Refunds and card disputes are handled in your Stripe dashboard.</p><Button type="button" variant="outline" disabled={dashboard.pending} onClick={dashboard.run}>Open Stripe dashboard <ExternalLink className="size-3.5"/></Button></>
+        : confirming ? <p role="status" className="text-sm text-muted-foreground">Stripe is confirming your details. This usually takes under a minute, and this page updates by itself.</p>
         : connected ? <><p className="text-sm text-muted-foreground">You&apos;ve started setup but Stripe still needs a few more details before you can invoice lessons.</p><Button type="button" disabled={onboarding.pending} onClick={onboarding.run}>Continue setup</Button></>
-        : <><p className="text-sm text-muted-foreground">You haven&apos;t connected a Stripe account yet. You need one before you can invoice a lesson, because students pay you through it.</p><Button type="button" disabled={onboarding.pending} onClick={onboarding.run}>Connect Stripe</Button></>}
+        : <><p className="text-sm text-muted-foreground">You haven&apos;t connected a Stripe account yet. You need one before you can invoice a lesson, because students pay you through it. Stripe will ask you to create a free Stripe login (with two-step verification), confirm your identity with a passport or driving licence, and add a bank account. It takes about five minutes.</p><Button type="button" disabled={onboarding.pending} onClick={onboarding.run}>Connect Stripe</Button></>}
     </CardContent></Card>
   </Frame>;
 }
