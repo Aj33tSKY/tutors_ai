@@ -20,6 +20,7 @@ export function Hero() {
           <div className="landing-hero__actions">
             <Button asChild size="lg"><Link href="/tutors">Find your tutor <ArrowUpRight size={16} /></Link></Button>
             <Link href="#lesson-memory" className="landing-text-link">See what stays with you <ArrowDown size={14} /></Link>
+            <span className="landing-stamp" aria-hidden="true">Free first lesson<small>no subscription</small></span>
           </div>
           <p className="landing-hero__subjects">A-Level Maths, Physics, Chemistry, Biology &amp; Computing</p>
         </div>
