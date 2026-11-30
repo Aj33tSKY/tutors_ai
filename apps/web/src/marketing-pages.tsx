@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Hero } from "../../../src/components/marketing/hero.js";
 import { LessonDemo } from "../../../src/components/marketing/lesson-demo.js";
-import { LearningConnection } from "../../../src/components/marketing/learning-connection.js";
+import { AllLessons } from "../../../src/components/marketing/all-lessons.js";
 import { FeatureShowcase } from "../../../src/components/marketing/feature-showcase.js";
 import { TutorShowcase } from "../../../src/components/marketing/tutor-showcase.js";
 import { HowItWorks } from "../../../src/components/marketing/how-it-works.js";
@@ -25,7 +25,7 @@ export function LandingPage() {
   // Worker): trust the embedded copy until the next release. Without one, fetch once. The catalogue and profile pages do revalidate.
   const embedded = window.__PUBLIC_DATA__?.catalogue?.tutors.slice(0, 6);
   const tutors = useQuery({ queryKey: ["featured-tutors"], queryFn: async () => (await api.publicTutors("")).tutors.slice(0, 6), staleTime: embedded ? Infinity : 60_000, refetchOnWindowFocus: false, initialData: embedded });
-  return <><Hero/><LessonDemo/><LearningConnection/><FeatureShowcase/><TutorShowcase tutors={tutors.data ?? []}/><HowItWorks/><CtaSection/></>;
+  return <><Hero/><LessonDemo/><AllLessons/><FeatureShowcase/><TutorShowcase tutors={tutors.data ?? []}/><HowItWorks/><CtaSection/></>;
 }
 export function PricingPage() { useTitle(titleOf(pricing, "Pricing")); return <PricingContent/>; }
 export function HowItWorksPage() { useTitle(titleOf(howItWorks, "How it works")); return <HowItWorksContent/>; }
