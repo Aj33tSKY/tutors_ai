@@ -70,9 +70,9 @@ export function Wordmark({ className = "", compact = false }: { className?: stri
  */
 export function MonoWordmark({ className = "h-8" }: { className?: string }) {
   return (
-    <span className="inline-flex">
+    <span className="flex items-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/hybridtutors-logo-black.svg" alt="Hybridtutors" className={`${className} w-auto dark:hidden`} loading="lazy" decoding="async" />
+      <img src="/brand/hybridtutors-logo-black.svg" alt="Hybridtutors" className={`${className} block w-auto dark:hidden`} loading="lazy" decoding="async" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/hybridtutors-logo-white.svg" alt="" aria-hidden="true" className={`${className} hidden w-auto dark:block`} loading="lazy" decoding="async" />
     </span>

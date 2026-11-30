@@ -37,9 +37,9 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-50 pb-3 pt-3">
-      <div className="shell">
-      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-6 rounded-full border border-border/70 bg-background/80 pl-6 pr-2.5 shadow-[0_10px_34px_-14px_rgba(40,24,100,.28)] backdrop-blur-xl">
-        <Link href="/" className="shrink-0" aria-label="Hybridtutors — home">
+      <div className="mx-auto w-full max-w-[1320px] px-[clamp(22px,4vw,64px)]">
+      <div className="pointer-events-auto flex h-14 items-center justify-between gap-6 rounded-full border border-border/70 bg-background/80 pl-6 pr-2.5 shadow-[0_10px_34px_-14px_rgba(40,24,100,.28)] backdrop-blur-xl">
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Hybridtutors — home">
           <MonoWordmark className="h-9" />
         </Link>
 
@@ -106,7 +106,7 @@ export function SiteHeader() {
         {open && (
           <div
             id="mobile-nav"
-            className="pointer-events-auto mx-auto mt-2 max-w-[1180px] overflow-hidden rounded-3xl border border-border/70 bg-background px-5 shadow-[0_18px_50px_-20px_rgba(40,24,100,.35)] lg:hidden"
+            className="pointer-events-auto mt-2 overflow-hidden rounded-3xl border border-border/70 bg-background px-5 shadow-[0_18px_50px_-20px_rgba(40,24,100,.35)] lg:hidden"
           >
             <nav aria-label="Primary" className="flex flex-col py-2">
               {LINKS.map((link) => (

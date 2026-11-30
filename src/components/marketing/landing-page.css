@@ -13,7 +13,7 @@
 .landing-hero__actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 32px; }
 .landing-hero__subjects { max-width: 330px; margin: 24px 0 0; font-size: 11px; line-height: 1.8; color: var(--muted-foreground); }
 .landing-hero__scene { position: relative; min-width: 0; isolation: isolate; }
-.landing-hero__photograph { position: absolute; inset: 0 24px 0 42%; z-index: -1; display: flex; align-items: center; }
+.landing-hero__photograph { position: absolute; top: 0; bottom: 0; left: 40%; right: calc((100% - min(100%, 1320px)) / 2 + clamp(22px, 4vw, 64px)); z-index: -1; display: flex; align-items: center; }
 /* The call is a rounded window: landscape (16:9) on desktops and tablets, square on phones. It is shown whole, never cropped. */
 .landing-hero__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 28px; background: #e9e6f3; box-shadow: 0 10px 26px -18px rgba(40, 24, 100, .3); }
 .landing-hero__video--wide { aspect-ratio: 1280 / 744; }
