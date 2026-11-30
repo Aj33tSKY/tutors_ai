@@ -23,8 +23,8 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <AllLessons />
       <FeatureShowcase />
+      <AllLessons />
       <Suspense fallback={<TutorShowcaseFallback />}><Featured /></Suspense>
       <HowItWorks />
       <CtaSection />

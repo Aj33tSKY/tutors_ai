@@ -25,7 +25,7 @@ export function LandingPage() {
   // Worker): trust the embedded copy until the next release. Without one, fetch once. The catalogue and profile pages do revalidate.
   const embedded = window.__PUBLIC_DATA__?.catalogue?.tutors.slice(0, 6);
   const tutors = useQuery({ queryKey: ["featured-tutors"], queryFn: async () => (await api.publicTutors("")).tutors.slice(0, 6), staleTime: embedded ? Infinity : 60_000, refetchOnWindowFocus: false, initialData: embedded });
-  return <><Hero/><LessonDemo/><AllLessons/><FeatureShowcase/><TutorShowcase tutors={tutors.data ?? []}/><HowItWorks/><CtaSection/></>;
+  return <><Hero/><LessonDemo/><FeatureShowcase/><AllLessons/><TutorShowcase tutors={tutors.data ?? []}/><HowItWorks/><CtaSection/></>;
 }
 export function PricingPage() { useTitle(titleOf(pricing, "Pricing")); return <PricingContent/>; }
 export function HowItWorksPage() { useTitle(titleOf(howItWorks, "How it works")); return <HowItWorksContent/>; }

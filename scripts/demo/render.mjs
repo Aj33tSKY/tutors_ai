@@ -1,5 +1,5 @@
 // Renders the landing-page demos to video. Usage:
-//   node scripts/demo/render.mjs [physics|maths|chemistry|hero|hero-call|hero-portrait|all] [--preview]  (the hero needs the clips in scripts/demo/footage/)
+//   node scripts/demo/render.mjs [physics|maths|chemistry|hero|hero-call|all] [--preview]  (the hero needs the clips in scripts/demo/footage/)
 // "physics", "maths" and "chemistry" are the tabbed lesson demos under the hero (scene.html); "hero" is the blurred video-call scene
 // in the hero (hero-call.html). Each scene is drawn frame by frame (everything on screen is a pure function of time), then encoded to
 // WebM (VP9) and MP4 (H.264) with ffmpeg (the MP4 has a keyframe every second so it resumes quickly; keep the WebM default: VP9 with short keyframe intervals failed to decode in some Chrome setups), plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
@@ -22,9 +22,7 @@ const wanted = args.find((a) => !a.startsWith("--")) ?? "all";
 const scenes = [
   ...lessons.map((lesson) => ({ id: lesson.id, file: "scene.html", width: 1280, height: 600, seconds: SECONDS, data: lesson, posterAt: 4.2, moments: [0, 2, 4, 4.7, 4.95, 5.6, 7.2, 8.9, 9.1, 10.9, 11.5, 11.9] })),
   // The hero: a blurred video call, three duos in a row (12 s each, with a motion-blurred swipe between them), 36 s in all.
-  // Two layouts of the same call: landscape for desktops and tablets, portrait (square) for phones, where landscape text would be too small.
   { id: "hero-call", file: "hero-call.html", width: 1280, height: 744, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.3, 11.5, 11.7, 14, 20, 23.5, 26, 32, 35.5], data: null, layout: "wide", scale: 1.5 },   // shown at most ~1200 css px wide, so 1920 x 1080 is plenty and keeps the file small
-  { id: "hero-portrait", file: "hero-call.html", width: 720, height: 720, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.5, 14, 20, 23.5, 32], data: null, layout: "portrait" },
 ];
 const aliases = { "hero-wide": "hero-call" };
 
@@ -55,7 +53,7 @@ function prepareFootage() {
   console.log(`hero-call: ${pages.length} duos from scripts/demo/footage/`);
   return { blur: settings.blur ?? 8, pages };
 }
-const heroWanted = wanted === "hero" || wanted === "hero-call" || wanted === "hero-portrait" || wanted === "hero-wide" || wanted === "all";
+const heroWanted = wanted === "hero" || wanted === "hero-call" || wanted === "hero-wide" || wanted === "all";
 if (heroWanted) { const f = prepareFootage(); for (const sc of scenes.filter((x) => x.id.startsWith("hero-"))) sc.data = { ...f, layout: sc.layout }; }
 const chosen = wanted === "all" ? scenes : wanted === "hero" ? scenes.filter((s) => s.id.startsWith("hero-")) : scenes.filter((s) => s.id === (aliases[wanted] ?? wanted));
 if (!chosen.length) throw new Error(`No scene "${wanted}". Choose one of: ${scenes.map((s) => s.id).join(", ")}, hero, all`);

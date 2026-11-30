@@ -63,3 +63,18 @@ export function Wordmark({ className = "", compact = false }: { className?: stri
     </span>
   );
 }
+
+/**
+ * The one-colour logo (mark and name together) for the site header and footer: black on light, white on dark. These are the approved
+ * files from brand/svg, served from public/brand. Both images are lazy, so the hidden one is never fetched.
+ */
+export function MonoWordmark({ className = "h-8" }: { className?: string }) {
+  return (
+    <span className="flex items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/hybridtutors-logo-black.svg" alt="Hybridtutors" className={`${className} block w-auto dark:hidden`} loading="lazy" decoding="async" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/hybridtutors-logo-white.svg" alt="" aria-hidden="true" className={`${className} hidden w-auto dark:block`} loading="lazy" decoding="async" />
+    </span>
+  );
+}

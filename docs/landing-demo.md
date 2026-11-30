@@ -28,7 +28,7 @@ use with the demo playing, against ~68% for the live canvas demo in the hero.
 
 ## The hero video call
 
-`scripts/demo/hero-call.html`, rendered twice: `hero-call` (landscape, 1280 x 720, two wide tiles side by side like a call in a browser window; shown as a rounded window across the right of the hero) and `hero-portrait` (720 x 720, for phones, where landscape text would be too small). `HeroVideo` gives only the fitting one its sources, so a phone never downloads the landscape file. A tutor and a student on a video call, softened rather than hidden (the two
+`scripts/demo/hero-call.html`, rendered once as `hero-call` (landscape, 1280 x 744, two wide tiles side by side like a call in a browser window; shown as a rounded window across the right of the hero, and the same video on phones). There is no separate phone render any more. A tutor and a student on a video call, softened rather than hidden (the two
 photographs in `public/images/marketing`, framed on the person, at 5 px blur with a light lilac wash, so you can see who is doing what), with simple bar waveforms driven by the app's real speech-energy data
 for the same lesson, live transcription with the key moment highlighted (the speaker is named in the transcript card, so the tiles carry no labels), the insight cards the lesson produces, and a "saved to your lesson
 memory" pill. Component: `src/components/marketing/hero-video.tsx` (plays only while visible; visitors who prefer reduced motion see the still poster; there are deliberately no player controls).

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wordmark } from "./wordmark";
+import { MonoWordmark } from "./wordmark";
 
 const COLUMNS = [
   {
@@ -38,7 +38,7 @@ export function SiteFooter() {
       <div className="shell py-20">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-10">
           <div className="max-w-xs">
-            <Wordmark />
+            <MonoWordmark className="h-11" />
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
               A-Level STEM tutoring, grounded in every session — for AQA, Edexcel, OCR and CIE
               students across the UK.
