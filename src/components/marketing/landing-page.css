@@ -340,8 +340,8 @@
 .landing-notes__scribbles * { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; opacity: .75; }
 .landing-notes__scribbles .dot { fill: var(--ink); stroke: none; }
 
-/* Palette bands: sections alternate between the page background, Soft Lilac and Deep Aubergine so the page reads as chapters. */
-:root { --band-lilac: #e9dfff; --band-aubergine: #291447; }
+/* Palette bands: sections alternate between the page background, the light grey of the hero and Deep Aubergine so the page reads as chapters. */
+:root { --band-lilac: #f4f2fa; --band-aubergine: #291447; }   /* the light grey-lavender the hero already uses (--muted) */
 :root.dark { --band-lilac: #1b1334; }
 .landing-lessons .landing-kicker { color: #a987f5; }
 .landing-lessons h2 { color: #fff; }
