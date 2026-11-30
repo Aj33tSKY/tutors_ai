@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;background:#291447}#s{width:2800px;height:1500px;display:block}</style>
+<body><svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2800 1500"></svg>
+<script>
+const q = new URLSearchParams(location.search), theme = q.get("theme") || "dark", seed = +(q.get("seed") || 7);
+let s = seed * 9301 + 49297; const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+const W = 2800, H = 1500, svg = document.getElementById("s");
+// Brand violets and aubergines, with sand and a warm rose for the vintage feel.
+const PAL = {
+  dark: ["#1a0e38", "#241046", "#32185f", "#45248a", "#5a30b8", "#7a52e0", "#a987f5", "#d9c6ff", "#ecdcbc", "#e2b48c", "#c9677a", "#8e3a68", "#4a1f55", "#2a1148"],
+  light: ["#f4f2fa", "#ebe3fb", "#e0d3f8", "#d3c2f4", "#e9dfff", "#f4e9d3", "#efdcb8", "#f2cfb6", "#eec1c4", "#e3b7d6", "#d3bdf1", "#e6dcfb", "#f1ecfa", "#f6f2fb"],
+}[theme];
+let d = `<defs>
+<filter id="speck" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${seed}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -9 4.6"/></filter>
+<filter id="dark" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="${seed + 3}"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .04  0 0 0 0 .2  0 0 0 2.2 -.95"/></filter>
+<filter id="mot" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .01" numOctaves="3" seed="${seed + 9}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.55"/></filter>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4.5" cy="4.5" r="1.6" fill="#000"/></pattern>
+</defs>`;
+d += `<rect width="${W}" height="${H}" fill="${PAL[0]}"/>`;
+const n = PAL.length;
+for (let i = 1; i < n; i++) {
+  const t = i / n, xt = -200 + 3300 * Math.pow(t, 1.08) + 90 * Math.sin(i * 1.7), xb = -400 + 3200 * Math.pow(t, .8) + 130 * Math.cos(i * 1.3);
+  const c1 = xt - 520 + 380 * R() + 520 * t, c2 = xb + 380 - 520 * R() * t - 260 * (1 - t);
+  d += `<path d="M${xt} -60 C${c1} ${H * .32} ${c2} ${H * .7} ${xb} ${H + 60} L${W + 400} ${H + 60} L${W + 400} -60 Z" fill="${PAL[i]}"/>`;
+}
+// vintage print texture: halftone dots, worn speckle, mottled stains
+d += `<rect width="${W}" height="${H}" fill="url(#dots)" opacity="${theme === "dark" ? .26 : .13}"/>`;
+d += `<rect width="${W}" height="${H}" filter="url(#speck)" opacity="${theme === "dark" ? .34 : .7}" style="mix-blend-mode:screen"/>`;
+d += `<rect width="${W}" height="${H}" filter="url(#dark)" opacity="${theme === "dark" ? .8 : .38}" style="mix-blend-mode:multiply"/>`;
+d += `<rect width="${W}" height="${H}" filter="url(#mot)" opacity="${theme === "dark" ? .16 : .4}" style="mix-blend-mode:${theme === "dark" ? "screen" : "multiply"}"/>`;
+svg.innerHTML = d; document.fonts.ready.then(() => document.body.dataset.ready = "1");
+</script>

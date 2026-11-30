@@ -72,12 +72,14 @@ def band(e, fill, core, core_op, hair, shadow):
     return svg_wrap(e.defs(e) + core_grad(core, core_op) + sh +
         f'<g filter="url(#f)"><polygon fill="url(#g)" points="{top} {e.rpts(e.Y2)}"/><polygon fill="{fill}" points="0,72 {top} {W},72"/>{details(e, core, hair)}</g>')
 
-def mask(e):
-    return svg_wrap(e.defs(e) + '</defs>' + f'<g filter="url(#f)"><polygon fill="#000" points="0,{H} {e.pts(e.Y1)} {W},{H}"/></g>')
+def fl(body, flip): return f'<g transform="translate(0 {H}) scale(1 -1)">{body}</g>' if flip else body
 
-def core_only(e, core, core_op, hair, shadow):
+def mask(e, flip=False):
+    return svg_wrap(e.defs(e) + '</defs>' + fl(f'<g filter="url(#f)"><polygon fill="#000" points="0,{H} {e.pts(e.Y1)} {W},{H}"/></g>', flip))
+
+def core_only(e, core, core_op, hair, shadow, flip=False):
     return svg_wrap(e.defs(e) + core_grad(core, core_op) +
-        f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>')
+        fl(f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>', flip))
 
 LIGHT = dict(core="#e4d3b0", core_op=1, hair="#f2e6cc"); LSH = "rgba(30,14,70,.30)"
 DARK = dict(core="#b9a782", core_op=.9, hair="#e6d8b8"); DSH = "rgba(0,0,0,.45)"
@@ -94,3 +96,10 @@ c = Edge(606)
 open("public/paper/tear-cta-mask.svg", "w").write(mask(c))
 open("public/paper/tear-cta-core-light.svg", "w").write(core_only(c, shadow=None, **LIGHT))
 open("public/paper/tear-cta-core-dark.svg", "w").write(core_only(c, shadow=None, **DARK))
+
+# Patterned bands (the backgrounds are pictures, so their torn edges are masks, not flat fills): lessons (top + bottom) and how (top).
+for stem, seed, flip in (("lessons-top", 303, False), ("lessons-bottom", 404, True), ("how-top", 505, False)):
+    e = Edge(seed)
+    open(f"public/paper/mask-{stem}.svg", "w").write(mask(e, flip))
+    open(f"public/paper/core-{stem}-light.svg", "w").write(core_only(e, shadow=None, flip=flip, **LIGHT))
+    open(f"public/paper/core-{stem}-dark.svg", "w").write(core_only(e, shadow=None, flip=flip, **DARK))

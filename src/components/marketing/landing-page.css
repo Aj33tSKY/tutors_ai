@@ -83,7 +83,7 @@
 .landing-tutors { padding-block: 72px; }
 .landing-tutors__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
 .landing-tutors__card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
-.landing-how { padding-block: 72px; background: var(--band-lilac); }
+.landing-how { padding-block: 96px 72px; }
 .landing-how__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .landing-how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; margin-top: 56px; }
 .landing-how__step { position: relative; }
@@ -295,7 +295,7 @@
 }
 
 /* All your lessons in one place: the dashboard calendar as a static snapshot. */
-.landing-lessons { padding-block: 72px 80px; background: var(--band-aubergine); }
+.landing-lessons { padding-block: 100px 108px; }
 .landing-lessons__window { max-width: 1000px; margin: 40px auto 0; }
 .landing-lessons__frame { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--background); box-shadow: 0 24px 60px -34px rgba(40, 24, 100, .35), 0 2px 6px rgba(40, 24, 100, .06); text-align: left; }
 .landing-lessons__main { flex: 1; min-width: 0; padding: 24px; }
@@ -334,31 +334,26 @@
 
 /* ===== Paper aesthetic (experiment): grain, torn edges, hand lettering, wobbly icons, taped photo ===== */
 :root {
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .18  0 0 0 0 .12  0 0 0 0 .3  0 0 0 .32 0'/></filter><rect width='260' height='260' filter='url(%23g)'/></svg>");
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .18  0 0 0 0 .12  0 0 0 0 .3  0 0 0 .5 0'/></filter><rect width='260' height='260' filter='url(%23g)'/></svg>");
 }
 :root.dark {
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 1  0 0 0 .2 0'/></filter><rect width='260' height='260' filter='url(%23g)'/></svg>");
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 1  0 0 0 .3 0'/></filter><rect width='260' height='260' filter='url(%23g)'/></svg>");
 }
 
 /* 1. Paper grain over the whole landing page (a still tile, no blending, so scrolling stays cheap). */
-body:has(.landing-hero)::after { content: ""; position: fixed; inset: 0; z-index: 45; pointer-events: none; background: var(--grain); opacity: .4; }
+body:has(.landing-hero)::after { content: ""; position: fixed; inset: 0; z-index: 45; pointer-events: none; background: var(--grain); opacity: .75; }
 
 /* Every join has its own torn edge (public/paper, made by scripts/paper/make-tears.py), so no two look alike. Top joins have a soft shadow baked in, bottom joins (the same drawing flipped) none. */
 .landing-demo, .landing-how, .landing-lessons, .landing-cta { position: relative; }
 .landing-demo { --tear-fill: var(--band-lilac); } .landing-how { --tear-fill: var(--band-lilac); } .landing-lessons { --tear-fill: var(--band-aubergine); }
 .landing-demo::before { --t: url("/paper/tear-demo-top-light.svg"); } .landing-demo::after { --t: url("/paper/tear-demo-bottom-light.svg"); }
-.landing-lessons::before { --t: url("/paper/tear-lessons-top-light.svg"); } .landing-lessons::after { --t: url("/paper/tear-lessons-bottom-light.svg"); }
-.landing-how::before { --t: url("/paper/tear-how-top-light.svg"); }
 :root.dark .landing-demo::before { --t: url("/paper/tear-demo-top-dark.svg"); } :root.dark .landing-demo::after { --t: url("/paper/tear-demo-bottom-dark.svg"); }
-:root.dark .landing-lessons::before { --t: url("/paper/tear-lessons-top-dark.svg"); } :root.dark .landing-lessons::after { --t: url("/paper/tear-lessons-bottom-dark.svg"); }
-:root.dark .landing-how::before { --t: url("/paper/tear-how-top-dark.svg"); }
-.landing-demo::before, .landing-how::before, .landing-lessons::before,
-.landing-demo::after, .landing-lessons::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--t) 50% 0 / 2800px 56px repeat-x, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
-.landing-demo::before, .landing-how::before, .landing-lessons::before { top: -48px; }
-.landing-demo::after, .landing-lessons::after { bottom: -48px; transform: scaleY(-1); }
+:root.dark :root.dark .landing-demo::before,
+.landing-demo::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--t) 50% 0 / 2800px 56px repeat-x, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
+.landing-demo::before { top: -48px; }
+.landing-demo::after { bottom: -48px; transform: scaleY(-1); }
 
 /* A band directly under another band gets only one tear at the join. How it works has no bottom tear (the closing section's top tear overlaps it), and if the tutors section is missing, the lessons band's bottom tear is the join, so How it works skips its top one. */
-.landing-lessons + .landing-how::before { display: none; }
 
 /* 3. A hand for the small labels, and hand-lettered emphasis. */
 .landing-kicker { font-family: "Caveat Notes", "Segoe Print", cursive; font-size: 23px; font-weight: 700; letter-spacing: 0; color: var(--primary); display: inline-block; transform: rotate(-1.6deg); }
@@ -411,3 +406,20 @@ body:has(.landing-hero)::after { content: ""; position: fixed; inset: 0; z-index
 /* Closing section: its torn top edge is a mask on the notes picture (see .landing-cta__inner), plus this pale paper core and shadow drawn over the section above. */
 .landing-cta::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 6; pointer-events: none; background: url("/paper/tear-cta-core-light.svg") 50% 0 / 2800px 56px repeat-x; }
 :root.dark .landing-cta::before { background-image: url("/paper/tear-cta-core-dark.svg"); }
+
+/* 9. Vintage striped bands (scripts/paper/retro.html). The band's picture is a masked ::before (so its edges are torn through the picture itself) and a sandy paper core is drawn along the tear by ::after. */
+.landing-lessons, .landing-how { position: relative; isolation: isolate; }
+.landing-lessons > .landing-shell, .landing-how > .landing-shell { position: relative; z-index: 1; }
+.landing-lessons::before, .landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.landing-lessons::after, .landing-how::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.landing-lessons::before { background: radial-gradient(ellipse 62% 58% at 50% 40%, rgba(24, 12, 52, .82), rgba(24, 12, 52, .38) 62%, rgba(24, 12, 52, 0)), url("/paper/retro-dark.jpg") center / cover no-repeat;
+  -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
+  mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
+.landing-lessons::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
+.landing-how::before { background: linear-gradient(rgba(248, 246, 252, .34), rgba(248, 246, 252, .34)), url("/paper/retro-light.jpg") center / cover no-repeat;
+  -webkit-mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat;
+  mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
+.landing-how::after { background: url("/paper/core-how-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
+:root.dark .landing-how::before { background: linear-gradient(rgba(20, 12, 42, .62), rgba(20, 12, 42, .62)), url("/paper/retro-dark.jpg") center / cover no-repeat; }
+:root.dark .landing-lessons::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
+:root.dark .landing-how::after { background: url("/paper/core-how-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
