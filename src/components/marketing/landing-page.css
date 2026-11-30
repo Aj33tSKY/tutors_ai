@@ -15,7 +15,7 @@
 .landing-hero__scene { position: relative; min-width: 0; isolation: isolate; }
 .landing-hero__photograph { position: absolute; inset: 0 24px 0 42%; z-index: -1; display: flex; align-items: center; }
 /* The call is a rounded window: landscape (16:9) on desktops and tablets, square on phones. It is shown whole, never cropped. */
-.landing-hero__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 28px; background: #e9e6f3; box-shadow: 0 30px 80px -32px rgba(40, 24, 100, .5), 0 0 0 1px rgba(255, 255, 255, .06); }
+.landing-hero__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 28px; background: #e9e6f3; box-shadow: 0 10px 26px -18px rgba(40, 24, 100, .3); }
 .landing-hero__video--wide { aspect-ratio: 1280 / 744; }
 .landing-hero__video--portrait { display: none; }
 .landing-hero__demo { padding: 48px 0; }

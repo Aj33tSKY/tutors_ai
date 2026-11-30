@@ -41,19 +41,20 @@
   .saved svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Landscape layout (1280 x 744): one dark call container holding the two people side by side with the call controls along its
-     bottom edge (mic, camera, end call); each speaker's insight sits under their own tile, and the live transcript under those. */
+     bottom edge (mic, camera, end call); the live transcript sits under it, and each speaker's insight under the transcript (below their own tile's side). */
   .win, .chrome, .controls { display: none; }
-  .wide .win { display: block; position: absolute; left: 20px; right: 20px; top: 14px; height: 438px; border-radius: 28px; background: #16131f; box-shadow: 0 1px 2px rgba(20, 12, 50, .2), 0 28px 60px -28px rgba(20, 12, 60, .55); }
+  .wide .win { display: block; position: absolute; left: 20px; right: 20px; top: 14px; height: 438px; border-radius: 28px; background: #16131f; box-shadow: 0 1px 2px rgba(20, 12, 50, .16), 0 8px 20px -14px rgba(20, 12, 60, .3); }
+  .wide .glass { box-shadow: 0 1px 2px rgba(40, 24, 100, .06), 0 5px 14px -10px rgba(40, 24, 100, .14); }
   .wide .tile { top: 30px; bottom: auto; height: 350px; width: 605px; border-radius: 18px; } .wide .tile.l { left: 30px; } .wide .tile.r { right: 30px; } .wide .tile .ring { border-radius: 18px; }
   .wide .bars { top: 316px; bottom: auto; height: 56px; width: 605px; gap: 6px; padding: 0 30px; } .wide .bars.l { left: 30px; } .wide .bars.r { right: 30px; }
   .wide .controls { display: flex; position: absolute; left: 50%; top: 394px; margin-left: -118px; gap: 12px; }
   .controls span { height: 44px; width: 64px; border-radius: 22px; background: #2d2938; color: #ece9f6; display: grid; place-items: center; }
   .controls span.end { width: 84px; background: #e5484d; color: #fff; }
   .controls svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .wide .insight { top: 470px; width: 612px; padding: 16px 22px 17px 16px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .insight.l { left: 20px; } .wide .insight.r { right: 20px; }
+  .wide .insight { top: 592px; width: 612px; padding: 16px 22px 17px 16px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .insight.l { left: 20px; } .wide .insight.r { right: 20px; }
   .wide .insight .ic { width: 40px; height: 40px; border-radius: 12px; } .wide .insight .ic svg { width: 21px; height: 21px; }
   .wide .insight b { font-size: 21px; } .wide .insight span.s { font-size: 18px; } .wide .insight span.d { font-size: 17px; margin-top: 6px; }
-  .wide .cap { left: 20px; right: 20px; top: 618px; bottom: auto; height: 88px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .cap-face { padding: 15px 28px 0; }
+  .wide .cap { left: 20px; right: 20px; top: 470px; bottom: auto; height: 88px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .cap-face { padding: 15px 28px 0; }
   .wide .who { font-size: 15px; } .wide .text { font-size: 31px; margin-top: 5px; } .wide .saved { right: 22px; bottom: 14px; font-size: 14px; }
 </style><svg width="0" height="0" style="position:absolute"><defs id="defs"><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <div id="stage"><div id="canvas"></div></div>
