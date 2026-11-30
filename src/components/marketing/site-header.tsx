@@ -37,7 +37,7 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-50 pb-3 pt-3">
-      <div className="mx-auto w-full max-w-[1320px] px-[clamp(22px,4vw,64px)]">
+      <div className="mx-auto w-full max-w-[1480px] px-[clamp(22px,3vw,44px)]">
       <div className="pointer-events-auto flex h-14 items-center justify-between gap-6 rounded-full border border-border/70 bg-background/80 pl-6 pr-2.5 shadow-[0_10px_34px_-14px_rgba(40,24,100,.28)] backdrop-blur-xl">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Hybridtutors — home">
           <MonoWordmark className="h-9" />
