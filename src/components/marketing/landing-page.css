@@ -308,7 +308,7 @@
 @font-face { font-family: "Reenie Notes"; src: url("./fonts/reenie-beanie-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 .landing-cta__inner { position: relative; container-type: inline-size; min-height: 720px; overflow: hidden; background: #a987f5 url("/paper/notes-paper.jpg") center / cover no-repeat; isolation: isolate;
   /* the picture itself is torn along the top: opaque below the torn line, nothing above it */
-  -webkit-mask: url("/paper/tear-mask.svg") 50% 0 / 2400px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; mask: url("/paper/tear-mask.svg") 50% 0 / 2400px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; }
+  -webkit-mask: url("/paper/tear-cta-mask.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; mask: url("/paper/tear-cta-mask.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; }
 .landing-cta__card { position: relative; z-index: 4; width: min(60%, 820px); min-width: 440px; min-height: 660px; margin: 72px auto 0; padding: clamp(32px, 5cqw, 80px); border-radius: 28px 28px 0 0; background: #e9dfff; color: #291447; box-shadow: 0 30px 60px -30px rgba(41, 20, 71, .55); }
 .landing-cta__card .landing-kicker { color: #626174; }
 .landing-cta__card h2 { color: #291447; font-size: clamp(40px, 5.4cqw, 80px); line-height: 1.04; }
@@ -343,14 +343,17 @@
 /* 1. Paper grain over the whole landing page (a still tile, no blending, so scrolling stays cheap). */
 body:has(.landing-hero)::after { content: ""; position: fixed; inset: 0; z-index: 45; pointer-events: none; background: var(--grain); opacity: .4; }
 
-:root { --tear-grey: url("/paper/tear-grey-light.svg"); --tear-aubergine: url("/paper/tear-aubergine.svg"); --tear-violet: url("/paper/tear-violet.svg"); }
-:root.dark { --tear-grey: url("/paper/tear-grey-dark.svg"); --tear-aubergine: url("/paper/tear-aubergine-dark.svg"); --tear-violet: url("/paper/tear-violet-dark.svg"); }
-/* 2. Torn paper edges where a band starts and ends: a coloured sheet torn to expose its paler fibrous core, with hairs along the outer edge (public/paper). */
+/* Every join has its own torn edge (public/paper, made by scripts/paper/make-tears.py), so no two look alike. Top joins have a soft shadow baked in, bottom joins (the same drawing flipped) none. */
 .landing-demo, .landing-how, .landing-lessons, .landing-cta { position: relative; }
-.landing-demo { --tear: var(--tear-grey); --tear-fill: var(--band-lilac); } .landing-how { --tear: var(--tear-grey); --tear-fill: var(--band-lilac); }
-.landing-lessons { --tear: var(--tear-aubergine); --tear-fill: var(--band-aubergine); } .landing-cta { --tear: var(--tear-violet); --tear-fill: #a987f5; }
+.landing-demo { --tear-fill: var(--band-lilac); } .landing-how { --tear-fill: var(--band-lilac); } .landing-lessons { --tear-fill: var(--band-aubergine); }
+.landing-demo::before { --t: url("/paper/tear-demo-top-light.svg"); } .landing-demo::after { --t: url("/paper/tear-demo-bottom-light.svg"); }
+.landing-lessons::before { --t: url("/paper/tear-lessons-top-light.svg"); } .landing-lessons::after { --t: url("/paper/tear-lessons-bottom-light.svg"); }
+.landing-how::before { --t: url("/paper/tear-how-top-light.svg"); }
+:root.dark .landing-demo::before { --t: url("/paper/tear-demo-top-dark.svg"); } :root.dark .landing-demo::after { --t: url("/paper/tear-demo-bottom-dark.svg"); }
+:root.dark .landing-lessons::before { --t: url("/paper/tear-lessons-top-dark.svg"); } :root.dark .landing-lessons::after { --t: url("/paper/tear-lessons-bottom-dark.svg"); }
+:root.dark .landing-how::before { --t: url("/paper/tear-how-top-dark.svg"); }
 .landing-demo::before, .landing-how::before, .landing-lessons::before,
-.landing-demo::after, .landing-lessons::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--tear) repeat-x center top / 2400px 56px, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
+.landing-demo::after, .landing-lessons::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--t) 50% 0 / 2800px 56px repeat-x, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
 .landing-demo::before, .landing-how::before, .landing-lessons::before { top: -48px; }
 .landing-demo::after, .landing-lessons::after { bottom: -48px; transform: scaleY(-1); }
 
@@ -406,5 +409,5 @@ body:has(.landing-hero)::after { content: ""; position: fixed; inset: 0; z-index
 
 
 /* Closing section: its torn top edge is a mask on the notes picture (see .landing-cta__inner), plus this pale paper core and shadow drawn over the section above. */
-.landing-cta::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 6; pointer-events: none; background: url("/paper/tear-core-light.svg") 50% 0 / 2400px 56px repeat-x; }
-:root.dark .landing-cta::before { background-image: url("/paper/tear-core-dark.svg"); }
+.landing-cta::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 6; pointer-events: none; background: url("/paper/tear-cta-core-light.svg") 50% 0 / 2800px 56px repeat-x; }
+:root.dark .landing-cta::before { background-image: url("/paper/tear-cta-core-dark.svg"); }

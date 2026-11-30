@@ -1,93 +1,97 @@
 #!/usr/bin/env python3
 """Writes the torn-paper edge drawings used between landing-page bands to public/paper/ (python3 scripts/paper/make-tears.py).
 
-Each drawing is 2400 x 56 and tiles sideways. It is a coloured sheet torn along a wandering edge, with a paler fibrous paper core
-showing past the colour (uneven width, sometimes thinning out), loose fibre hairs along the outer edge, and a soft shadow baked in
-(a CSS drop-shadow on the pseudo-element left a faint line where it ended). The solid body runs past the bottom of the image so
-nothing shows at its lower edge. Output is deterministic (fixed seed).
+Every join on the page has its own edge (its own random seed), so no two tears repeat. A drawing is 2800 x 56 and is a coloured sheet
+torn along a wandering edge, with a paler fibrous core showing past the colour (uneven width, sometimes thinning out), loose fibre
+hairs along the outer edge, and (top joins only) a soft shadow baked in. The solid body runs past the bottom of the image so nothing
+shows at its lower edge. Bottom joins are the same drawing flipped by CSS, without a shadow. The closing section also gets a mask of
+its own edge (the notes picture is torn by it) and a core-only drawing. Output is deterministic.
 """
 import math, random
-random.seed(7)
-W, H = 2400, 56
-def lattice(period):
-    n = W // period
-    vals = [random.uniform(-1, 1) for _ in range(n)]
-    def f(x):
-        t = x / period; i = int(t) % n; j = (i + 1) % n; u = t - int(t); u = u * u * (3 - 2 * u)
-        return vals[i] * (1 - u) + vals[j] * u
-    return f
-def fractal(ap):
-    fs = [(a, lattice(p)) for a, p in ap]
-    return lambda x: sum(a * f(x) for a, f in fs)
-base = fractal([(8, 600), (5, 170), (3.2, 52), (1.6, 17), (.8, 6)])
-rimw = fractal([(5, 420), (3.5, 90), (2, 23), (1, 7)])
-outer = fractal([(2.6, 70), (1.6, 21), (.9, 7), (.5, 3)])
-xs = list(range(0, W + 1, 4))
-bites = [(random.uniform(0, W), random.uniform(6, 16), random.uniform(2, 5)) for _ in range(34)]
-def bite(x):
-    s = 0
-    for bx, w, d in bites:
-        dx = min(abs(x - bx), W - abs(x - bx))
-        if dx < w: s += d * (1 - dx / w) ** 1.6
-    return s
-Y1 = [36 + base(x % W) + bite(x) for x in xs]                                   # edge of the coloured sheet
-RW = [max(0.0, 3.4 + rimw(x % W) + (2.4 if (x // 90) % 7 == 3 else 0)) for x in xs]   # width of the exposed core
-Y2 = [Y1[i] - RW[i] - max(0, outer(xs[i] % W)) for i in range(len(xs))]         # outer edge of the core
-for arr in (Y1, Y2): arr[-1] = arr[0]
-pts = lambda a: " ".join(f"{x},{y:.1f}" for x, y in zip(xs, a))
-fib = []
-for _ in range(420):
-    i = random.randrange(len(xs)); x = xs[i]; y = Y2[i]
-    L = random.uniform(1.5, 6.5); ang = random.uniform(-math.pi * .95, -math.pi * .05) + random.uniform(-.3, .3)
-    fib.append(f"M{x},{y + 1:.1f}q{L * math.cos(ang) * .5:.1f},{L * math.sin(ang) * .5:.1f} {L * math.cos(ang):.1f},{L * math.sin(ang):.1f}")
-spk = []
-for _ in range(220):
-    i = random.randrange(len(xs)); x = xs[i] + random.uniform(-2, 2); y = random.uniform(Y2[i], Y1[i])
-    spk.append(f"M{x:.1f},{y:.1f}h.7")
-def svg(fill, core, core_op, hair, shadow):
-    top = pts(Y1); rev = " ".join(f"{x},{y:.1f}" for x, y in reversed(list(zip(xs, Y2))))
-    shade = " ".join(f"{x},{y - 1.2:.1f}" for x, y in zip(xs, Y2))
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">
-<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter>
-<filter id="s" x="-1%" y="-60%" width="102%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{core_op * .5:.2f}"/><stop offset="1" stop-color="{core}" stop-opacity="{core_op}"/></linearGradient></defs>
-<polygon filter="url(#s)" fill="{shadow}" points="0,72 {shade} {W},72"/>
-<g filter="url(#f)">
-<polygon fill="url(#g)" points="{top} {rev}"/>
-<polygon fill="{fill}" points="0,72 {top} {W},72"/>
-<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{''.join(fib)}"/>
-<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{''.join(spk)}"/>
-<polyline fill="none" stroke="{core}" stroke-opacity=".5" stroke-width=".9" points="{top}"/>
-</g></svg>"""
-LIGHT = dict(core="#f6f1e8", core_op=.98, hair="#fbf7ef", shadow="rgba(30,14,70,.30)")
-DARK = dict(core="#d9cdf0", core_op=.38, hair="#e6dcf7", shadow="rgba(0,0,0,.45)")
-for name, fill, style in [("grey-light", "#f4f2fa", LIGHT), ("aubergine", "#291447", LIGHT), ("violet", "#a987f5", LIGHT),
-                          ("grey-dark", "#1b1334", DARK), ("aubergine-dark", "#291447", DARK), ("violet-dark", "#a987f5", DARK)]:
-    open(f"public/paper/tear-{name}.svg", "w").write(svg(fill, **style))
+W, H = 2800, 56
 
-# Variants for the closing section, whose torn edge must cut through a picture rather than a flat colour:
-#   tear-mask.svg  - opaque below the torn line (used as a CSS mask on the panel, so the picture itself is torn)
-#   tear-core-*.svg - just the pale paper core, loose hairs and a soft shadow above the line (drawn over the previous section)
-def mask_svg():
-    top = pts(Y1)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">
-<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter></defs>
-<g filter="url(#f)"><polygon fill="#000" points="0,{H} {top} {W},{H}"/></g></svg>"""
-def core_svg(core, core_op, hair, shadow):
-    top = pts(Y1); rev = " ".join(f"{x},{y:.1f}" for x, y in reversed(list(zip(xs, Y2))))
-    shade = " ".join(f"{x},{y - 1.2:.1f}" for x, y in zip(xs, Y2)); back = " ".join(f"{x},{y:.1f}" for x, y in reversed(list(zip(xs, Y1))))
-    shade_hi = " ".join(f"{x},{y - 7:.1f}" for x, y in zip(xs, Y2)); shade_back = " ".join(f"{x},{y - 1:.1f}" for x, y in reversed(list(zip(xs, Y2))))
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">
-<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter>
-<filter id="s" x="-1%" y="-60%" width="102%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{core_op * .5:.2f}"/><stop offset="1" stop-color="{core}" stop-opacity="{core_op}"/></linearGradient></defs>
-<polygon filter="url(#s)" fill="{shadow}" points="{shade_hi} {shade_back}"/>
-<g filter="url(#f)">
-<polygon fill="url(#g)" points="{top} {rev}"/>
-<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{''.join(fib)}"/>
-<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{''.join(spk)}"/>
-<polyline fill="none" stroke="{core}" stroke-opacity=".5" stroke-width=".9" points="{top}"/>
-</g></svg>"""
-open("public/paper/tear-mask.svg", "w").write(mask_svg())
-open("public/paper/tear-core-light.svg", "w").write(core_svg(**LIGHT))
-open("public/paper/tear-core-dark.svg", "w").write(core_svg(**DARK))
+class Edge:
+    def __init__(self, seed):
+        self.r = random.Random(seed)
+        r = self.r
+        def lattice(period):
+            n = W // period; vals = [r.uniform(-1, 1) for _ in range(n)]
+            def f(x):
+                t = x / period; i = int(t) % n; j = (i + 1) % n; u = t - int(t); u = u * u * (3 - 2 * u)
+                return vals[i] * (1 - u) + vals[j] * u
+            return f
+        def fractal(ap):
+            fs = [(a, lattice(p)) for a, p in ap]; return lambda x: sum(a * f(x) for a, f in fs)
+        # amplitudes and scales differ per edge, so some are calm and long, others busy and bitten
+        k = r.uniform(.7, 1.4); busy = r.uniform(.6, 1.5)
+        base = fractal([(8 * k, r.choice([500, 700, 900])), (5 * k, r.randint(130, 230)), (3.2 * busy, r.randint(40, 70)), (1.6 * busy, r.randint(12, 24)), (.8, 6)])
+        rimw = fractal([(5, r.randint(300, 520)), (3.5, r.randint(70, 120)), (2, r.randint(18, 30)), (1, 7)])
+        outer = fractal([(2.6, r.randint(55, 90)), (1.6, r.randint(16, 26)), (.9, 7), (.5, 3)])
+        self.xs = list(range(0, W + 1, 4))
+        bites = [(r.uniform(0, W), r.uniform(5, 18), r.uniform(1.5, 6)) for _ in range(r.randint(22, 46))]
+        def bite(x):
+            s = 0
+            for bx, w, d in bites:
+                dx = min(abs(x - bx), W - abs(x - bx))
+                if dx < w: s += d * (1 - dx / w) ** 1.6
+            return s
+        thin = r.randint(5, 9); phase = r.randint(0, thin)
+        self.Y1 = [36 + base(x % W) + bite(x) for x in self.xs]
+        RW = [max(0.0, 3.4 + rimw(x % W) + (2.4 if (x // 90) % thin == phase else 0)) for x in self.xs]
+        self.Y2 = [self.Y1[i] - RW[i] - max(0, outer(self.xs[i] % W)) for i in range(len(self.xs))]
+        for a in (self.Y1, self.Y2): a[-1] = a[0]
+        self.fib = []
+        for _ in range(r.randint(300, 520)):
+            i = r.randrange(len(self.xs)); x = self.xs[i]; y = self.Y2[i]
+            L = r.uniform(1.5, 6.5); ang = r.uniform(-math.pi * .95, -math.pi * .05) + r.uniform(-.3, .3)
+            self.fib.append(f"M{x},{y + 1:.1f}q{L * math.cos(ang) * .5:.1f},{L * math.sin(ang) * .5:.1f} {L * math.cos(ang):.1f},{L * math.sin(ang):.1f}")
+        self.spk = []
+        for _ in range(r.randint(150, 260)):
+            i = r.randrange(len(self.xs)); x = self.xs[i] + r.uniform(-2, 2); y = r.uniform(self.Y2[i], self.Y1[i])
+            self.spk.append(f"M{x:.1f},{y:.1f}h.7")
+        self.disp = r.randint(1, 9)    # noise seed of the edge filter
+
+    def pts(self, a, dy=0): return " ".join(f"{x},{y + dy:.1f}" for x, y in zip(self.xs, a))
+    def rpts(self, a, dy=0): return " ".join(f"{x},{y + dy:.1f}" for x, y in reversed(list(zip(self.xs, a))))
+    def defs(self, e):
+        return (f'<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="{e.disp}" result="n"/>'
+                '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter>'
+                '<filter id="s" x="-1%" y="-60%" width="102%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>')
+
+def svg_wrap(body): return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">{body}</svg>'
+def core_grad(core, op): return f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{op * .5:.2f}"/><stop offset="1" stop-color="{core}" stop-opacity="{op}"/></linearGradient></defs>'
+def details(e, core, hair):
+    return (f'<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{"".join(e.fib)}"/>'
+            f'<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{"".join(e.spk)}"/>'
+            f'<polyline fill="none" stroke="{core}" stroke-opacity=".5" stroke-width=".9" points="{e.pts(e.Y1)}"/>')
+
+def band(e, fill, core, core_op, hair, shadow):
+    """A flat coloured sheet torn along the edge. `shadow` None for bottom joins."""
+    top = e.pts(e.Y1)
+    sh = f'<polygon filter="url(#s)" fill="{shadow}" points="0,72 {e.pts(e.Y2, -1.2)} {W},72"/>' if shadow else ""
+    return svg_wrap(e.defs(e) + core_grad(core, core_op) + sh +
+        f'<g filter="url(#f)"><polygon fill="url(#g)" points="{top} {e.rpts(e.Y2)}"/><polygon fill="{fill}" points="0,72 {top} {W},72"/>{details(e, core, hair)}</g>')
+
+def mask(e):
+    return svg_wrap(e.defs(e) + '</defs>' + f'<g filter="url(#f)"><polygon fill="#000" points="0,{H} {e.pts(e.Y1)} {W},{H}"/></g>')
+
+def core_only(e, core, core_op, hair, shadow):
+    return svg_wrap(e.defs(e) + core_grad(core, core_op) +
+        f'<polygon filter="url(#s)" fill="{shadow}" points="{e.pts(e.Y2, -7)} {e.rpts(e.Y2, -1)}"/>' +
+        f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>')
+
+LIGHT = dict(core="#f6f1e8", core_op=.98, hair="#fbf7ef"); LSH = "rgba(30,14,70,.30)"
+DARK = dict(core="#d9cdf0", core_op=.38, hair="#e6dcf7"); DSH = "rgba(0,0,0,.45)"
+FILL = {"grey": ("#f4f2fa", "#1b1334"), "aubergine": ("#291447", "#291447")}
+# one edge per join: (file stem, fill colour, with shadow?)
+JOINS = [("demo-top", "grey", True, 101), ("demo-bottom", "grey", False, 202), ("lessons-top", "aubergine", True, 303),
+         ("lessons-bottom", "aubergine", False, 404), ("how-top", "grey", True, 505)]
+for stem, colour, shadowed, seed in JOINS:
+    e = Edge(seed)
+    for theme, style, shade in (("light", LIGHT, LSH), ("dark", DARK, DSH)):
+        fill = FILL[colour][0 if theme == "light" else 1]
+        open(f"public/paper/tear-{stem}-{theme}.svg", "w").write(band(e, fill, shadow=shade if shadowed else None, **style))
+c = Edge(606)
+open("public/paper/tear-cta-mask.svg", "w").write(mask(c))
+open("public/paper/tear-cta-core-light.svg", "w").write(core_only(c, shadow=LSH, **LIGHT))
+open("public/paper/tear-cta-core-dark.svg", "w").write(core_only(c, shadow=DSH, **DARK))
