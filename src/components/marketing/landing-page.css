@@ -339,9 +339,9 @@
 
 
 /* 3. A hand for the small labels, and hand-lettered emphasis. */
-.landing-kicker { font-family: "Caveat Notes", "Segoe Print", cursive; font-size: 23px; font-weight: 700; letter-spacing: 0; color: var(--primary); display: inline-block; transform: rotate(-1.6deg); }
+.landing-kicker { font-family: "Newsreader Notes", Georgia, serif; font-size: 19px; font-weight: 400; letter-spacing: .01em; color: var(--primary); display: inline-block; }
 .landing-lessons .landing-kicker { color: #c9b3ff; }
-.landing-cta__card .landing-kicker { color: #6535db; font-size: 24px; }
+.landing-cta__card .landing-kicker { color: #6535db; font-size: 20px; }
 .landing-hand { position: relative; display: inline-block; font-family: "Caveat Notes", "Segoe Print", cursive; font-weight: 700; font-size: 1.2em; line-height: .9; letter-spacing: 0; transform: rotate(-3deg) translateY(.02em); color: var(--primary); }
 .landing-hand::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -.16em; height: .22em; background: currentColor; opacity: .85;
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'><path d='M2 12 C30 4 55 17 90 9 S150 6 198 11' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat;
@@ -362,7 +362,7 @@
 .landing-hero__frame::after { right: 7%; transform: rotate(5deg); }
 :root.dark .landing-hero__frame::before, :root.dark .landing-hero__frame::after { background: rgba(255, 224, 140, .55); }
 @media (max-width: 700px) { .landing-hero__frame::before, .landing-hero__frame::after { width: 70px; height: 24px; top: -12px; } }
-@media (prefers-reduced-motion: reduce) { .landing-hand, .landing-kicker { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .landing-hand { transform: none; } }
 
 /* 6. Serif headlines (Newsreader, already used for the speech excerpts): a warmer, more human voice for section titles. */
 @font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }

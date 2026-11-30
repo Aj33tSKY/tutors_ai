@@ -28,7 +28,7 @@ export const metadata = { title: "Safeguarding & compliance" };
 export default function AboutPage() {
   return (
     <div className="shell section">
-      <Reveal>
+      <Reveal className="paper-header">
         <h1 className="display-xl max-w-[12ch]">
           Built for UK families, from day one
         </h1>
@@ -38,7 +38,7 @@ export default function AboutPage() {
         </p>
       </Reveal>
 
-      <div className="mt-24 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
+      <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
         {POINTS.map((p, i) => (
           // ids are anchor targets for the footer's deep links
           <Reveal key={p.id} delay={i * 0.06} className="bg-card">

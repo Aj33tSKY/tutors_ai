@@ -39,7 +39,7 @@ export const metadata = { title: "Pricing" };
 export default function PricingPage() {
   return (
     <div className="shell section">
-      <Reveal>
+      <Reveal className="paper-header">
         <h1 className="display-xl max-w-[11ch]">
           Simple, transparent pricing
         </h1>

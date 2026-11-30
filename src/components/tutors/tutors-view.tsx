@@ -26,8 +26,10 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
   const { tutors, total, approved } = catalogue;
   const active = Object.values(query).some((value) => value !== undefined);
   return <div className="shell py-12 md:py-16">
-    <h1 className="display-lg max-w-[13ch]">Find your <span className="whitespace-nowrap">A-Level</span> tutor</h1>
-    <p className="mt-3 text-sm text-muted-foreground">{total} {total === 1 ? "tutor" : "tutors"} available</p>
+    <div className="paper-header">
+      <h1 className="display-lg max-w-[13ch]">Find your <span className="whitespace-nowrap">A-Level</span> tutor</h1>
+      <p className="mt-3 text-sm text-muted-foreground">{total} {total === 1 ? "tutor" : "tutors"} available</p>
+    </div>
     <div className="mt-8 grid grid-cols-1 gap-6 md:mt-12 lg:grid-cols-[13rem_1fr] lg:gap-12">
       <details className="rounded-2xl border border-border bg-card p-4 lg:hidden"><summary className="cursor-pointer font-medium">Filters {active ? "· Active" : ""}</summary><div className="mt-6"><Filters query={query}/></div></details>
       <aside className="hidden space-y-8 lg:sticky lg:top-24 lg:block lg:self-start"><Filters query={query}/></aside>

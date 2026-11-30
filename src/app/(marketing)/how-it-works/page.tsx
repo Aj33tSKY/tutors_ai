@@ -34,13 +34,13 @@ export const metadata = { title: "How it works" };
 export default function HowItWorksPage() {
   return (
     <div className="shell section">
-      <Reveal>
+      <Reveal className="paper-header">
         <h1 className="display-xl max-w-[10ch]">
           Every step, explained
         </h1>
       </Reveal>
 
-      <ol className="mt-[17.5rem] border-t border-hairline">
+      <ol className="mt-16 border-t border-hairline">
         {DETAILS.map((d, i) => (
           <Reveal as="li" key={d.title} delay={i * 0.05}>
             <div className="group grid gap-4 border-b border-hairline py-10 md:grid-cols-[1fr_1.2fr] md:items-baseline md:gap-10">
