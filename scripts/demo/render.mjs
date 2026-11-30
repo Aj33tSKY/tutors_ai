@@ -2,7 +2,7 @@
 //   node scripts/demo/render.mjs [physics|maths|chemistry|hero|all] [--preview]  (the hero needs the clips in scripts/demo/footage/)
 // "physics", "maths" and "chemistry" are the tabbed lesson demos under the hero (scene.html); "hero" is the blurred video-call scene
 // in the hero (hero-call.html). Each scene is drawn frame by frame (everything on screen is a pure function of time), then encoded to
-// WebM (VP9) and MP4 (H.264) with ffmpeg (a keyframe every second, so a video the browser suspended in the background resumes at once), plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
+// WebM (VP9) and MP4 (H.264) with ffmpeg (the MP4 has a keyframe every second so it resumes quickly; keep the WebM default: VP9 with short keyframe intervals failed to decode in some Chrome setups), plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
 // is written to src/components/marketing/data/demo-lessons.json. --preview writes a handful of frames to /tmp instead (--moments=0,4.5,11.97 chooses which).
 // Needs ffmpeg on the path; the font comes from node_modules.
 import { chromium } from "@playwright/test";
@@ -77,7 +77,7 @@ for (const scene of chosen) {
   const n = FPS * scene.seconds, started = Date.now();
   for (let f = 0; f < n; f++) await shot(f / FPS, join(frames, `${String(f).padStart(4, "0")}.jpg`));
   const input = ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "%04d.jpg")];
-  execFileSync("ffmpeg", [...input, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "37", "-g", "30", "-keyint_min", "30", "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-an", join(out, `${scene.id}.webm`)]);
+  execFileSync("ffmpeg", [...input, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "37", "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-an", join(out, `${scene.id}.webm`)]);
   execFileSync("ffmpeg", [...input, "-c:v", "libx264", "-crf", "26", "-g", "30", "-keyint_min", "30", "-sc_threshold", "0", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", join(out, `${scene.id}.mp4`)]);
   await shot(scene.posterAt, join(out, `${scene.id}-poster.jpg`));
   rmSync(frames, { recursive: true, force: true });

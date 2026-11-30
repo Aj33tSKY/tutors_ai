@@ -78,8 +78,8 @@ export function LessonDemo() {
           {lessons.map((item, index) => (
             <video key={item.id} ref={(node) => { videos.current[index] = node; }} className="landing-demo__video" data-active={index === active} muted loop playsInline
               preload={index === active ? "auto" : "none"} poster={`/demo/${item.id}-poster.jpg`} aria-hidden="true" tabIndex={-1}>
-              <source src={`/demo/${item.id}.webm`} type="video/webm" />
               <source src={`/demo/${item.id}.mp4`} type="video/mp4" />
+              <source src={`/demo/${item.id}.webm`} type="video/webm" />
             </video>
           ))}
         </div>
