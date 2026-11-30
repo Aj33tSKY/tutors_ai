@@ -26,7 +26,7 @@
 .landing-hero__scene .conversation-analysis p { font-size: 14px; line-height: 1.65; }
 .landing-hero__scene .conversation-analysis__insight { padding: 18px; }
 .landing-photo-caption { position: absolute; left: 20px; bottom: 20px; border-radius: 6px; background: #ffffffed; padding: 9px 12px; color: #262a26; font-size: 11px; backdrop-filter: blur(8px); }
-.landing-section-intro h2, .landing-how h2, .landing-tutors__title, .landing-cta h2 { margin: 0; font-size: clamp(32px, 3.5vw, 48px); line-height: 1.12; letter-spacing: -.045em; font-weight: 500; }
+.landing-section-intro h2, .landing-how h2, .landing-cta h2 { margin: 0; font-size: clamp(32px, 3.5vw, 48px); line-height: 1.12; letter-spacing: -.045em; font-weight: 500; }
 .landing-cta h2 em { font-style: normal; color: var(--primary); }
 .landing-memory { padding-block: 72px 80px; scroll-margin-top: 80px; }
 .landing-section-intro { text-align: center; }
@@ -80,9 +80,6 @@
 .landing-revision-answer > svg { flex-shrink: 0; margin-top: 4px; color: var(--muted-foreground); }
 .landing-revision-answer p { font-size: 13px; line-height: 1.85; margin: 0; }
 .landing-revision-source { display: inline-flex; align-items: center; gap: 6px; margin: 20px 0 0 25px; color: var(--muted-foreground); font-size: 9px; }
-.landing-tutors { padding-block: 72px; }
-.landing-tutors__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
-.landing-tutors__card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
 .landing-how { padding-block: 96px 72px; }
 .landing-how__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .landing-how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; margin-top: 56px; }
@@ -112,11 +109,10 @@
   .landing-memory__chapter-body { max-width: none; }
   .landing-memory__chapters button:not([aria-selected="true"]) .landing-memory__chapter-body { display: none; }
   .landing-memory__stage { max-width: 580px; width: 100%; margin-inline: auto; }
-  .landing-how, .landing-tutors { padding-block: 64px; }
+  .landing-how { padding-block: 64px; }
   .landing-how__heading { align-items: flex-start; flex-direction: column; gap: 24px; }
   .landing-how__steps { gap: 28px; }
   .landing-how__step h3 { font-size: 18px; }
-  .landing-tutors__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
   .landing-shell { padding-inline: 22px; }
@@ -138,7 +134,7 @@
   .landing-memory__quote p { font-size: 20px; }
   .landing-artifact-tag { display: none; }
   .landing-memory__chapters strong { font-size: 16px; }
-  .landing-tutors__grid, .landing-how__steps { grid-template-columns: 1fr; }
+  .landing-how__steps { grid-template-columns: 1fr; }
   .landing-how__steps { gap: 34px; margin-top: 36px; }
   .landing-how__step { padding-left: 65px; }
   .landing-how__icon { position: absolute; left: 0; top: 0; }
@@ -276,7 +272,7 @@
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
 
 /* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
-.landing-demo { padding-block: 72px 96px; text-align: center; background: var(--grain), var(--band-lilac); }
+.landing-demo { padding-block: 72px 96px; text-align: center; background: var(--band-lilac); }
 .landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
 .landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
 .landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
@@ -341,15 +337,14 @@
 }
 
 /* 1. Paper grain over the whole landing page (a still tile, no blending, so scrolling stays cheap). */
-/* Background only: the grain is part of the page and band backgrounds, never an overlay, so assets, video and text stay crisp. */
-body:has(.landing-hero) { background-image: var(--grain); }
+/* Grain lives only inside the patterned bands (their pictures), as part of the background, never an overlay: plain sections stay clean white and the flat tears match their bands. */
 
 /* Every join has its own torn edge (public/paper, made by scripts/paper/make-tears.py), so no two look alike. Top joins have a soft shadow baked in, bottom joins (the same drawing flipped) none. */
 .landing-demo, .landing-how, .landing-lessons, .landing-cta { position: relative; }
 .landing-demo { --tear-fill: var(--band-lilac); } .landing-how { --tear-fill: var(--band-lilac); } .landing-lessons { --tear-fill: var(--band-aubergine); }
 .landing-demo::before { --t: url("/paper/tear-demo-top-light.svg"); } .landing-demo::after { --t: url("/paper/tear-demo-bottom-light.svg"); }
 :root.dark .landing-demo::before { --t: url("/paper/tear-demo-top-dark.svg"); } :root.dark .landing-demo::after { --t: url("/paper/tear-demo-bottom-dark.svg"); }
-:root.dark :root.dark .landing-demo::before,
+.landing-demo::before,
 .landing-demo::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--t) 50% 0 / 2800px 56px repeat-x, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
 .landing-demo::before { top: -48px; }
 .landing-demo::after { bottom: -48px; transform: scaleY(-1); }
@@ -385,7 +380,7 @@ body:has(.landing-hero) { background-image: var(--grain); }
 
 /* 6. Serif headlines (Newsreader, already used for the speech excerpts): a warmer, more human voice for section titles. */
 @font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-.landing-section-intro h2, .landing-demo h2, .landing-how h2, .landing-tutors__title { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.08; }
+.landing-section-intro h2, .landing-demo h2, .landing-how h2 { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.08; }
 
 /* 7. Squared notebook paper behind the memory section: faint blue-violet rules with a red margin line, fading out top and bottom. */
 .landing-memory { position: relative; }
@@ -425,3 +420,10 @@ body:has(.landing-hero) { background-image: var(--grain); }
 :root.dark .landing-how::before { background: var(--grain), linear-gradient(rgba(20, 12, 42, .62), rgba(20, 12, 42, .62)), url("/paper/retro-dark.jpg") center / cover no-repeat; }
 :root.dark .landing-lessons::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
 :root.dark .landing-how::after { background: url("/paper/core-how-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
+
+/* Two patterned bands with nothing between them overlap by a tear's depth, like sheets laid one over the other, instead of leaving a strip of bare page. */
+.landing-lessons + .landing-how { margin-top: -72px; padding-top: 168px; }
+/* ...and the lower sheet is the only one torn there: the upper band simply continues underneath it. */
+.landing-lessons:has(+ .landing-how)::before { -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
+.landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
+:root.dark .landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
