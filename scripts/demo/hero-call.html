@@ -24,10 +24,11 @@
   .bars.l { left: 14px; } .bars.r { right: 14px; }
   .bars i { display: block; width: 5px; border-radius: 3px; background: #fff; box-shadow: 0 1px 6px rgba(40, 24, 100, .26); }
   .bars.idle i { opacity: .55; }
-  .insight { position: absolute; top: 94px; max-width: 290px; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 16px; }
+  .insight { position: absolute; top: 92px; width: 300px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 11px; padding: 12px 16px 13px 12px; border-radius: 18px; opacity: 0; }
   .insight.l { left: 52px; } .insight.r { right: 52px; }
   .insight .ic { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--violet); display: grid; place-items: center; flex: none; }
   .insight .ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .insight span.d { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
   .insight b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; } .insight span.s { display: block; font-size: 13px; color: var(--muted); line-height: 1.25; }
   .cap { position: absolute; left: 52px; right: 52px; bottom: 40px; height: 138px; border-radius: 22px; padding: 18px 24px 0; }
   .cap-face { position: absolute; inset: 0; padding: 18px 24px 0; }
@@ -38,7 +39,7 @@
   .hl { background: linear-gradient(var(--tint), var(--tint)) 0 88% / 0% 80% no-repeat; border-radius: 4px; box-decoration-break: clone; color: var(--violet-deep); font-weight: 520; }
   .saved { position: absolute; right: 22px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--tint); color: var(--violet-deep); font-size: 12.5px; font-weight: 550; }
   .saved svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-</style><svg width="0" height="0" style="position:absolute"><defs><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
+</style><svg width="0" height="0" style="position:absolute"><defs id="defs"><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <div id="stage"><div id="canvas"></div></div>
 <script>
 const BULB = '<svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>';
@@ -74,6 +75,13 @@ function drawBars(el, energy, t, seed) {
 }
 const reveal = (root, t, t0, t1) => { const ws = root.querySelectorAll(".w"); ws.forEach((w, k) => { w.style.opacity = clamp((t - (t0 + (t1 - t0) * (k / ws.length))) / 0.16); }); };
 const pop = (el, t, at, side) => { const u = smooth(clamp((t - at) / 0.45)); el.style.opacity = u; el.style.transform = `translate(${(1 - u) * side * 14}px, ${(1 - u) * -6}px)`; };
+// An insight card slides in from the side of the speaker's tile with the same 180-degree-shutter motion blur as the lesson demo's chips.
+function swipeIn(el, blur, t, at, side) {
+  const D_IN = 0.75, TRAVEL = 420, u = clamp((t - at) / D_IN), x = (1 - (1 - u) ** 4) * 0 + (1 - u) ** 4 * side * TRAVEL;
+  const speed = u > 0 && u < 1 ? (4 * (1 - u) ** 3 * TRAVEL) / D_IN : 0, sigma = Math.min(70, speed / 60 / 2.2);
+  el.style.opacity = clamp(u * 3.5); el.style.transform = `translateX(${x.toFixed(2)}px)`;
+  if (sigma > 0.35) { blur.node.setAttribute("stdDeviation", `${sigma.toFixed(2)} 0`); el.style.filter = `url(#${blur.id})`; } else el.style.filter = "none";
+}
 // A clip shorter than the time it is needed for plays forwards, then backwards, and so on.
 const frameAt = (i, n) => { if (n < 2 || i < n) return i; const m = 2 * (n - 1), r = i % m; return r < n ? r : m - r; };
 
@@ -83,14 +91,16 @@ function makePage(index, cfg) {
   const q = (sel) => root.querySelector(sel), D = cfg.lesson;
   root.querySelectorAll(".pic").forEach((el) => { el.style.filter = `blur(${blur}px) saturate(1.02)`; });
   for (const side of [".bars.l", ".bars.r"]) q(side).innerHTML = Array.from({ length: BARS }, () => "<i></i>").join("");
-  q(".insight.l").innerHTML = `<div class="ic">${BULB}</div><div><b>Teaching approach</b><span class="s">${D.approach}</span></div>`;
-  q(".insight.r").innerHTML = `<div class="ic">${CHECK}</div><div><b>${D.reviewLabel}</b><span class="s">In their own words</span></div>`;
+  q(".insight.l").innerHTML = `<div class="ic">${BULB}</div><div><b>Teaching approach</b><span class="s">${D.approach}</span><span class="d">${D.approachNote}</span></div>`;
+  q(".insight.r").innerHTML = `<div class="ic">${CHECK}</div><div><b>${D.reviewLabel}</b><span class="s">In their own words</span><span class="d">${D.review}</span></div>`;
   q(".cap-t .who span").textContent = `${D.tutorName} · tutor`; q(".cap-s .who span").textContent = "Student";
   q(".cap-t .text").innerHTML = words(D.tutor, D.tutorEvidence); q(".cap-s .text").innerHTML = words(D.student, D.evidence);
   for (const [who, side] of [["tutor", ".tile.l"], ["student", ".tile.r"]]) { const img = q(side + " img"); img.style.objectPosition = cfg.footage[who].position; if (cfg.footage[who].zoom) { img.style.transformOrigin = "50% 0"; img.style.transform = `scale(${cfg.footage[who].zoom})`; } }
   const el = { picL: q(".tile.l .pic"), picR: q(".tile.r .pic"), ringL: q(".tile.l .ring"), ringR: q(".tile.r .ring"), barsL: q(".bars.l"), barsR: q(".bars.r"), insL: q(".insight.l"), insR: q(".insight.r"),
     capT: q(".cap-t"), capS: q(".cap-s"), saved: q(".saved"), imgL: q(".tile.l img"), imgR: q(".tile.r img") };
   document.getElementById("canvas").appendChild(root);
+  const blurs = {};
+  for (const side of ["l", "r"]) { const id = `mbi${index}${side}`; document.getElementById("defs").insertAdjacentHTML("beforeend", `<filter id="${id}" x="-60%" y="-20%" width="220%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>`); blurs[side] = { id, node: document.querySelector(`#${id} feGaussianBlur`) }; }
   const tasks = [];
   const showFootage = (lt) => { const i = Math.round(lt * FPS);
     for (const [who, img] of [["tutor", el.imgL], ["student", el.imgR]]) { const f = cfg.footage[who], url = `${f.dir}/${String(frameAt(i, f.frames) + 1).padStart(4, "0")}.jpg`;
@@ -102,7 +112,6 @@ function makePage(index, cfg) {
     el.barsL.classList.toggle("idle", tGate < 0.05); el.barsR.classList.toggle("idle", sGate < 0.05);
     const lt = tGate * (tSpeaking ? level(cfg.speech, "tutor", tu) : 0), ls = sGate * (sSpeaking ? level(cfg.speech, "student", su) : 0);
     drawBars(el.barsL, 0.02 + 0.98 * lt, t, 0); drawBars(el.barsR, 0.02 + 0.98 * ls, t, 2.4);
-    el.picL.style.transform = `scale(${(1.0 + 0.012 * tGate + 0.03 * lt).toFixed(4)})`; el.picR.style.transform = `scale(${(1.0 + 0.012 * sGate + 0.03 * ls).toFixed(4)})`;
     el.ringL.style.boxShadow = `inset 0 0 0 ${(4 * tGate).toFixed(2)}px rgba(101, 53, 219, ${(0.9 * tGate).toFixed(3)})`;
     el.ringR.style.boxShadow = `inset 0 0 0 ${(4 * sGate).toFixed(2)}px rgba(14, 165, 233, ${(0.9 * sGate).toFixed(3)})`;
     const toS = smooth(clamp((t - SWITCH[0]) / (SWITCH[1] - SWITCH[0])));   // live transcription: the tutor's turn, then the student's replaces it
@@ -110,7 +119,7 @@ function makePage(index, cfg) {
     reveal(el.capT, t, TUTOR[0], TUTOR[1] - 0.4); reveal(el.capS, t, STUDENT[0], STUDENT[1] - 0.3);
     const hlT = el.capT.querySelector(".hl"), hlS = el.capS.querySelector(".hl");
     if (hlT) hlT.style.backgroundSize = `${(smooth(clamp((t - T_INSIGHT) / 0.6)) * 100).toFixed(1)}% 80%`; if (hlS) hlS.style.backgroundSize = `${(smooth(clamp((t - S_INSIGHT) / 0.6)) * 100).toFixed(1)}% 80%`;
-    pop(el.insL, t, T_INSIGHT, -1); pop(el.insR, t, S_INSIGHT, 1); pop(el.saved, t, SAVED, 0);
+    swipeIn(el.insL, blurs.l, t, T_INSIGHT, -1); swipeIn(el.insR, blurs.r, t, S_INSIGHT, 1); pop(el.saved, t, SAVED, 0);
     showFootage(t);
   };
   return { update, tasks };

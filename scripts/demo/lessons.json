@@ -142,7 +142,8 @@
         "Remembers this"
       ]
     ],
-    "tutorEvidence": "changes direction"
+    "tutorEvidence": "changes direction",
+    "approachNote": "Starts from what a force can change, then isolates the one thing that stays the same."
   },
   {
     "id": "maths",
@@ -287,7 +288,8 @@
         "Remembers this"
       ]
     ],
-    "tutorEvidence": "without any hints"
+    "tutorEvidence": "without any hints",
+    "approachNote": "Takes the hints away one at a time, so the student has to produce the method themselves."
   },
   {
     "id": "chemistry",
@@ -432,6 +434,7 @@
         "Remembers this"
       ]
     ],
-    "tutorEvidence": "What is missing"
+    "tutorEvidence": "What is missing",
+    "approachNote": "Confirms the method is sound, then asks one question that exposes the missing unit."
   }
 ]
