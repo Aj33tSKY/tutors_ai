@@ -40,22 +40,21 @@
   .saved { position: absolute; right: 22px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--tint); color: var(--violet-deep); font-size: 12.5px; font-weight: 550; }
   .saved svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Landscape layout (1280 x 800): a call window like a real video-call app. Window chrome on top, the two people side by side,
-     each speaker's insight under their own tile, the live transcript under that, and the call controls at the bottom. */
+  /* Landscape layout (1280 x 744): one dark call container holding the two people side by side with the call controls along its
+     bottom edge (mic, camera, end call); each speaker's insight sits under their own tile, and the live transcript under those. */
   .win, .chrome, .controls { display: none; }
-  .wide .win { display: block; position: absolute; left: 20px; right: 20px; top: 14px; bottom: 14px; border-radius: 26px; background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(40, 24, 100, .08), 0 26px 60px -30px rgba(40, 24, 100, .3); }
-  .wide .chrome { display: flex; position: absolute; left: 44px; top: 30px; gap: 8px; } .chrome i { width: 12px; height: 12px; border-radius: 50%; display: block; }
-  .wide .tile { top: 60px; bottom: auto; height: 360px; width: 594px; border-radius: 20px; } .wide .tile.l { left: 38px; } .wide .tile.r { right: 38px; } .wide .tile .ring { border-radius: 20px; }
-  .wide .bars { top: 352px; bottom: auto; height: 56px; width: 594px; gap: 6px; padding: 0 30px; } .wide .bars.l { left: 38px; } .wide .bars.r { right: 38px; }
-  .wide .insight { top: 436px; width: 594px; padding: 16px 22px 17px 16px; border-radius: 20px; background: rgba(255, 255, 255, .92); } .wide .insight.l { left: 38px; } .wide .insight.r { right: 38px; }
+  .wide .win { display: block; position: absolute; left: 20px; right: 20px; top: 14px; height: 438px; border-radius: 28px; background: #16131f; box-shadow: 0 1px 2px rgba(20, 12, 50, .2), 0 28px 60px -28px rgba(20, 12, 60, .55); }
+  .wide .tile { top: 30px; bottom: auto; height: 350px; width: 605px; border-radius: 18px; } .wide .tile.l { left: 30px; } .wide .tile.r { right: 30px; } .wide .tile .ring { border-radius: 18px; }
+  .wide .bars { top: 316px; bottom: auto; height: 56px; width: 605px; gap: 6px; padding: 0 30px; } .wide .bars.l { left: 30px; } .wide .bars.r { right: 30px; }
+  .wide .controls { display: flex; position: absolute; left: 50%; top: 394px; margin-left: -118px; gap: 12px; }
+  .controls span { height: 44px; width: 64px; border-radius: 22px; background: #2d2938; color: #ece9f6; display: grid; place-items: center; }
+  .controls span.end { width: 84px; background: #e5484d; color: #fff; }
+  .controls svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wide .insight { top: 470px; width: 612px; padding: 16px 22px 17px 16px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .insight.l { left: 20px; } .wide .insight.r { right: 20px; }
   .wide .insight .ic { width: 40px; height: 40px; border-radius: 12px; } .wide .insight .ic svg { width: 21px; height: 21px; }
   .wide .insight b { font-size: 21px; } .wide .insight span.s { font-size: 18px; } .wide .insight span.d { font-size: 17px; margin-top: 6px; }
-  .wide .cap { left: 38px; right: 38px; top: 586px; bottom: auto; height: 88px; border-radius: 20px; background: rgba(255, 255, 255, .92); } .wide .cap-face { padding: 15px 28px 0; }
+  .wide .cap { left: 20px; right: 20px; top: 618px; bottom: auto; height: 88px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .cap-face { padding: 15px 28px 0; }
   .wide .who { font-size: 15px; } .wide .text { font-size: 31px; margin-top: 5px; } .wide .saved { right: 22px; bottom: 14px; font-size: 14px; }
-  .wide .controls { display: flex; position: absolute; left: 50%; top: 716px; margin-left: -110px; gap: 14px; }
-  .controls span { height: 48px; min-width: 56px; border-radius: 24px; background: #ebe8f5; color: #3a3452; display: grid; place-items: center; }
-  .controls span.end { min-width: 72px; background: #e5484d; color: #fff; }
-  .controls svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style><svg width="0" height="0" style="position:absolute"><defs id="defs"><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <div id="stage"><div id="canvas"></div></div>
 <script>
@@ -144,7 +143,7 @@ function makePage(index, cfg) {
 }
 window.setLesson = (data) => {
   const wide = data.layout === "wide"; PAGE_W = wide ? 1280 : 720; BARS = wide ? 48 : 34; BAR_MAX = wide ? 46 : 128; WIDE = wide; document.body.classList.toggle("wide", wide);
-  document.documentElement.style.setProperty("--pw", PAGE_W + "px"); document.documentElement.style.setProperty("--ph", (wide ? 800 : 720) + "px");
+  document.documentElement.style.setProperty("--pw", PAGE_W + "px"); document.documentElement.style.setProperty("--ph", (wide ? 744 : 720) + "px");
   blur = data.blur ?? 8; document.getElementById("canvas").innerHTML = ""; pages = [];
   const n = data.pages.length; document.getElementById("canvas").style.width = (n + 1) * PAGE_W + "px";
   for (let k = 0; k <= n; k++) pages.push(makePage(k, data.pages[k % n]));   // the first duo again at the end, for the loop

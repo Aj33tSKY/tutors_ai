@@ -23,7 +23,7 @@ const scenes = [
   ...lessons.map((lesson) => ({ id: lesson.id, file: "scene.html", width: 1280, height: 600, seconds: SECONDS, data: lesson, posterAt: 4.2, moments: [0, 2, 4, 4.7, 4.95, 5.6, 7.2, 8.9, 9.1, 10.9, 11.5, 11.9] })),
   // The hero: a blurred video call, three duos in a row (12 s each, with a motion-blurred swipe between them), 36 s in all.
   // Two layouts of the same call: landscape for desktops and tablets, portrait (square) for phones, where landscape text would be too small.
-  { id: "hero-call", file: "hero-call.html", width: 1280, height: 800, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.3, 11.5, 11.7, 14, 20, 23.5, 26, 32, 35.5], data: null, layout: "wide", scale: 1.5 },   // shown at most ~1200 css px wide, so 1920 x 1080 is plenty and keeps the file small
+  { id: "hero-call", file: "hero-call.html", width: 1280, height: 744, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.3, 11.5, 11.7, 14, 20, 23.5, 26, 32, 35.5], data: null, layout: "wide", scale: 1.5 },   // shown at most ~1200 css px wide, so 1920 x 1080 is plenty and keeps the file small
   { id: "hero-portrait", file: "hero-call.html", width: 720, height: 720, seconds: 36, posterAt: 8.2, moments: [0, 3.7, 8, 11.5, 14, 20, 23.5, 32], data: null, layout: "portrait" },
 ];
 const aliases = { "hero-wide": "hero-call" };
