@@ -10,9 +10,9 @@
   @font-face { font-family: "Geist Variable"; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
   :root { --ink: #17122b; --muted: #5f5a70; --faint: #8a859b; --violet: #6535db; --violet-deep: #4c16ca; --tint: #efeaff; --sky: #0ea5e9; }
   html, body { margin: 0; background: transparent; }
-  #stage { position: relative; width: 720px; height: 720px; overflow: hidden; background: #e9e6f3; color: var(--ink); font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  #canvas { position: absolute; left: 0; top: 0; height: 720px; will-change: transform; }
-  .page { position: absolute; top: 0; width: 720px; height: 720px; overflow: hidden; background: #e9e6f3; }
+  #stage { position: relative; width: var(--pw, 720px); height: var(--ph, 720px); overflow: hidden; background: #e9e6f3; color: var(--ink); font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #canvas { position: absolute; left: 0; top: 0; height: var(--ph, 720px); will-change: transform; }
+  .page { position: absolute; top: 0; width: var(--pw, 720px); height: var(--ph, 720px); overflow: hidden; background: #e9e6f3; }
   .tile { position: absolute; top: 14px; bottom: 14px; width: 341px; border-radius: 24px; overflow: hidden; background: #d9d4ea; }
   .tile.l { left: 14px; } .tile.r { right: 14px; }
   .tile .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -39,6 +39,23 @@
   .hl { background: linear-gradient(var(--tint), var(--tint)) 0 88% / 0% 80% no-repeat; border-radius: 4px; box-decoration-break: clone; color: var(--violet-deep); font-weight: 520; }
   .saved { position: absolute; right: 22px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--tint); color: var(--violet-deep); font-size: 12.5px; font-weight: 550; }
   .saved svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Landscape layout (1280 x 744): one dark call container holding the two people side by side with the call controls along its
+     bottom edge (mic, camera, end call); the live transcript sits under it, and each speaker's insight under the transcript (below their own tile's side). */
+  .win, .chrome, .controls { display: none; }
+  .wide .win { display: block; position: absolute; left: 20px; right: 20px; top: 14px; height: 438px; border-radius: 28px; background: #16131f; box-shadow: 0 1px 2px rgba(20, 12, 50, .16), 0 8px 20px -14px rgba(20, 12, 60, .3); }
+  .wide .glass { box-shadow: 0 1px 2px rgba(40, 24, 100, .06), 0 5px 14px -10px rgba(40, 24, 100, .14); }
+  .wide .tile { top: 30px; bottom: auto; height: 350px; width: 605px; border-radius: 18px; } .wide .tile.l { left: 30px; } .wide .tile.r { right: 30px; } .wide .tile .ring { border-radius: 18px; }
+  .wide .bars { top: 316px; bottom: auto; height: 56px; width: 605px; gap: 6px; padding: 0 30px; } .wide .bars.l { left: 30px; } .wide .bars.r { right: 30px; }
+  .wide .controls { display: flex; position: absolute; left: 50%; top: 394px; margin-left: -118px; gap: 12px; }
+  .controls span { height: 44px; width: 64px; border-radius: 22px; background: #2d2938; color: #ece9f6; display: grid; place-items: center; }
+  .controls span.end { width: 84px; background: #e5484d; color: #fff; }
+  .controls svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wide .insight { top: 592px; width: 612px; padding: 16px 22px 17px 16px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .insight.l { left: 20px; } .wide .insight.r { right: 20px; }
+  .wide .insight .ic { width: 40px; height: 40px; border-radius: 12px; } .wide .insight .ic svg { width: 21px; height: 21px; }
+  .wide .insight b { font-size: 21px; } .wide .insight span.s { font-size: 18px; } .wide .insight span.d { font-size: 17px; margin-top: 6px; }
+  .wide .cap { left: 20px; right: 20px; top: 470px; bottom: auto; height: 88px; border-radius: 20px; background: rgba(255, 255, 255, .94); } .wide .cap-face { padding: 15px 28px 0; }
+  .wide .who { font-size: 15px; } .wide .text { font-size: 31px; margin-top: 5px; } .wide .saved { right: 22px; bottom: 14px; font-size: 14px; }
 </style><svg width="0" height="0" style="position:absolute"><defs id="defs"><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <div id="stage"><div id="canvas"></div></div>
 <script>
@@ -49,10 +66,12 @@ const smooth = (u) => u * u * (3 - 2 * u), inOutQuart = (u) => (u < 0.5 ? 8 * u 
 // One duo (a tutor and a student) takes 12 s; the canvas then swipes, rigid and motion-blurred, to the next duo. The canvas holds the
 // duos side by side and the first one again at the end, so the 36 s loop is seamless. A page's own clock `lt` runs from 1 s before its
 // swipe-in starts, so the incoming duo is already moving, and it depends only on lt, so the first duo at t = 0 equals its copy at t = 36.
-const PAGE_W = 720, DUO = 12, SWIPE = 1.0, FPS = 30;
+let PAGE_W = 720, BARS = 34, BAR_MAX = 128, WIDE = false;   // set by setLesson: the landscape layout is 1280 wide
+const DUO = 12, SWIPE = 1.0, FPS = 30;
 // Within a duo (seconds on its own clock): the tutor speaks, then the student; each turn is followed by its insight.
-const TUTOR = [0.6, 4.5], STUDENT = [5.7, 8.8], SWITCH = [5.35, 5.7], T_INSIGHT = 4.7, S_INSIGHT = 9.0, SAVED = 10.0, BARS = 34;
+const TUTOR = [0.6, 4.5], STUDENT = [5.7, 8.8], SWITCH = [5.35, 5.7], T_INSIGHT = 4.7, S_INSIGHT = 9.0, SAVED = 10.0;
 const TEMPLATE = `
+  <div class="win"></div><div class="chrome"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
   <div class="tile l"><div class="pic"><img alt=""></div><div class="wash"></div><div class="ring"></div></div>
   <div class="tile r"><div class="pic"><img alt=""></div><div class="wash"></div><div class="ring"></div></div>
   <div class="bars l"></div><div class="bars r"></div>
@@ -61,7 +80,8 @@ const TEMPLATE = `
     <div class="cap-face cap-t"><div class="who"><i style="background:var(--violet)"></i><span></span></div><div class="text"></div></div>
     <div class="cap-face cap-s"><div class="who"><i style="background:var(--sky)"></i><span></span></div><div class="text"></div></div>
     <div class="saved"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Saved to your lesson memory</div>
-  </div>`;
+  </div>
+  <div class="controls"><span><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0"/><path d="M12 19v3"/></svg></span><span><svg viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span><span class="end"><svg viewBox="0 0 24 24" style="transform: rotate(135deg)"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span></div>`;
 const words = (text, evidence) => { const i = evidence ? text.indexOf(evidence) : -1; const parts = i < 0 ? [text] : [text.slice(0, i), evidence, text.slice(i + evidence.length)];
   return parts.map((p, k) => (i >= 0 && k === 1 ? `<span class="hl">${p.split(" ").map((w, n, all) => `<span class="w">${w}${n < all.length - 1 || /^\s/.test(parts[2] || "") ? " " : ""}</span>`).join("")}</span>` : p.split(" ").filter(Boolean).map((w) => `<span class="w">${w} </span>`).join(""))).join(""); };
 const level = (speech, track, u) => { const f = speech[track].frames, i = clamp(u, 0, 0.9999) * (f.length - 1), a = Math.floor(i); const at = (k) => f[Math.min(f.length - 1, Math.max(0, k))][0];
@@ -70,14 +90,14 @@ function drawBars(el, energy, t, seed) {
   [...el.children].forEach((bar, i) => {
     const env = 0.3 + 0.7 * Math.pow(Math.sin(Math.PI * (i + 0.5) / BARS), 1.15);
     const wob = 0.5 * Math.abs(Math.sin(0.6 * i + 6.4 * t + seed)) + 0.5 * Math.abs(Math.sin(0.23 * i - 4.1 * t + seed * 2));
-    bar.style.height = (6 + energy * 128 * env * (0.25 + 0.75 * wob)).toFixed(1) + "px";
+    bar.style.height = (6 + energy * BAR_MAX * env * (0.25 + 0.75 * wob)).toFixed(1) + "px";
   });
 }
 const reveal = (root, t, t0, t1) => { const ws = root.querySelectorAll(".w"); ws.forEach((w, k) => { w.style.opacity = clamp((t - (t0 + (t1 - t0) * (k / ws.length))) / 0.16); }); };
 const pop = (el, t, at, side) => { const u = smooth(clamp((t - at) / 0.45)); el.style.opacity = u; el.style.transform = `translate(${(1 - u) * side * 14}px, ${(1 - u) * -6}px)`; };
 // An insight card slides in from the side of the speaker's tile with the same 180-degree-shutter motion blur as the lesson demo's chips.
 function swipeIn(el, blur, t, at, side) {
-  const D_IN = 0.75, TRAVEL = 420, u = clamp((t - at) / D_IN), x = (1 - (1 - u) ** 4) * 0 + (1 - u) ** 4 * side * TRAVEL;
+  const D_IN = 0.75, TRAVEL = PAGE_W > 800 ? 760 : 420, u = clamp((t - at) / D_IN), x = (1 - (1 - u) ** 4) * 0 + (1 - u) ** 4 * side * TRAVEL;
   const speed = u > 0 && u < 1 ? (4 * (1 - u) ** 3 * TRAVEL) / D_IN : 0, sigma = Math.min(70, speed / 60 / 2.2);
   el.style.opacity = clamp(u * 3.5); el.style.transform = `translateX(${x.toFixed(2)}px)`;
   if (sigma > 0.35) { blur.node.setAttribute("stdDeviation", `${sigma.toFixed(2)} 0`); el.style.filter = `url(#${blur.id})`; } else el.style.filter = "none";
@@ -93,7 +113,7 @@ function makePage(index, cfg) {
   q(".insight.r").innerHTML = `<div class="ic">${CHECK}</div><div><b>${D.reviewLabel}</b><span class="s">In their own words</span><span class="d">${D.review}</span></div>`;
   q(".cap-t .who span").textContent = `${D.tutorName} · tutor`; q(".cap-s .who span").textContent = "Student";
   q(".cap-t .text").innerHTML = words(D.tutor, D.tutorEvidence); q(".cap-s .text").innerHTML = words(D.student, D.evidence);
-  for (const [who, side] of [["tutor", ".tile.l"], ["student", ".tile.r"]]) { const img = q(side + " img"); img.style.objectPosition = cfg.footage[who].position; if (cfg.footage[who].zoom) { img.style.transformOrigin = "50% 0"; img.style.transform = `scale(${cfg.footage[who].zoom})`; } }
+  for (const [who, side] of [["tutor", ".tile.l"], ["student", ".tile.r"]]) { const img = q(side + " img"); img.style.objectPosition = (WIDE && cfg.footage[who].positionWide) || cfg.footage[who].position; if (cfg.footage[who].zoom) { img.style.transformOrigin = "50% 0"; img.style.transform = `scale(${cfg.footage[who].zoom})`; } }
   const el = { picL: q(".tile.l .pic"), picR: q(".tile.r .pic"), ringL: q(".tile.l .ring"), ringR: q(".tile.r .ring"), barsL: q(".bars.l"), barsR: q(".bars.r"), insL: q(".insight.l"), insR: q(".insight.r"),
     capT: q(".cap-t"), capS: q(".cap-s"), saved: q(".saved"), imgL: q(".tile.l img"), imgR: q(".tile.r img") };
   document.getElementById("canvas").appendChild(root);
@@ -123,6 +143,8 @@ function makePage(index, cfg) {
   return { update, tasks };
 }
 window.setLesson = (data) => {
+  const wide = data.layout === "wide"; PAGE_W = wide ? 1280 : 720; BARS = wide ? 48 : 34; BAR_MAX = wide ? 46 : 128; WIDE = wide; document.body.classList.toggle("wide", wide);
+  document.documentElement.style.setProperty("--pw", PAGE_W + "px"); document.documentElement.style.setProperty("--ph", (wide ? 744 : 720) + "px");
   blur = data.blur ?? 8; document.getElementById("canvas").innerHTML = ""; pages = [];
   const n = data.pages.length; document.getElementById("canvas").style.width = (n + 1) * PAGE_W + "px";
   for (let k = 0; k <= n; k++) pages.push(makePage(k, data.pages[k % n]));   // the first duo again at the end, for the loop
