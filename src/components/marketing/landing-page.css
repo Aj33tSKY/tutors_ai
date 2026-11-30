@@ -272,7 +272,7 @@
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
 
 /* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
-.landing-demo { padding-block: 72px 96px; text-align: center; background: var(--band-lilac); }
+.landing-demo { padding-block: 120px 130px; text-align: center; }
 .landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
 .landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
 .landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
@@ -284,7 +284,7 @@
 .landing-demo__video[data-active="true"] { opacity: 1; visibility: visible; }
 .landing-demo__frame { position: relative; max-width: 1280px; margin: 34px auto 0; }
 @media (max-width: 700px) {
-  .landing-demo { padding-block: 52px 52px; }
+  .landing-demo { padding-block: 96px 100px; }
   /* The scene is 32:15; a phone shows its centre (the card and the nearest chips) at a readable size. */
   .landing-demo__stage { aspect-ratio: 6 / 5; border-radius: 20px; }
   .landing-demo__tab { padding: 10px 16px; }
@@ -339,17 +339,6 @@
 /* 1. Paper grain over the whole landing page (a still tile, no blending, so scrolling stays cheap). */
 /* Grain lives only inside the patterned bands (their pictures), as part of the background, never an overlay: plain sections stay clean white and the flat tears match their bands. */
 
-/* Every join has its own torn edge (public/paper, made by scripts/paper/make-tears.py), so no two look alike. Top joins have a soft shadow baked in, bottom joins (the same drawing flipped) none. */
-.landing-demo, .landing-how, .landing-lessons, .landing-cta { position: relative; }
-.landing-demo { --tear-fill: var(--band-lilac); } .landing-how { --tear-fill: var(--band-lilac); } .landing-lessons { --tear-fill: var(--band-aubergine); }
-.landing-demo::before { --t: url("/paper/tear-demo-top-light.svg"); } .landing-demo::after { --t: url("/paper/tear-demo-bottom-light.svg"); }
-:root.dark .landing-demo::before { --t: url("/paper/tear-demo-top-dark.svg"); } :root.dark .landing-demo::after { --t: url("/paper/tear-demo-bottom-dark.svg"); }
-.landing-demo::before,
-.landing-demo::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; z-index: 6; pointer-events: none; background: var(--t) 50% 0 / 2800px 56px repeat-x, linear-gradient(var(--tear-fill), var(--tear-fill)) 0 55px / 100% 100% no-repeat; }
-.landing-demo::before { top: -48px; }
-.landing-demo::after { bottom: -48px; transform: scaleY(-1); }
-
-/* A band directly under another band gets only one tear at the join. How it works has no bottom tear (the closing section's top tear overlaps it), and if the tutors section is missing, the lessons band's bottom tear is the join, so How it works skips its top one. */
 
 /* 3. A hand for the small labels, and hand-lettered emphasis. */
 .landing-kicker { font-family: "Caveat Notes", "Segoe Print", cursive; font-size: 23px; font-weight: 700; letter-spacing: 0; color: var(--primary); display: inline-block; transform: rotate(-1.6deg); }
@@ -403,20 +392,18 @@
 :root.dark .landing-cta::before { background-image: url("/paper/tear-cta-core-dark.svg"); }
 
 /* 9. Vintage striped bands (scripts/paper/retro.html). The band's picture is a masked ::before (so its edges are torn through the picture itself) and a sandy paper core is drawn along the tear by ::after. */
-.landing-lessons, .landing-how { position: relative; isolation: isolate; }
-.landing-lessons > .landing-shell, .landing-how > .landing-shell { position: relative; z-index: 1; }
-.landing-lessons::before, .landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.landing-lessons::after, .landing-how::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.landing-demo, .landing-lessons, .landing-how { position: relative; isolation: isolate; }
+.landing-demo > .landing-shell, .landing-lessons > .landing-shell, .landing-how > .landing-shell { position: relative; z-index: 1; }
+.landing-demo::before, .landing-lessons::before, .landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.landing-demo::after, .landing-lessons::after, .landing-how::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .landing-lessons::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat;
   -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
   mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
 .landing-lessons::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
-.landing-how::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
+.landing-how::before { background: var(--background);
   -webkit-mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat;
   mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
 .landing-how::after { background: url("/paper/core-how-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
-.landing-how::before { }
-:root.dark .landing-how::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat; }
 :root.dark .landing-lessons::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
 :root.dark .landing-how::after { background: url("/paper/core-how-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
 
@@ -430,3 +417,12 @@
 /* The closing section's torn sheet lies over the bottom of How it works (no bare strip between them). */
 .landing-how + .landing-cta { margin-top: -72px; }
 .landing-how:has(+ .landing-cta) { padding-bottom: 150px; }
+
+/* The lesson demo carries the light stripes (dark stripes in dark mode), torn through the picture at the top and bottom. */
+.landing-demo::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
+  -webkit-mask: url("/paper/mask-demo-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-demo-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
+  mask: url("/paper/mask-demo-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-demo-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
+.landing-demo::after { background: url("/paper/core-demo-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-demo-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
+:root.dark .landing-demo::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat; }
+:root.dark .landing-demo::after { background: url("/paper/core-demo-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-demo-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
+:root.dark .landing-demo__sub { color: #e6dcf8; }

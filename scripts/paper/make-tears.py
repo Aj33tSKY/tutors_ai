@@ -84,21 +84,13 @@ def core_only(e, core, core_op, hair, shadow, flip=False):
 LIGHT = dict(core="#e4d3b0", core_op=1, hair="#f2e6cc"); LSH = "rgba(30,14,70,.30)"
 DARK = dict(core="#b9a782", core_op=.9, hair="#e6d8b8"); DSH = "rgba(0,0,0,.45)"
 FILL = {"grey": ("#f4f2fa", "#1b1334"), "aubergine": ("#291447", "#291447")}
-# one edge per join: (file stem, fill colour, with shadow?)
-JOINS = [("demo-top", "grey", False, 101), ("demo-bottom", "grey", False, 202), ("lessons-top", "aubergine", False, 303),
-         ("lessons-bottom", "aubergine", False, 404), ("how-top", "grey", False, 505)]
-for stem, colour, shadowed, seed in JOINS:
-    e = Edge(seed)
-    for theme, style, shade in (("light", LIGHT, LSH), ("dark", DARK, DSH)):
-        fill = FILL[colour][0 if theme == "light" else 1]
-        open(f"public/paper/tear-{stem}-{theme}.svg", "w").write(band(e, fill, shadow=shade if shadowed else None, **style))
 c = Edge(606)
 open("public/paper/tear-cta-mask.svg", "w").write(mask(c))
 open("public/paper/tear-cta-core-light.svg", "w").write(core_only(c, shadow=None, **LIGHT))
 open("public/paper/tear-cta-core-dark.svg", "w").write(core_only(c, shadow=None, **DARK))
 
-# Patterned bands (the backgrounds are pictures, so their torn edges are masks, not flat fills): lessons (top + bottom) and how (top).
-for stem, seed, flip in (("lessons-top", 303, False), ("lessons-bottom", 404, True), ("how-top", 505, False)):
+# Torn edges are masks through the band pictures (and a plain-colour sheet for How it works): demo (top + bottom), lessons (top + bottom), how (top).
+for stem, seed, flip in (("demo-top", 101, False), ("demo-bottom", 202, True), ("lessons-top", 303, False), ("lessons-bottom", 404, True), ("how-top", 505, False)):
     e = Edge(seed)
     open(f"public/paper/mask-{stem}.svg", "w").write(mask(e, flip))
     open(f"public/paper/core-{stem}-light.svg", "w").write(core_only(e, shadow=None, flip=flip, **LIGHT))
