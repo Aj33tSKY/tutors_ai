@@ -270,7 +270,7 @@
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
 
 /* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
-.landing-demo { padding-block: 120px 130px; text-align: center; }
+.landing-demo { padding-block: 96px 104px; text-align: center; }
 .landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
 .landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
 .landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
@@ -282,7 +282,7 @@
 .landing-demo__video[data-active="true"] { opacity: 1; visibility: visible; }
 .landing-demo__frame { position: relative; max-width: 1280px; margin: 34px auto 0; }
 @media (max-width: 700px) {
-  .landing-demo { padding-block: 96px 100px; }
+  .landing-demo { padding-block: 80px 84px; }
   /* The scene is 32:15; a phone shows its centre (the card and the nearest chips) at a readable size. */
   .landing-demo__stage { aspect-ratio: 6 / 5; border-radius: 20px; }
   .landing-demo__tab { padding: 10px 16px; }
@@ -352,11 +352,6 @@
 
 /* 5. The hero call, taped on like a printed photograph. */
 .landing-hero__frame { position: relative; width: 100%; }
-.landing-hero__frame::before, .landing-hero__frame::after { content: ""; position: absolute; z-index: 3; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.8 .12' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .1  0 0 0 1.5 -.55'/></filter><rect width='120' height='60' filter='url(%23t)'/></svg>"), repeating-linear-gradient(95deg, rgba(120, 90, 30, .07) 0 2px, transparent 2px 5px), #ecdca6; }
-/* Two strips of masking tape, each cut differently: opaque, with crepe grain and torn ends. */
-.landing-hero__frame::before { left: 7%; top: -16px; width: 104px; height: 31px; transform: rotate(-6deg); clip-path: polygon(0 10%, 5% 0, 11% 14%, 17% 3%, 100% 0, 97% 34%, 100% 58%, 96% 100%, 14% 100%, 8% 90%, 3% 100%, 0 70%, 4% 44%); }
-.landing-hero__frame::after { right: 9%; top: -14px; width: 128px; height: 35px; transform: rotate(3.5deg); clip-path: polygon(3% 0, 100% 7%, 95% 24%, 99% 41%, 96% 64%, 100% 86%, 97% 100%, 0 93%, 5% 77%, 1% 58%, 6% 39%, 2% 19%); background-position: 30px 10px, 0 0, 0 0; }
-@media (max-width: 700px) { .landing-hero__frame::before { width: 74px; height: 23px; top: -12px; } .landing-hero__frame::after { width: 90px; height: 25px; top: -11px; } }
 
 /* 6. Serif headlines (Newsreader, already used for the speech excerpts): a warmer, more human voice for section titles. */
 @font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
