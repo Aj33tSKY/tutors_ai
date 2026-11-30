@@ -3,7 +3,7 @@
 
 Every join on the page has its own edge (its own random seed), so no two tears repeat. A drawing is 2800 x 56 and is a coloured sheet
 torn along a wandering edge, with a paler fibrous core showing past the colour (uneven width, sometimes thinning out), loose fibre
-hairs along the outer edge, and (top joins only) a soft shadow baked in. The solid body runs past the bottom of the image so nothing
+hairs along the outer edge, and no shadow. The solid body runs past the bottom of the image so nothing
 shows at its lower edge. Bottom joins are the same drawing flipped by CSS, without a shadow. The closing section also gets a mask of
 its own edge (the notes picture is torn by it) and a core-only drawing. Output is deterministic.
 """
@@ -85,8 +85,8 @@ LIGHT = dict(core="#e4d3b0", core_op=1, hair="#f2e6cc"); LSH = "rgba(30,14,70,.3
 DARK = dict(core="#b9a782", core_op=.9, hair="#e6d8b8"); DSH = "rgba(0,0,0,.45)"
 FILL = {"grey": ("#f4f2fa", "#1b1334"), "aubergine": ("#291447", "#291447")}
 # one edge per join: (file stem, fill colour, with shadow?)
-JOINS = [("demo-top", "grey", True, 101), ("demo-bottom", "grey", False, 202), ("lessons-top", "aubergine", True, 303),
-         ("lessons-bottom", "aubergine", False, 404), ("how-top", "grey", True, 505)]
+JOINS = [("demo-top", "grey", False, 101), ("demo-bottom", "grey", False, 202), ("lessons-top", "aubergine", False, 303),
+         ("lessons-bottom", "aubergine", False, 404), ("how-top", "grey", False, 505)]
 for stem, colour, shadowed, seed in JOINS:
     e = Edge(seed)
     for theme, style, shade in (("light", LIGHT, LSH), ("dark", DARK, DSH)):

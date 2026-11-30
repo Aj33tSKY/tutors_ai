@@ -90,7 +90,7 @@
 .landing-how__step p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; max-width: 300px; }
 .landing-how__practical { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted-foreground); }
 .landing-how__practical a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
-.landing-cta { padding: 0; background: var(--band-lilac); }   /* shows above the torn edge: the colour of the section before it */
+.landing-cta { padding: 0; }
 @keyframes landing-artifact-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 1099px) {
   .landing-hero__layout { grid-template-columns: 1fr; gap: 10px; max-width: 900px; }
@@ -427,3 +427,7 @@
 .landing-lessons:has(+ .landing-how)::before { -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
 .landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
 :root.dark .landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
+
+/* The closing section's torn sheet lies over the bottom of How it works (no bare strip between them). */
+.landing-how + .landing-cta { margin-top: -72px; }
+.landing-how:has(+ .landing-cta) { padding-bottom: 150px; }
