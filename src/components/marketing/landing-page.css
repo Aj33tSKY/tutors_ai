@@ -296,15 +296,11 @@
   .landing-demo__tab { padding: 10px 16px; }
 }
 
-/* All your lessons in one place: a static picture of the student dashboard. */
+/* All your lessons in one place: the dashboard calendar as a static snapshot. */
 .landing-lessons { padding-block: 96px 104px; }
-.landing-lessons__window { max-width: 1120px; margin: 56px auto 0; }
+.landing-lessons__window { max-width: 1000px; margin: 56px auto 0; }
 .landing-lessons__frame { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--background); box-shadow: 0 24px 60px -34px rgba(40, 24, 100, .35), 0 2px 6px rgba(40, 24, 100, .06); text-align: left; }
-.landing-lessons__sidebar { flex: 0 0 232px; border-right: 1px solid color-mix(in srgb, var(--border) 70%, transparent); background: var(--sidebar, var(--background)); }
-.landing-lessons__main { flex: 1; min-width: 0; padding: 32px; }
-.landing-lessons__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.landing-lessons__main { flex: 1; min-width: 0; padding: 24px; }
 .landing-lessons__scroll { overflow-x: auto; }
 .landing-lessons__cta { display: flex; justify-content: center; margin-top: 36px; }
-@media (min-width: 1280px) { .landing-lessons__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 899px) { .landing-lessons__sidebar { display: none; } .landing-lessons__main { padding: 22px; } .landing-lessons { padding-block: 64px 72px; } .landing-lessons__window { margin-top: 36px; } }
-@media (max-width: 640px) { .landing-lessons__cards { grid-template-columns: 1fr; } .landing-lessons__cards > div:nth-child(2) { display: none; } }
+@media (max-width: 899px) { .landing-lessons__main { padding: 16px; } .landing-lessons { padding-block: 64px 72px; } .landing-lessons__window { margin-top: 36px; } }
