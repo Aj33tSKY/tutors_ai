@@ -10,9 +10,9 @@
   @font-face { font-family: "Geist Variable"; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
   :root { --ink: #17122b; --muted: #5f5a70; --faint: #8a859b; --violet: #6535db; --violet-deep: #4c16ca; --tint: #efeaff; --sky: #0ea5e9; }
   html, body { margin: 0; background: transparent; }
-  #stage { position: relative; width: 720px; height: 720px; overflow: hidden; background: #e9e6f3; color: var(--ink); font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  #canvas { position: absolute; left: 0; top: 0; height: 720px; will-change: transform; }
-  .page { position: absolute; top: 0; width: 720px; height: 720px; overflow: hidden; background: #e9e6f3; }
+  #stage { position: relative; width: var(--pw, 720px); height: var(--ph, 720px); overflow: hidden; background: #e9e6f3; color: var(--ink); font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #canvas { position: absolute; left: 0; top: 0; height: var(--ph, 720px); will-change: transform; }
+  .page { position: absolute; top: 0; width: var(--pw, 720px); height: var(--ph, 720px); overflow: hidden; background: #e9e6f3; }
   .tile { position: absolute; top: 14px; bottom: 14px; width: 341px; border-radius: 24px; overflow: hidden; background: #d9d4ea; }
   .tile.l { left: 14px; } .tile.r { right: 14px; }
   .tile .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -39,6 +39,14 @@
   .hl { background: linear-gradient(var(--tint), var(--tint)) 0 88% / 0% 80% no-repeat; border-radius: 4px; box-decoration-break: clone; color: var(--violet-deep); font-weight: 520; }
   .saved { position: absolute; right: 22px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--tint); color: var(--violet-deep); font-size: 12.5px; font-weight: 550; }
   .saved svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Landscape layout (1280 x 720): two wide tiles side by side, like a call in a browser window. */
+  .wide .tile { top: 18px; bottom: 18px; width: 612px; border-radius: 28px; } .wide .tile.l { left: 18px; } .wide .tile.r { right: 18px; } .wide .tile .ring { border-radius: 28px; }
+  .wide .bars { width: 612px; bottom: 262px; gap: 6px; padding: 0 24px; } .wide .bars.l { left: 18px; } .wide .bars.r { right: 18px; }
+  .wide .insight { top: 48px; width: 380px; padding: 14px 18px 15px 14px; border-radius: 20px; } .wide .insight.l { left: 134px; } .wide .insight.r { right: 134px; }
+  .wide .insight b { font-size: 16.5px; } .wide .insight span.s { font-size: 14.5px; } .wide .insight span.d { font-size: 13.5px; }
+  .wide .cap { left: 96px; right: 96px; bottom: 42px; height: 150px; border-radius: 26px; } .wide .cap-face { padding: 22px 30px 0; }
+  .wide .who { font-size: 14px; } .wide .text { font-size: 28px; margin-top: 8px; } .wide .saved { right: 26px; bottom: 18px; }
 </style><svg width="0" height="0" style="position:absolute"><defs id="defs"><filter id="mb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <div id="stage"><div id="canvas"></div></div>
 <script>
@@ -49,9 +57,10 @@ const smooth = (u) => u * u * (3 - 2 * u), inOutQuart = (u) => (u < 0.5 ? 8 * u 
 // One duo (a tutor and a student) takes 12 s; the canvas then swipes, rigid and motion-blurred, to the next duo. The canvas holds the
 // duos side by side and the first one again at the end, so the 36 s loop is seamless. A page's own clock `lt` runs from 1 s before its
 // swipe-in starts, so the incoming duo is already moving, and it depends only on lt, so the first duo at t = 0 equals its copy at t = 36.
-const PAGE_W = 720, DUO = 12, SWIPE = 1.0, FPS = 30;
+let PAGE_W = 720, BARS = 34;   // set by setLesson: the landscape layout is 1280 wide
+const DUO = 12, SWIPE = 1.0, FPS = 30;
 // Within a duo (seconds on its own clock): the tutor speaks, then the student; each turn is followed by its insight.
-const TUTOR = [0.6, 4.5], STUDENT = [5.7, 8.8], SWITCH = [5.35, 5.7], T_INSIGHT = 4.7, S_INSIGHT = 9.0, SAVED = 10.0, BARS = 34;
+const TUTOR = [0.6, 4.5], STUDENT = [5.7, 8.8], SWITCH = [5.35, 5.7], T_INSIGHT = 4.7, S_INSIGHT = 9.0, SAVED = 10.0;
 const TEMPLATE = `
   <div class="tile l"><div class="pic"><img alt=""></div><div class="wash"></div><div class="ring"></div></div>
   <div class="tile r"><div class="pic"><img alt=""></div><div class="wash"></div><div class="ring"></div></div>
@@ -77,7 +86,7 @@ const reveal = (root, t, t0, t1) => { const ws = root.querySelectorAll(".w"); ws
 const pop = (el, t, at, side) => { const u = smooth(clamp((t - at) / 0.45)); el.style.opacity = u; el.style.transform = `translate(${(1 - u) * side * 14}px, ${(1 - u) * -6}px)`; };
 // An insight card slides in from the side of the speaker's tile with the same 180-degree-shutter motion blur as the lesson demo's chips.
 function swipeIn(el, blur, t, at, side) {
-  const D_IN = 0.75, TRAVEL = 420, u = clamp((t - at) / D_IN), x = (1 - (1 - u) ** 4) * 0 + (1 - u) ** 4 * side * TRAVEL;
+  const D_IN = 0.75, TRAVEL = PAGE_W > 800 ? 700 : 420, u = clamp((t - at) / D_IN), x = (1 - (1 - u) ** 4) * 0 + (1 - u) ** 4 * side * TRAVEL;
   const speed = u > 0 && u < 1 ? (4 * (1 - u) ** 3 * TRAVEL) / D_IN : 0, sigma = Math.min(70, speed / 60 / 2.2);
   el.style.opacity = clamp(u * 3.5); el.style.transform = `translateX(${x.toFixed(2)}px)`;
   if (sigma > 0.35) { blur.node.setAttribute("stdDeviation", `${sigma.toFixed(2)} 0`); el.style.filter = `url(#${blur.id})`; } else el.style.filter = "none";
@@ -123,6 +132,8 @@ function makePage(index, cfg) {
   return { update, tasks };
 }
 window.setLesson = (data) => {
+  const wide = data.layout === "wide"; PAGE_W = wide ? 1280 : 720; BARS = wide ? 50 : 34; document.body.classList.toggle("wide", wide);
+  document.documentElement.style.setProperty("--pw", PAGE_W + "px");
   blur = data.blur ?? 8; document.getElementById("canvas").innerHTML = ""; pages = [];
   const n = data.pages.length; document.getElementById("canvas").style.width = (n + 1) * PAGE_W + "px";
   for (let k = 0; k <= n; k++) pages.push(makePage(k, data.pages[k % n]));   // the first duo again at the end, for the loop
