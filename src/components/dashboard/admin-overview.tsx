@@ -1,4 +1,4 @@
-import { ShieldCheck, Users, CalendarClock } from "lucide-react";
+import { HandShield as ShieldCheck, HandUsers as Users, HandCalendar as CalendarClock } from "@/components/marketing/hand-icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 

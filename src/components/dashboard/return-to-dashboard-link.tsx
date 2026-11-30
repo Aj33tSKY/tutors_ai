@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppNavigation } from "@/components/navigation";
-import { ArrowLeft } from "lucide-react";
+import { HandArrowLeft as ArrowLeft } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 
 export function ReturnToDashboardLink() {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarPlus, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { HandCalendarPlus as CalendarPlus } from "@/components/marketing/hand-icons";
 import { AppLink } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

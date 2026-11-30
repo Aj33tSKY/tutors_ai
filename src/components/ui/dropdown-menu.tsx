@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { HandCheck as CheckIcon, HandChevronRight as ChevronRightIcon } from "@/components/marketing/hand-icons";
 
 function DropdownMenu({
   ...props

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type PointerEvent } from "react";
-import { MonitorUp, Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { HandMonitor as MonitorUp, HandPause as Pause, HandPlay as Play, HandSkip as SkipForward, HandVolume as Volume2, HandVolumeOff as VolumeX } from "@/components/marketing/hand-icons";
 
 export type ScreenSegment = {
   id: string;

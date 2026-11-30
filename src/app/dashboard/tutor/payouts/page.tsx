@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, Landmark } from "lucide-react";
+import { HandCheckCircle as CheckCircle2, HandExternal as ExternalLink, HandBank as Landmark } from "@/components/marketing/hand-icons";
 import { legacyBilling, legacyBillingContext } from "@/lib/billing-adapter";
 import { payoutState } from "../../../../../packages/domain/src/billing";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

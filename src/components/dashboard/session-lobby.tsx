@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect } from "react";
 import { usePolling } from "@/lib/use-polling";
-import { LoaderCircle, Play, Video } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { HandPlay as Play, HandVideo as Video } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 
 export function SessionLobbyView({ bookingId, isTutor, startAction, refreshAction }: { bookingId: string; isTutor: boolean; startAction: (previous: { error?: string; success?: boolean }, data: FormData) => Promise<{ error?: string; success?: boolean }>; refreshAction: () => void }) {

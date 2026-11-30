@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { APICallError, DefaultChatTransport, type UIMessage } from "ai";
-import { Send, Sparkles, Loader2, Plus, Trash2, MessagesSquare } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { HandSend as Send, HandSparkles as Sparkles, HandPlus as Plus, HandTrash as Trash2, HandChat as MessagesSquare } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";

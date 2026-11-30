@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, ExternalLink, Landmark, Receipt, ShieldCheck } from "lucide-react";
+import { HandCard as CreditCard, HandExternal as ExternalLink, HandBank as Landmark, HandReceipt as Receipt, HandShield as ShieldCheck } from "../../../src/components/marketing/hand-icons.js";
 import { Badge } from "../../../src/components/ui/badge.js";
 import { Button } from "../../../src/components/ui/button.js";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../src/components/ui/card.js";

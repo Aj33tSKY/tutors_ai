@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { HandArrowLeft as ArrowLeft } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DirectMessageThread, type DisplayMessage } from "@/components/dashboard/direct-message-thread";
