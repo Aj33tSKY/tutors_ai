@@ -14,7 +14,7 @@ swipes with motion blur from one duo to the next, and the 36 s loop closes on th
 - `lesson` picks the captions and insights (`lessons.json`); `speech` is which recorded exchange (0 to 31) drives the waveform bars.
 - `file` sits in this folder. `start` is where in the clip to begin (seconds). `position` is where the person sits in the frame (CSS `object-position`).
 - `delogo` paints out a logo or watermark rectangle (source pixels) before the frame is blurred.
-- Each clip supplies 14 s. A shorter clip plays forwards, then backwards.
+- Each clip supplies 14 s. A shorter clip plays at normal speed and dissolves back into its own start.
 - `blur` is the blur in pixels (8 hides identity but keeps movement readable).
 
 What makes a good clip: a locked-off camera, one person near the middle, 1080p or better, no cuts or overlays; a tutor who talks and gestures,

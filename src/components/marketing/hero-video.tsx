@@ -7,13 +7,14 @@ import { driveVideo } from "./autoplay-video";
  * The hero's picture: a pre-rendered video call between a tutor and a student, blurred out, with simple bar waveforms, live
  * transcription and the insights the lesson produces (scripts/demo/hero-call.html, rendered by scripts/demo/render.mjs). It plays
  * only while it is on screen, and not at all for visitors who prefer reduced motion (they see the still poster).
- * The still poster is what loads first, so the page looks complete before any video data arrives.
+ * The still poster is what loads first, so the page looks complete before any video data arrives. `autoPlay` is in the markup, so the
+ * browser starts it as soon as it has data, without waiting for the page's scripts.
  */
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(true);
   const [reduced, setReduced] = useState(false);
-  const wanted = useRef(false);
+  const wanted = useRef(true);
   const driver = useRef<ReturnType<typeof driveVideo> | null>(null);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function HeroVideo() {
   }, [inView, reduced]);
 
   return (
-    <video ref={video} className="landing-hero__video" muted loop playsInline preload="auto" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
+    <video ref={video} className="landing-hero__video" autoPlay muted loop playsInline preload="auto" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
       <source src="/demo/hero-call.webm" type="video/webm" />
       <source src="/demo/hero-call.mp4" type="video/mp4" />
     </video>

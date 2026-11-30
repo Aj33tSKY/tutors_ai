@@ -2,7 +2,7 @@
 //   node scripts/demo/render.mjs [physics|maths|chemistry|hero|all] [--preview]  (the hero needs the clips in scripts/demo/footage/)
 // "physics", "maths" and "chemistry" are the tabbed lesson demos under the hero (scene.html); "hero" is the blurred video-call scene
 // in the hero (hero-call.html). Each scene is drawn frame by frame (everything on screen is a pure function of time), then encoded to
-// WebM (VP9) and MP4 (H.264) with ffmpeg, plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
+// WebM (VP9) and MP4 (H.264) with ffmpeg (a keyframe every second, so a video the browser suspended in the background resumes at once), plus a poster image, in public/demo/. The lesson text used by the page (captions, transcript)
 // is written to src/components/marketing/data/demo-lessons.json. --preview writes a handful of frames to /tmp instead (--moments=0,4.5,11.97 chooses which).
 // Needs ffmpeg on the path; the font comes from node_modules.
 import { chromium } from "@playwright/test";
@@ -29,7 +29,7 @@ const aliases = { hero: "hero-call" };
 /**
  * Real footage for the hero: scripts/demo/footage/settings.json lists the duos (see the README there). Each clip is cut from `start`,
  * 14 s of it is turned into numbered frames, optional `delogo` ("x:y:w:h", in source pixels) paints out a logo, and a clip shorter
- * than that plays forwards and backwards. The speech energy driving the waveform bars comes from the app's lesson-speech data.
+ * than that dissolves back into its own start. The speech energy driving the waveform bars comes from the app's lesson-speech data.
  */
 function prepareFootage() {
   const dir = join(here, "footage"), file = join(dir, "settings.json");
@@ -40,8 +40,11 @@ function prepareFootage() {
     if (!page.lesson) throw new Error(`Unknown lesson "${duo.lesson}" in settings.json`);
     for (const who of ["tutor", "student"]) {
       const c = duo[who], frames = join("/tmp", `demo-footage-${k}-${who}`); rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true });
-      const vf = [...(c.delogo ? [`delogo=${c.delogo}`] : []), "fps=30", "scale=-2:1500:flags=lanczos"].join(",");
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(c.start ?? 0), "-i", join(dir, c.file), "-t", "14", "-an", "-vf", vf, "-q:v", "4", join(frames, "%04d.jpg")]);
+      const start = c.start ?? 0, src = join(dir, c.file), look = [...(c.delogo ? [`delogo=${c.delogo}`] : []), "fps=30", "scale=-2:1500:flags=lanczos"].join(",");
+      const left = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).toString()) - start;
+      // A clip with less than 14 s left plays at normal speed and dissolves back into its own start (a 1 s crossfade), never slowed or reversed.
+      if (left >= 14.2) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(start), "-i", src, "-t", "14", "-an", "-vf", look, "-q:v", "4", join(frames, "%04d.jpg")]);
+      else execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(start), "-i", src, "-ss", String(start), "-i", src, "-filter_complex", `[0:v]${look}[a];[1:v]${look}[b];[a][b]xfade=transition=fade:duration=1:offset=${(left - 1).toFixed(3)}[v]`, "-map", "[v]", "-t", "14", "-q:v", "4", join(frames, "%04d.jpg")]);
       const n = readdirSync(frames).length; if (n < 30) throw new Error(`${c.file}: nothing left after ${c.start ?? 0} s`);
       page.footage[who] = { dir: "file://" + frames, frames: n, position: c.position ?? "50% 30%", zoom: c.zoom };
     }
@@ -74,8 +77,8 @@ for (const scene of chosen) {
   const n = FPS * scene.seconds, started = Date.now();
   for (let f = 0; f < n; f++) await shot(f / FPS, join(frames, `${String(f).padStart(4, "0")}.jpg`));
   const input = ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(frames, "%04d.jpg")];
-  execFileSync("ffmpeg", [...input, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "37", "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-an", join(out, `${scene.id}.webm`)]);
-  execFileSync("ffmpeg", [...input, "-c:v", "libx264", "-crf", "26", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", join(out, `${scene.id}.mp4`)]);
+  execFileSync("ffmpeg", [...input, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "37", "-g", "30", "-keyint_min", "30", "-pix_fmt", "yuv420p", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-an", join(out, `${scene.id}.webm`)]);
+  execFileSync("ffmpeg", [...input, "-c:v", "libx264", "-crf", "26", "-g", "30", "-keyint_min", "30", "-sc_threshold", "0", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", join(out, `${scene.id}.mp4`)]);
   await shot(scene.posterAt, join(out, `${scene.id}-poster.jpg`));
   rmSync(frames, { recursive: true, force: true });
   console.log(`${scene.id}: ${n} frames in ${((Date.now() - started) / 1000).toFixed(0)} s`);
