@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { HandArrowUpRight as ArrowUpRight } from "./hand-icons";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "./reveal";
 

@@ -84,7 +84,7 @@
 .landing-how__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .landing-how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; margin-top: 56px; }
 .landing-how__step { position: relative; }
-.landing-how__icon { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border); border-radius: 10px; }
+.landing-how__icon { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--border); border-radius: 10px; }
 .landing-how__index { position: absolute; right: 0; top: 16px; color: var(--muted-foreground); font-size: 10px; }
 .landing-how__step h3 { font-size: 21px; font-weight: 500; margin: 24px 0 14px; letter-spacing: -.025em; }
 .landing-how__step p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; max-width: 300px; }
@@ -363,7 +363,6 @@
 .landing-cta__card h2 .landing-hand { color: #6535db; }
 
 /* 4. Icons drawn with a slightly unsteady hand (not the product UI mock-ups, which should look like the product). */
-.landing-how__icon svg, .landing-text-link svg, .landing-hero__actions svg, .landing-cta__card svg { filter: url(#landing-wobble); }
 .landing-how__icon { border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; background: color-mix(in srgb, var(--background) 70%, transparent); }
 .landing-how__step:nth-child(2) .landing-how__icon { border-radius: 46% 54% 40% 60% / 58% 44% 56% 42%; }
 .landing-how__step:nth-child(odd) { transform: rotate(-.6deg); } .landing-how__step:nth-child(even) { transform: rotate(.5deg); }

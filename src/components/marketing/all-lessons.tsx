@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { HandArrowUpRight as ArrowUpRight } from "./hand-icons";
 import { Reveal } from "./reveal";
 
 /**

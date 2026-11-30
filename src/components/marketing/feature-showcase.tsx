@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FileText, Maximize, Pause, Pencil, Send, SkipForward, Sparkles, Video, Volume2 } from "lucide-react";
+import { FileText, Maximize, Pause, Pencil, Send, SkipForward, Sparkles, Video, Volume2 } from "lucide-react";
+import { HandArrowUpRight as ArrowUpRight } from "./hand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "./reveal";
