@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { Wordmark } from "./wordmark";
+import { MonoWordmark } from "./wordmark";
 
 const LINKS = [
   { href: "/tutors", label: "Find a tutor" },
@@ -36,10 +36,11 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="shell flex h-16 items-center justify-between gap-6">
+    <header className="pointer-events-none sticky top-0 z-50 pb-3 pt-3">
+      <div className="shell">
+      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-6 rounded-full border border-border/70 bg-background/80 pl-6 pr-2.5 shadow-[0_10px_34px_-14px_rgba(40,24,100,.28)] backdrop-blur-xl">
         <Link href="/" className="shrink-0" aria-label="Hybridtutors — home">
-          <Wordmark />
+          <MonoWordmark className="h-9" />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
@@ -75,12 +76,12 @@ export function SiteHeader() {
           <Button asChild size="md" variant="ghost">
             <Link href="/sign-in">Sign in</Link>
           </Button>
-          <Button asChild size="md">
+          <Button asChild size="md" className="rounded-full px-5">
             <Link href="/tutors">Find your tutor</Link>
           </Button>
         </div>
 
-        <div className="-mr-2 flex items-center lg:hidden">
+        <div className="flex items-center lg:hidden">
           <button
             type="button"
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
@@ -105,9 +106,9 @@ export function SiteHeader() {
         {open && (
           <div
             id="mobile-nav"
-            className="overflow-hidden border-t border-border/70 bg-background lg:hidden"
+            className="pointer-events-auto mx-auto mt-2 max-w-[1180px] overflow-hidden rounded-3xl border border-border/70 bg-background px-5 shadow-[0_18px_50px_-20px_rgba(40,24,100,.35)] lg:hidden"
           >
-            <nav aria-label="Primary" className="shell flex flex-col py-2">
+            <nav aria-label="Primary" className="flex flex-col py-2">
               {LINKS.map((link) => (
                 <Link
                   key={link.href}
@@ -133,6 +134,7 @@ export function SiteHeader() {
             </nav>
           </div>
         )}
+      </div>
     </header>
   );
 }
