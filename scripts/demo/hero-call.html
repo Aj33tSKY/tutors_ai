@@ -111,7 +111,7 @@ function makePage(index, cfg) {
     const lt = tGate * (tSpeaking ? level(cfg.speech, "tutor", tu) : 0), ls = sGate * (sSpeaking ? level(cfg.speech, "student", su) : 0);
     drawBars(el.barsL, 0.02 + 0.98 * lt, t, 0); drawBars(el.barsR, 0.02 + 0.98 * ls, t, 2.4);
     el.ringL.style.boxShadow = `inset 0 0 0 ${(4 * tGate).toFixed(2)}px rgba(101, 53, 219, ${(0.9 * tGate).toFixed(3)})`;
-    el.ringR.style.boxShadow = `inset 0 0 0 ${(4 * sGate).toFixed(2)}px rgba(14, 165, 233, ${(0.9 * sGate).toFixed(3)})`;
+    el.ringR.style.boxShadow = `inset 0 0 0 ${(4 * sGate).toFixed(2)}px rgba(101, 53, 219, ${(0.9 * sGate).toFixed(3)})`;
     const toS = smooth(clamp((t - SWITCH[0]) / (SWITCH[1] - SWITCH[0])));   // live transcription: the tutor's turn, then the student's replaces it
     el.capT.style.opacity = t < TUTOR[0] - 0.1 ? 0 : 1 - toS; el.capS.style.opacity = toS;
     reveal(el.capT, t, TUTOR[0], TUTOR[1] - 0.4); reveal(el.capS, t, STUDENT[0], STUDENT[1] - 0.3);

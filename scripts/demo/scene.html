@@ -9,7 +9,7 @@
   @font-face { font-family: "Geist Variable"; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
   :root { --ink: #17122b; --muted: #6b6680; --faint: #8a859b; --violet: #6535db; --violet-deep: #4c16ca; --tint: #efeaff; }
   html, body { margin: 0; background: transparent; }
-  #stage { position: relative; width: 1280px; height: 480px; overflow: hidden; border-radius: 28px; color: var(--ink);
+  #stage { position: relative; width: 1280px; height: 600px; overflow: hidden; border-radius: 28px; color: var(--ink);
     font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
     background: radial-gradient(ellipse 60% 70% at 50% 46%, #fbfaff 0%, #f1f0f9 62%, #e9e8f3 100%); }
   .chip { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 11px; padding: 10px 20px 10px 11px; border-radius: 16px;
@@ -18,7 +18,7 @@
   .chip .ic svg, .head .ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .chip b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; }
   .chip span.s { display: block; font-size: 13px; color: var(--muted); line-height: 1.25; }
-  #card { position: absolute; left: 420px; top: 112px; width: 440px; height: 258px; border-radius: 22px; background: #fff;
+  #card { position: absolute; left: 420px; top: 171px; width: 440px; height: 258px; border-radius: 22px; background: #fff;
     box-shadow: 0 1px 3px rgba(40, 24, 100, .08), 0 30px 60px -18px rgba(40, 24, 100, .26); will-change: transform; }
   .face { position: absolute; inset: 0; padding: 22px 26px 0; }
   .head { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
@@ -40,6 +40,7 @@
 </style>
 <div id="stage"><div id="chips"></div><div id="card"></div></div>
 <svg width="0" height="0" style="position:absolute"><defs id="filters"></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="fb" x="-5%" y="-30%" width="110%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur id="fbBlur" stdDeviation="0 0"/></filter></defs></svg>
 <script>
 const ICONS = {
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
@@ -51,10 +52,13 @@ const ICONS = {
   tick: '<path d="M20 6 9 17l-5-5"/>',
 };
 const svg = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
-const SLOTS = [[30, 26], [330, 46], [690, 24], [1085, 44], [60, 402], [390, 420], [720, 400], [1100, 418]];
+const SLOTS = [[30, 34], [330, 58], [690, 30], [1085, 54], [60, 500], [390, 520], [720, 496], [1100, 516]];   // two airy rows, a clear gap above and below the card
 const PAGE = 1280; // one pan moves the whole canvas by one stage width
 const PHASES = { S1: [0, 4.4], T1: [4.4, 5.4], S2: [5.4, 8.6], T2: [8.6, 9.6], S3: [9.6, 11.0], T3: [11.0, 12.0] };
-const SWAPS = { T1: [4.7, 5.1], T2: [8.9, 9.3], T3: [11.3, 11.7] };
+const SWAPS = { T1: [4.6, 5.2], T2: [8.8, 9.4], T3: [11.2, 11.8] };
+const SWAP_FACES = { T1: ["f1", "f2"], T2: ["f2", "f3"], T3: ["f3", "f1"] };   // [leaving, arriving]
+/** The swap in progress at t: how far through it we are and which face leaves and arrives. */
+function swapAt(t) { for (const [key, [a, b]] of Object.entries(SWAPS)) if (t >= a && t <= b) return { u: (t - a) / (b - a), out: SWAP_FACES[key][0], inn: SWAP_FACES[key][1] }; return null; }
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (u) => u * u * (3 - 2 * u), inOutQuart = (u) => (u < 0.5 ? 8 * u ** 4 : 1 - Math.pow(-2 * u + 2, 4) / 2);
 let L = null, chipEls = [], faces = {}, nFilter = 0;
@@ -116,7 +120,15 @@ window.render = function (t) {
     c.el.style.visibility = x > 1300 || x < -430 ? "hidden" : "visible";
     if (sigma > 0.35) { c.filter.setAttribute("stdDeviation", `${sigma.toFixed(2)} 0`); c.el.style.filter = `url(#${c.id})`; } else c.el.style.filter = "none";
   }
-  for (const [name, el] of Object.entries(faces)) { const o = faceOpacity(name, t); el.style.opacity = o; el.style.visibility = o < 0.003 ? "hidden" : "visible"; el.style.transform = `translateY(${(1 - o) * (name === "f1" ? 0 : 8)}px)`; }
+  // Each change of the card: it dips and settles, the leaving content slides up and blurs out, the arriving content rises in out of a blur.
+  const sw = swapAt(t), bump = sw ? Math.sin(Math.PI * sw.u) : 0;
+  document.getElementById("card").style.transform = `scale(${(1 - 0.04 * bump).toFixed(4)})`;
+  document.getElementById("fbBlur").setAttribute("stdDeviation", `0 ${(9 * bump).toFixed(2)}`);
+  for (const [name, el] of Object.entries(faces)) {
+    const o = faceOpacity(name, t), role = sw ? (name === sw.out ? -1 : name === sw.inn ? 1 : 0) : 0;
+    el.style.opacity = o; el.style.visibility = o < 0.003 ? "hidden" : "visible";
+    el.style.transform = `translateY(${(role * (1 - o) * 18).toFixed(2)}px)`; el.style.filter = sw && role !== 0 && bump > 0.04 ? "url(#fb)" : "none";
+  }
   // Face 1: the tutor and the student speak in turn. When the loop returns to it (after t = 11.3) it starts again from empty.
   const t1 = t >= SWAPS.T3[0] ? 0 : t;
   reveal(document.getElementById("tw"), t1, 0.5, 2.4); reveal(document.getElementById("sw"), t1, 2.7, 4.0);
