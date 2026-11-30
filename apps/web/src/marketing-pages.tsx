@@ -11,6 +11,7 @@ import AboutContent, { metadata as about } from "../../../src/app/(marketing)/ab
 import TermsContent, { metadata as terms } from "../../../src/app/(marketing)/terms/page.js";
 import PrivacyContent, { metadata as privacy } from "../../../src/app/(marketing)/privacy/page.js";
 import "../../../src/components/marketing/landing-page.css";
+import "../../../src/components/marketing/paper-pages.css";
 
 function useTitle(title: string) { useEffect(() => { document.title = title; }, [title]); }
 const titleOf = (metadata: { title?: unknown }, fallback: string) => `${typeof metadata.title === "string" ? metadata.title : fallback} · Hybridtutors`;

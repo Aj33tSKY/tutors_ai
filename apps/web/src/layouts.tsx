@@ -8,7 +8,7 @@ import { DashboardTopbar } from "../../../src/components/dashboard/topbar.js";
 import { api, ApiFailure } from "./api.js";
 
 export function MarketingLayout() {
-  return <><SiteHeader/><main className="flex-1"><Outlet/></main><SiteFooter/></>;
+  return <><SiteHeader/><main className="marketing-main flex-1"><Outlet/></main><SiteFooter/></>;
 }
 
 /** The signed-in frame. Identity comes from the API; an expired session returns to sign-in. */

@@ -17,7 +17,7 @@ import Terms from "../../../src/app/(marketing)/terms/page.js";
 import Privacy from "../../../src/app/(marketing)/privacy/page.js";
 import type { PublicTutor, TutorCatalogue } from "../../../packages/contracts/src/tutors.js";
 
-const framed = (content: React.ReactNode) => renderToString(<div><SiteHeader/><main className="flex-1">{content}</main><SiteFooter/></div>);
+const framed = (content: React.ReactNode) => renderToString(<div><SiteHeader/><main className="marketing-main flex-1">{content}</main><SiteFooter/></div>);
 export const marketingPages = (): Array<{ slug: string; title: string; description: string; html: string }> => [
   { slug: "", title: "Hybridtutors — A-Level STEM Tutoring, Grounded in Every Session", description: "UK A-Level Maths, Further Maths, Physics, Chemistry, Biology and Computing tutoring. Live sessions, automatic topic mapping, and an AI revision assistant grounded in your own tutor's words.",
     html: framed(<><Hero/><LessonDemo/><FeatureShowcase/><AllLessons/><HowItWorks/><CtaSection/></>) },
