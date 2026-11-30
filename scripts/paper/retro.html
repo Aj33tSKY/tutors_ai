@@ -7,8 +7,8 @@ let s = seed * 9301 + 49297; const R = () => (s = (s * 1664525 + 1013904223) >>>
 const W = 2800, H = 1500, svg = document.getElementById("s");
 // Brand violets and aubergines, with sand and a warm rose for the vintage feel.
 const PAL = {
-  dark: ["#1a0e38", "#241046", "#32185f", "#45248a", "#5a30b8", "#7a52e0", "#a987f5", "#d9c6ff", "#ecdcbc", "#e2b48c", "#c9677a", "#8e3a68", "#4a1f55", "#2a1148"],
-  light: ["#f4f2fa", "#ebe3fb", "#e0d3f8", "#d3c2f4", "#e9dfff", "#f4e9d3", "#efdcb8", "#f2cfb6", "#eec1c4", "#e3b7d6", "#d3bdf1", "#e6dcfb", "#f1ecfa", "#f6f2fb"],
+  dark: ["#1d0f40", "#27124d", "#341a66", "#442583", "#5430ab", "#6338c4", "#7345d6", "#85478f", "#9a4f86", "#b25a86", "#7d3a78", "#4f2465", "#341a66", "#24113f"],
+  light: ["#f5f1fc", "#ece3fb", "#e2d6f9", "#d9cbf6", "#e9dfff", "#f4e9d8", "#f1e0c4", "#f4d6c2", "#f0cacd", "#e8c4dc", "#dccdf4", "#e9e0fb", "#f1ecfa", "#f7f3fc"],
 }[theme];
 let d = `<defs>
 <filter id="speck" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${seed}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -9 4.6"/></filter>
@@ -25,8 +25,6 @@ for (let i = 1; i < n; i++) {
 }
 // vintage print texture: halftone dots, worn speckle, mottled stains
 d += `<rect width="${W}" height="${H}" fill="url(#dots)" opacity="${theme === "dark" ? .26 : .13}"/>`;
-d += `<rect width="${W}" height="${H}" filter="url(#speck)" opacity="${theme === "dark" ? .34 : .7}" style="mix-blend-mode:screen"/>`;
-d += `<rect width="${W}" height="${H}" filter="url(#dark)" opacity="${theme === "dark" ? .8 : .38}" style="mix-blend-mode:multiply"/>`;
-d += `<rect width="${W}" height="${H}" filter="url(#mot)" opacity="${theme === "dark" ? .16 : .4}" style="mix-blend-mode:${theme === "dark" ? "screen" : "multiply"}"/>`;
+d += `<rect width="${W}" height="${H}" filter="url(#speck)" opacity="${theme === "dark" ? .16 : .3}" style="mix-blend-mode:screen"/>`;
 svg.innerHTML = d; document.fonts.ready.then(() => document.body.dataset.ready = "1");
 </script>

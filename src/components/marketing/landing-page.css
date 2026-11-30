@@ -408,16 +408,16 @@
 .landing-lessons > .landing-shell, .landing-how > .landing-shell { position: relative; z-index: 1; }
 .landing-lessons::before, .landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .landing-lessons::after, .landing-how::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.landing-lessons::before { background: var(--grain), radial-gradient(ellipse 62% 58% at 50% 40%, rgba(24, 12, 52, .82), rgba(24, 12, 52, .38) 62%, rgba(24, 12, 52, 0)), url("/paper/retro-dark.jpg") center / cover no-repeat;
+.landing-lessons::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat;
   -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
   mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
 .landing-lessons::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
-.landing-how::before { background: var(--grain), linear-gradient(rgba(248, 246, 252, .34), rgba(248, 246, 252, .34)), url("/paper/retro-light.jpg") center / cover no-repeat;
+.landing-how::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
   -webkit-mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat;
   mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
 .landing-how::after { background: url("/paper/core-how-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
 .landing-how::before { }
-:root.dark .landing-how::before { background: var(--grain), linear-gradient(rgba(20, 12, 42, .62), rgba(20, 12, 42, .62)), url("/paper/retro-dark.jpg") center / cover no-repeat; }
+:root.dark .landing-how::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat; }
 :root.dark .landing-lessons::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
 :root.dark .landing-how::after { background: url("/paper/core-how-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
 
