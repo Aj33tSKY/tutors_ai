@@ -13,3 +13,6 @@
 /images/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
+/demo/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

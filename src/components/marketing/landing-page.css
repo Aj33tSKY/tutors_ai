@@ -13,8 +13,9 @@
 .landing-hero__actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 32px; }
 .landing-hero__subjects { max-width: 330px; margin: 24px 0 0; font-size: 11px; line-height: 1.8; color: var(--muted-foreground); }
 .landing-hero__scene { position: relative; min-width: 0; isolation: isolate; }
-.landing-hero__photograph { position: absolute; inset: 0 0 0 50%; z-index: -1; overflow: hidden; border-radius: 0; }
-.landing-hero__image { object-fit: cover; object-position: 60% center; opacity: 1; }
+.landing-hero__photograph { position: absolute; inset: 0 0 0 50%; z-index: -1; overflow: hidden; border-radius: 0; background: #e9e6f3; }
+/* The video is square; whatever the slot, show all of it (never crop the top or bottom). The panel takes the video's own lilac so the margins are invisible. */
+.landing-hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
 .landing-hero__demo { padding: 48px 0; }
 .landing-hero__scene .conversation-stage[data-presentation="floating"][data-notes="outside"]::before { background: color-mix(in srgb, var(--background) 60%, transparent); -webkit-backdrop-filter: blur(44px) saturate(.9); backdrop-filter: blur(44px) saturate(.9); border-color: color-mix(in srgb, var(--foreground) 10%, transparent); box-shadow: inset 0 1px 0 #ffffff65, 0 18px 48px #0000000c; }
 .landing-hero__scene .conversation-analysis__insight { background: color-mix(in srgb, var(--background) 64%, transparent); -webkit-backdrop-filter: blur(44px) saturate(.9); backdrop-filter: blur(44px) saturate(.9); box-shadow: inset 0 1px 0 #ffffff55, 0 10px 32px #0000000d; }
@@ -165,8 +166,6 @@
 
 .lesson-demo { position: relative; min-width: 0; }
 /* Hero photo alternatives share the same readable conversation surfaces. */
-.landing-hero[data-photo-look="framed"] > .landing-hero__photograph { inset: 28px 28px 28px 50%; border-radius: 16px; }
-.landing-hero[data-photo-look="human"] .landing-hero__image { object-position: 68% center; }
 @media (max-width: 1099px) {
   .landing-hero__layout { min-height: 0; }
   .landing-hero__scene { isolation: auto; }
@@ -192,8 +191,8 @@
   .landing-hero__layout { display: contents; }
   .landing-hero__copy { grid-column: 1; grid-row: 1; width: min(650px, calc(100% - 44px)); margin-inline: auto; }
   .landing-hero__scene { grid-column: 1; grid-row: 2; width: min(720px, calc(100% - 44px)); }
-  .landing-hero > .landing-hero__photograph,
-  .landing-hero[data-photo-look="framed"] > .landing-hero__photograph { position: relative; grid-column: 1; grid-row: 2; inset: auto; height: auto; width: 100%; }
+  /* Stacked: the video sits under the copy at its own proportions (square) instead of filling the right half. */
+  .landing-hero > .landing-hero__photograph { position: relative; grid-column: 1; grid-row: 2; inset: auto; height: auto; width: 100%; max-width: 720px; margin-inline: auto; aspect-ratio: 1 / 1; }
 }
 
 /* Human speech gets an editorial voice; the intelligence layer keeps the UI face. */
@@ -287,3 +286,22 @@
 }
 .conversation-recording__icon { display: block; width: 21px; height: 21px; color: #d65350; }
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
+
+/* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
+.landing-demo { padding-block: 96px 24px; text-align: center; }
+.landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
+.landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
+.landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
+.landing-demo__tab { border: 0; border-radius: 999px; padding: 11px 24px; background: transparent; color: var(--foreground); font: 500 14px/1.2 var(--font-body); cursor: pointer; transition: background .25s, color .25s; }
+.landing-demo__tab:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.landing-demo__tab[aria-selected="true"] { background: var(--foreground); color: var(--background); }
+.landing-demo__stage { position: relative; max-width: 1280px; aspect-ratio: 32 / 15; overflow: hidden; border-radius: 28px; background: #eeedf7; box-shadow: 0 1px 2px rgba(40, 24, 100, .08), 0 30px 70px -30px rgba(40, 24, 100, .3); }
+.landing-demo__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity .35s ease; }
+.landing-demo__video[data-active="true"] { opacity: 1; visibility: visible; }
+.landing-demo__frame { position: relative; max-width: 1280px; margin: 34px auto 0; }
+@media (max-width: 700px) {
+  .landing-demo { padding-block: 64px 16px; }
+  /* The scene is 32:15; a phone shows its centre (the card and the nearest chips) at a readable size. */
+  .landing-demo__stage { aspect-ratio: 6 / 5; border-radius: 20px; }
+  .landing-demo__tab { padding: 10px 16px; }
+}

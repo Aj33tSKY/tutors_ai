@@ -59,3 +59,7 @@ apps/edge/.assets/
 
 # Local screenshots (design references are not part of the repo)
 Screenshot*.png
+scripts/demo/footage/*
+!scripts/demo/footage/README.md
+!scripts/demo/footage/credits.json
+!scripts/demo/footage/settings.json

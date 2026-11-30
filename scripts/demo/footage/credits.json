@@ -1,0 +1,29 @@
+{
+  "_note": "Source and licence of each clip. The clips themselves are not committed (git-ignored).",
+  "clips": {
+    "physics-tutor.mp4": {
+      "source": "Pexels 7262257",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    },
+    "physics-student.mp4": {
+      "source": "Pexels 15173832 (vertical 4K)",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    },
+    "maths-tutor.mp4": {
+      "source": "Pexels 8136027 (1080p)",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    },
+    "maths-student.mp4": {
+      "source": "'Simplifying the Equation First' (HeyGen)",
+      "licence": "Stock footage licensed by the site owner (HeyGen/Getty Images clips; watermarks painted out) - keep the licence record"
+    },
+    "chemistry-tutor.mp4": {
+      "source": "'Walking Through This Problem Together' (HeyGen)",
+      "licence": "Stock footage licensed by the site owner (HeyGen/Getty Images clips; watermarks painted out) - keep the licence record"
+    },
+    "chemistry-student.mp4": {
+      "source": "Pexels 12691773",
+      "licence": "Pexels License (free commercial use) - confirm on the clip page"
+    }
+  }
+}
