@@ -5,7 +5,7 @@ import { SiteHeader } from "../../../src/components/marketing/site-header.js";
 import { SiteFooter } from "../../../src/components/marketing/site-footer.js";
 import { Hero } from "../../../src/components/marketing/hero.js";
 import { LessonDemo } from "../../../src/components/marketing/lesson-demo.js";
-import { LearningConnection } from "../../../src/components/marketing/learning-connection.js";
+import { AllLessons } from "../../../src/components/marketing/all-lessons.js";
 import { FeatureShowcase } from "../../../src/components/marketing/feature-showcase.js";
 import { TutorShowcase } from "../../../src/components/marketing/tutor-showcase.js";
 import { HowItWorks } from "../../../src/components/marketing/how-it-works.js";
@@ -21,7 +21,7 @@ import type { PublicTutor, TutorCatalogue } from "../../../packages/contracts/sr
 const framed = (content: React.ReactNode) => renderToString(<div><SiteHeader/><main className="flex-1">{content}</main><SiteFooter/></div>);
 export const marketingPages = (catalogue: TutorCatalogue): Array<{ slug: string; title: string; description: string; html: string }> => [
   { slug: "", title: "Hybridtutors — A-Level STEM Tutoring, Grounded in Every Session", description: "UK A-Level Maths, Further Maths, Physics, Chemistry, Biology and Computing tutoring. Live sessions, automatic topic mapping, and an AI revision assistant grounded in your own tutor's words.",
-    html: framed(<><Hero/><LessonDemo/><LearningConnection/><FeatureShowcase/><TutorShowcase tutors={catalogue.tutors.slice(0, 6)}/><HowItWorks/><CtaSection/></>) },
+    html: framed(<><Hero/><LessonDemo/><AllLessons/><FeatureShowcase/><TutorShowcase tutors={catalogue.tutors.slice(0, 6)}/><HowItWorks/><CtaSection/></>) },
   { slug: "pricing", title: "Pricing · Hybridtutors", description: "Your first lesson with every tutor is free. Later lessons are invoiced after they happen.", html: framed(<Pricing/>) },
   { slug: "how-it-works", title: "How it works · Hybridtutors", description: "Request a lesson, meet your tutor live, and revise from your own session notes.", html: framed(<HowItWorksPage/>) },
   { slug: "about", title: "Safeguarding & compliance · Hybridtutors", description: "How tutors are approved, how recordings are consented to and kept, and how your data is protected.", html: framed(<About/>) },

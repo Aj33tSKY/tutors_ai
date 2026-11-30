@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { publicTutors } from "../../../packages/domain/src/tutors";
 import { Hero } from "@/components/marketing/hero";
-import { LearningConnection } from "@/components/marketing/learning-connection";
+import { AllLessons } from "@/components/marketing/all-lessons";
 import "@/components/marketing/landing-page.css";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { FeatureShowcase } from "@/components/marketing/feature-showcase";
@@ -23,7 +23,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <LearningConnection />
+      <AllLessons />
       <FeatureShowcase />
       <Suspense fallback={<TutorShowcaseFallback />}><Featured /></Suspense>
       <HowItWorks />
