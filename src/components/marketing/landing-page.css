@@ -52,6 +52,8 @@
 .landing-artifact-header small { display: block; font-size: 9px; font-weight: 400; color: var(--muted-foreground); margin-top: 4px; }
 .landing-mini-icon { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 7px; background: color-mix(in srgb, var(--primary) 9%, var(--background)); }
 .landing-artifact-tag { font-size: 8px; color: var(--muted-foreground); font-weight: 400; }
+.landing-memory__artifact--app { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
+@media (min-width: 901px) { .landing-memory__artifact--app { min-height: 620px; } }
 .landing-memory__quote { position: relative; margin-top: 28px; padding-left: 16px; }
 .landing-quote-mark { position: absolute; top: -10px; left: -3px; color: var(--primary); font-size: 34px; }
 .landing-memory__quote p { font-size: 22px; line-height: 1.5; letter-spacing: -.025em; }
