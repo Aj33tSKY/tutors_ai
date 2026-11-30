@@ -23,6 +23,13 @@ export function SiteHeader() {
   const isDark = mounted && resolvedTheme === "dark";
 
   useEffect(() => {
+    const logo = new URLSearchParams(window.location.search).get("logo");
+    if (logo && /^[bcd]$/.test(logo)) {
+      document.documentElement.dataset.logo = logo;
+      document.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((img) => { img.src = img.dataset.src ?? ""; });
+    }
+  }, []);
+  useEffect(() => {
     const frame = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(frame);
   }, []);

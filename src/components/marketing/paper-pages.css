@@ -16,3 +16,11 @@
 .marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .paper-header p, :root.dark .paper-header .text-lg, :root.dark .paper-header .text-muted-foreground { color: #f0e9fc; }
+
+/* Draft logo preview: ?logo=b|c|d sets data-logo on <html>; a small script in the header fills the images' src. */
+.wm-draft { display: none; }
+html[data-logo="b"] .wm-draft-b, html[data-logo="c"] .wm-draft-c, html[data-logo="d"] .wm-draft-d { display: inline-flex; }
+html[data-logo] .wm-official { display: none !important; }
+.wm-draft .wm-d { display: none; }
+:root.dark .wm-draft .wm-l { display: none; }
+:root.dark .wm-draft .wm-d { display: block; }

@@ -69,12 +69,22 @@ export function Wordmark({ className = "", compact = false }: { className?: stri
  * files from brand/svg, served from public/brand. Both images are lazy, so the hidden one is never fetched.
  */
 export function MonoWordmark({ className = "h-8" }: { className?: string }) {
+  const drafts = ["b", "c", "d"] as const;
   return (
-    <span className="flex items-center">
+    <span className="mono-wordmark inline-flex">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/hybridtutors-logo-black.svg" alt="Hybridtutors" className={`${className} block w-auto dark:hidden`} loading="lazy" decoding="async" />
+      <img src="/brand/hybridtutors-logo-black.svg" alt="Hybridtutors" className={`${className} wm-official block w-auto dark:hidden`} loading="lazy" decoding="async" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/hybridtutors-logo-white.svg" alt="" aria-hidden="true" className={`${className} hidden w-auto dark:block`} loading="lazy" decoding="async" />
+      <img src="/brand/hybridtutors-logo-white.svg" alt="" aria-hidden="true" className={`${className} wm-official hidden w-auto dark:block`} loading="lazy" decoding="async" />
+      {/* Draft logo variants (preview with ?logo=b|c|d); hidden unless chosen, so never fetched otherwise. */}
+      {drafts.map((d) => (
+        <span key={d} className={`wm-draft wm-draft-${d}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-src={`/brand/draft-${d}-light.svg`} alt="" className={`${className} wm-l w-auto`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-src={`/brand/draft-${d}-dark.svg`} alt="" className={`${className} wm-d w-auto`} />
+        </span>
+      ))}
     </span>
   );
 }
