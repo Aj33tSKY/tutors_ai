@@ -7,9 +7,9 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Reveal } from "./reveal";
 
 const CHAPTERS = [
-  { label: "In the lesson", title: "A moment of understanding.", body: "A good explanation makes a difficult idea feel simple. Your lesson recording gives you a way back to the tutor’s own words." },
-  { label: "After the lesson", title: "The useful parts, kept together.", body: "A lesson recap gathers what you covered, the things that clicked, and what needs another look. Your tutor can edit the notes." },
-  { label: "When you revise", title: "Pick up where you left off.", body: "Ask a follow-up question. When your lesson transcripts are available, Revision AI can draw on your tutor’s explanations and methods." },
+  { label: "In the lesson", body: "Replay the lesson and hear the explanation again, in your tutor’s own words." },
+  { label: "After the lesson", body: "Notes on what you covered and what to look at next. Your tutor can edit them." },
+  { label: "When you revise", body: "Ask a follow-up question and get an answer based on your own lessons." },
 ];
 
 export function FeatureShowcase() {
@@ -33,13 +33,12 @@ export function FeatureShowcase() {
                 document.getElementById(`memory-tab-${next}`)?.focus();
               }} tabIndex={chapter === index ? 0 : -1}>
                 <span className="landing-memory__number">0{index + 1}</span>
-                <span><small>{item.label}</small><strong>{item.title}</strong><span className="landing-memory__chapter-body">{item.body}</span></span>
+                <span><strong>{item.label}</strong><span className="landing-memory__chapter-body">{item.body}</span></span>
                 <ArrowUpRight size={17} aria-hidden="true" />
               </button>
             ))}
           </div>
           <div id="memory-example" role="tabpanel" aria-labelledby={`memory-tab-${chapter}`} className="landing-memory__stage" tabIndex={0}>
-            <div className="landing-memory__context"><span><span className="landing-memory__dot" /> A-Level Physics</span><span>One lesson. Three useful moments.</span></div>
             <div className="landing-memory__artifact landing-memory__artifact--app" key={chapter}>
               {chapter < 2 && (
                 <header className="mb-4">
@@ -134,7 +133,6 @@ export function FeatureShowcase() {
                 </div>
               )}
             </div>
-            <p className="landing-memory__example-label">An example of how one lesson can support your revision.</p>
           </div>
         </div>
       </div>
