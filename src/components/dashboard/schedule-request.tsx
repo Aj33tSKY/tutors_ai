@@ -1,4 +1,4 @@
-import { AppLink as Link } from "@/components/navigation";
+import { BackArrow } from "./back-arrow";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ export function ScheduleRequestView({ request, studentName, defaultDateTime, sch
   error?: string; clashAt?: Date | null; feedback?: ReactNode; pending?: boolean;
 }) {
   return <div className="max-w-2xl space-y-6">
-    <div><Link href="/dashboard/tutor" className="text-sm text-muted-foreground hover:text-foreground">← Back to sessions</Link><h2 className="display-md mt-3">Confirm lesson schedule</h2><p className="mt-1 text-sm text-muted-foreground">Set the actual time with {studentName}. This creates the scheduled sessions and sends confirmation in DMs.</p></div>
+    <div><BackArrow href="/dashboard/tutor" label="Back to sessions" /><h2 className="display-md mt-3">Confirm lesson schedule</h2><p className="mt-1 text-sm text-muted-foreground">Set the actual time with {studentName}. This creates the scheduled sessions and sends confirmation in DMs.</p></div>
     <Card><CardHeader><CardTitle>{subjectLabel(request.subject)} · {boardLabel(request.exam_board)}</CardTitle></CardHeader><CardContent><form action={scheduleAction} className="space-y-5">
       <div className="rounded-xl bg-muted/50 p-4 text-sm"><p className="font-medium">Requested slot</p><p className="mt-1 text-muted-foreground">{new Date(request.requested_start_time).toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" })}</p>{request.is_trial && <p className="mt-3 font-medium text-emerald-700 dark:text-emerald-300">This first session is a free trial.</p>}</div>
       <div className="space-y-1.5"><Label htmlFor="lesson_name">Lesson name (optional)</Label><Input id="lesson_name" name="lesson_name" placeholder={subjectLabel(request.subject)} /></div>

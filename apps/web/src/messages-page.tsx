@@ -1,3 +1,4 @@
+import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import { useMemo } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +21,7 @@ export function MessagesPage() {
   if (failure) return <main className="mx-auto max-w-4xl p-8"><p role="alert">{failure instanceof ApiFailure && failure.status === 404 ? "This conversation is not available." : "Could not load this conversation."}</p><Link to="/dashboard">Back to your dashboard</Link></main>;
   if (!identity.data || !thread.data || !transport) return <p role="status">Loading messages…</p>;
   const back = identity.data.identity.profile.role === "student" ? "/dashboard/student/tutors" : "/dashboard/tutor/students";
-  return <main className="mx-auto max-w-4xl space-y-4 p-8"><Link to={back}>← Back</Link>
+  return <main className="mx-auto max-w-4xl space-y-4 p-8"><BackArrow href={back}/>
     <DirectMessageThreadView key={thread.data.conversationId} currentUserId={identity.data.identity.id} counterpartName={thread.data.counterpartName}
       initialMessages={thread.data.messages} initialHasMore={thread.data.hasMore} transport={transport}/></main>;
 }

@@ -1,5 +1,6 @@
+import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import { useState, type ReactNode } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HandCard as CreditCard, HandExternal as ExternalLink, HandBank as Landmark, HandReceipt as Receipt, HandShield as ShieldCheck } from "../../../src/components/marketing/hand-icons.js";
 import { Badge } from "../../../src/components/ui/badge.js";
@@ -9,7 +10,7 @@ import { gbp } from "../../../src/lib/money.js";
 import { api, ApiFailure } from "./api.js";
 
 function Frame({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
-  return <main className="mx-auto max-w-3xl space-y-6 p-8"><div><Link to="/dashboard">← Dashboard</Link><h1 className="display-md mt-3">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{intro}</p></div>{children}</main>;
+  return <main className="mx-auto max-w-3xl space-y-6 p-8"><div><BackArrow href="/dashboard" label="Back to the dashboard"/><h1 className="display-md">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{intro}</p></div>{children}</main>;
 }
 function useRedirect(start: () => Promise<{ url: string }>) {
   const [error, setError] = useState<string>();
