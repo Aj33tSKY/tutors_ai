@@ -59,7 +59,7 @@ class Edge:
                 '<filter id="s" x="-1%" y="-60%" width="102%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>')
 
 def svg_wrap(body): return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">{body}</svg>'
-def core_grad(core, op): return f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{op * .5:.2f}"/><stop offset="1" stop-color="{core}" stop-opacity="{op}"/></linearGradient></defs>'
+def core_grad(core, op): return f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{op}"/><stop offset="1" stop-color="{core}" stop-opacity="{op}"/></linearGradient></defs>'
 def details(e, core, hair):
     return (f'<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{"".join(e.fib)}"/>'
             f'<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{"".join(e.spk)}"/>'
@@ -81,8 +81,8 @@ def core_only(e, core, core_op, hair, shadow, flip=False):
     return svg_wrap(e.defs(e) + core_grad(core, core_op) +
         fl(f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>', flip))
 
-LIGHT = dict(core="#e4d3b0", core_op=1, hair="#f2e6cc"); LSH = "rgba(30,14,70,.30)"
-DARK = dict(core="#b9a782", core_op=.9, hair="#e6d8b8"); DSH = "rgba(0,0,0,.45)"
+LIGHT = dict(core="#efe2c3", core_op=1, hair="#f8f0dc"); LSH = "rgba(30,14,70,.30)"
+DARK = dict(core="#efe2c3", core_op=1, hair="#f8f0dc"); DSH = "rgba(0,0,0,.45)"
 FILL = {"grey": ("#f4f2fa", "#1b1334"), "aubergine": ("#291447", "#291447")}
 c = Edge(606)
 open("public/paper/tear-cta-mask.svg", "w").write(mask(c))

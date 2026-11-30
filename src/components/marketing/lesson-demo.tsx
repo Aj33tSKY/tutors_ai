@@ -61,7 +61,7 @@ export function LessonDemo() {
   const lesson = lessons[active];
 
   return (
-    <section className="landing-demo" aria-labelledby="demo-title">
+    <section className="landing-demo" id="lesson-demo" aria-labelledby="demo-title">
       <div className="landing-shell">
         <h2 id="demo-title">A lesson that keeps working after the call.</h2>
         <p className="landing-demo__sub">Watch a lesson turn into a review you can trust, and a memory you can revise from.</p>

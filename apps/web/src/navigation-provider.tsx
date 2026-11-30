@@ -5,7 +5,7 @@ import { NavigationProvider, type AppLinkProps } from "../../../src/components/n
 
 /**
  * Router links change the route; they do not scroll to an in-page anchor (the URL gains the hash and nothing moves). Anchors such
- * as "See what stays with you" therefore scroll here: smoothly unless the visitor prefers reduced motion, leaving the URL tidy
+ * as "See what you get" therefore scroll here: smoothly unless the visitor prefers reduced motion, leaving the URL tidy
  * (no extra history entry) and moving keyboard focus to the section so screen readers follow.
  */
 function RouterLink({ href, onClick, ...props }: AppLinkProps) {

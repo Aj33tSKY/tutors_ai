@@ -352,11 +352,11 @@
 
 /* 5. The hero call, taped on like a printed photograph. */
 .landing-hero__frame { position: relative; width: 100%; }
-.landing-hero__frame::before, .landing-hero__frame::after { content: ""; position: absolute; z-index: 3; top: -15px; width: 96px; height: 30px; background: rgba(255, 224, 140, .72); box-shadow: 0 1px 3px rgba(60, 40, 0, .18); clip-path: polygon(0 8%, 4% 0, 9% 12%, 14% 2%, 100% 0, 96% 40%, 100% 62%, 95% 100%, 12% 100%, 7% 88%, 3% 100%, 0 72%, 4% 46%); }
-.landing-hero__frame::before { left: 7%; transform: rotate(-6deg); }
-.landing-hero__frame::after { right: 7%; transform: rotate(5deg); }
-:root.dark .landing-hero__frame::before, :root.dark .landing-hero__frame::after { background: rgba(255, 224, 140, .55); }
-@media (max-width: 700px) { .landing-hero__frame::before, .landing-hero__frame::after { width: 70px; height: 24px; top: -12px; } }
+.landing-hero__frame::before, .landing-hero__frame::after { content: ""; position: absolute; z-index: 3; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.8 .12' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .1  0 0 0 1.5 -.55'/></filter><rect width='120' height='60' filter='url(%23t)'/></svg>"), repeating-linear-gradient(95deg, rgba(120, 90, 30, .07) 0 2px, transparent 2px 5px), #ecdca6; }
+/* Two strips of masking tape, each cut differently: opaque, with crepe grain and torn ends. */
+.landing-hero__frame::before { left: 7%; top: -16px; width: 104px; height: 31px; transform: rotate(-6deg); clip-path: polygon(0 10%, 5% 0, 11% 14%, 17% 3%, 100% 0, 97% 34%, 100% 58%, 96% 100%, 14% 100%, 8% 90%, 3% 100%, 0 70%, 4% 44%); }
+.landing-hero__frame::after { right: 9%; top: -14px; width: 128px; height: 35px; transform: rotate(3.5deg); clip-path: polygon(3% 0, 100% 7%, 95% 24%, 99% 41%, 96% 64%, 100% 86%, 97% 100%, 0 93%, 5% 77%, 1% 58%, 6% 39%, 2% 19%); background-position: 30px 10px, 0 0, 0 0; }
+@media (max-width: 700px) { .landing-hero__frame::before { width: 74px; height: 23px; top: -12px; } .landing-hero__frame::after { width: 90px; height: 25px; top: -11px; } }
 
 /* 6. Serif headlines (Newsreader, already used for the speech excerpts): a warmer, more human voice for section titles. */
 @font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -418,3 +418,5 @@
 :root.dark .landing-demo::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat; }
 :root.dark .landing-demo::after { background: url("/paper/core-demo-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-demo-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
 :root.dark .landing-demo__sub { color: #e6dcf8; }
+
+.landing-demo { scroll-margin-top: 96px; }
