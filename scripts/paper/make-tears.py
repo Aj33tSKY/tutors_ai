@@ -37,7 +37,7 @@ class Edge:
             return s
         thin = r.randint(5, 9); phase = r.randint(0, thin)
         self.Y1 = [36 + base(x % W) + bite(x) for x in self.xs]
-        RW = [max(0.0, 3.4 + rimw(x % W) + (2.4 if (x // 90) % thin == phase else 0)) for x in self.xs]
+        RW = [max(1.2, 6.8 + 1.5 * rimw(x % W) + (2.4 if (x // 90) % thin == phase else 0)) for x in self.xs]
         self.Y2 = [self.Y1[i] - RW[i] - max(0, outer(self.xs[i] % W)) for i in range(len(self.xs))]
         for a in (self.Y1, self.Y2): a[-1] = a[0]
         self.fib = []
@@ -63,7 +63,7 @@ def core_grad(core, op): return f'<linearGradient id="g" x1="0" y1="0" x2="0" y2
 def details(e, core, hair):
     return (f'<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{"".join(e.fib)}"/>'
             f'<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{"".join(e.spk)}"/>'
-            f'<polyline fill="none" stroke="{core}" stroke-opacity=".5" stroke-width=".9" points="{e.pts(e.Y1)}"/>')
+            f'<polyline fill="none" stroke="{core}" stroke-opacity=".75" stroke-width="1.1" points="{e.pts(e.Y1)}"/>')
 
 def band(e, fill, core, core_op, hair, shadow):
     """A flat coloured sheet torn along the edge. `shadow` None for bottom joins."""
@@ -79,8 +79,8 @@ def core_only(e, core, core_op, hair, shadow):
     return svg_wrap(e.defs(e) + core_grad(core, core_op) +
         f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>')
 
-LIGHT = dict(core="#f6f1e8", core_op=.98, hair="#fbf7ef"); LSH = "rgba(30,14,70,.30)"
-DARK = dict(core="#d9cdf0", core_op=.38, hair="#e6dcf7"); DSH = "rgba(0,0,0,.45)"
+LIGHT = dict(core="#e4d3b0", core_op=1, hair="#f2e6cc"); LSH = "rgba(30,14,70,.30)"
+DARK = dict(core="#b9a782", core_op=.9, hair="#e6d8b8"); DSH = "rgba(0,0,0,.45)"
 FILL = {"grey": ("#f4f2fa", "#1b1334"), "aubergine": ("#291447", "#291447")}
 # one edge per join: (file stem, fill colour, with shadow?)
 JOINS = [("demo-top", "grey", True, 101), ("demo-bottom", "grey", False, 202), ("lessons-top", "aubergine", True, 303),
