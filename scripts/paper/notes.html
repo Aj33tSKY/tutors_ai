@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face { font-family: Caveat; src: url("../../src/components/marketing/fonts/caveat-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: Reenie; src: url("../../src/components/marketing/fonts/reenie-beanie-latin-400-normal.woff2"); }
+@font-face { font-family: News; src: url("../../src/components/marketing/fonts/newsreader-latin.woff2"); font-weight: 200 800; }
+html, body { margin: 0; background: #a987f5; }
+#sheet { position: relative; width: 2880px; height: 1500px; overflow: hidden; background: #a987f5; }
+.t { position: absolute; white-space: nowrap; color: #291447; line-height: 1; transform-origin: left center; mix-blend-mode: multiply; }
+svg.draw { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg.draw * { fill: none; stroke: #291447; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: multiply; }
+#grain { position: absolute; inset: 0; mix-blend-mode: multiply; }
+</style>
+<body><div id="sheet"></div>
+<script>
+let s = 20261130; const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, U = (a, b) => a + (b - a) * R(), P = (a) => a[Math.floor(R() * a.length)];
+const W = 2880, H = 1500, sheet = document.getElementById("sheet");
+const SNIP = ["F = ma", "v = u + at", "a = v² / r", "x = −b ± √(b² − 4ac) / 2a", "pH = −log[H⁺]", "ΔH < 0", "∫ x² dx = x³/3 + c", "sin²θ + cos²θ = 1", "E = ½mv²", "PV = nRT", "dy/dx = 2x", "n = m / M", "ω = 2π / T", "Q.E.D.", "check units!", "why?", "ask again", "oh!!", "got it", "revise this", "NOT linear", "∴ v is constant", "mol ratio 2 : 1", "p = mv", "T = 2π√(l/g)", "y = mx + c", "∑ F = 0", "C₆H₁₂O₆", "[A] ↓ rate ↓", "Ek → Ep", "exam: 12 June", "page 47", "see notes p.3", "remember!", "sketch it first", "so it can accelerate without getting faster", "direction changes, speed doesn't", "no cheating on the method", "1/f = 1/u + 1/v", "λ = h / p", "r = 5.2 cm", "≈ 9.81 m s⁻²", "tan θ = opp / adj", "Δ = b² − 4ac", "cos 60° = ½", "x² + 5x + 6 = 0", "(x + 2)(x + 3)", "equilibrium shifts →", "Le Chatelier", "oxidation is loss"];
+const FONTS = [["Caveat", 700, 1], ["Reenie", 400, 1.25], ["Reenie", 400, 1.25], ["News", 400, .62]];
+const items = [];
+for (let i = 0; i < 92; i++) {
+  const [f, w, k] = P(FONTS), size = U(34, 104) * k, text = P(SNIP);
+  const el = document.createElement("span"); el.className = "t"; el.textContent = text;
+  Object.assign(el.style, { fontFamily: f, fontWeight: w, fontSize: size + "px", left: U(-260, W - 60) + "px", top: U(-60, H - 20) + "px", transform: `rotate(${U(-18, 18) + (R() < .12 ? 90 * P([-1, 1]) : 0)}deg)`, opacity: U(.18, .5) });
+  sheet.appendChild(el);
+}
+// a few big scrawled words bleeding off the edges
+for (const [t, x, y, sz, r] of [["I", -40, 300, 480, -6], ["get", 2480, 560, 400, -88], ["why?", 230, 1190, 200, -12]]) {
+  const el = document.createElement("span"); el.className = "t"; el.textContent = t;
+  Object.assign(el.style, { fontFamily: "Caveat", fontWeight: 700, fontSize: sz + "px", left: x + "px", top: y + "px", transform: `rotate(${r}deg)`, opacity: .3 });
+  sheet.appendChild(el);
+}
+// freehand strokes: arrows, circles, underlines, axes, waves, triangles, crossings
+const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "draw"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+const add = (d, w, o) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); p.setAttribute("stroke-width", w); p.setAttribute("opacity", o); svg.appendChild(p); };
+const wob = (x, y) => [x + U(-5, 5), y + U(-5, 5)];
+for (let i = 0; i < 46; i++) {
+  const x = U(-100, W), y = U(-60, H), o = U(.2, .42), w = U(2, 4.5), k = Math.floor(R() * 7);
+  if (k === 0) { const L = U(120, 420), a = U(-.5, .5); add(`M${x} ${y} q${L * .5} ${U(-50, 50)} ${L} ${L * a}`, w, o); add(`M${x + L} ${y + L * a} l${-U(22, 36)} ${-U(14, 26)} M${x + L} ${y + L * a} l${-U(22, 36)} ${U(8, 22)}`, w, o); }      // arrow
+  else if (k === 1) { const rx = U(70, 230), ry = U(40, 120), c = []; for (let a = 0; a <= 6.9; a += .5) c.push(wob(x + Math.cos(a) * rx * (1 + a * .015), y + Math.sin(a) * ry).join(" ")); add("M" + c.join(" L"), w, o); }  // loop
+  else if (k === 2) { const L = U(160, 560); add(`M${x} ${y} q${L * .25} ${U(-14, 14)} ${L * .5} ${U(-6, 6)} T${x + L} ${y + U(-12, 12)}`, w * 1.1, o); }   // underline
+  else if (k === 3) { const L = U(220, 380); add(`M${x} ${y} v${-L} M${x} ${y} h${L}`, w, o); let d = `M${x} ${y - L * .4}`; for (let t = 0; t <= L; t += 12) d += ` L${x + t} ${y - L * .4 - Math.sin(t / 34) * 60}`; add(d, w, o * .9); }   // axes + wave
+  else if (k === 4) { const a = U(110, 260); add(`M${x} ${y} l${a} ${U(-20, 20)} l${-a * .6} ${-a * .8} z`, w, o); }   // triangle
+  else if (k === 5) { const L = U(80, 200); add(`M${x} ${y} l${L} ${L * .6} M${x + L} ${y} l${-L} ${L * .6}`, w * 1.2, o); }   // cross out
+  else { const n = 5; let d = `M${x} ${y}`; for (let j = 0; j < n; j++) d += ` q${U(40, 110)} ${U(-40, 40)} ${U(60, 160)} ${U(-20, 20)}`; add(d, w, o * .8); }   // scribble
+}
+sheet.appendChild(svg);
+// paper: grain, stains, folds, vignette
+const g = document.createElementNS("http://www.w3.org/2000/svg", "svg"); g.id = "grain"; g.setAttribute("width", W); g.setAttribute("height", H);
+g.innerHTML = `<defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .08  0 0 0 0 .3  0 0 0 .55 0"/></filter>
+<filter id="b"><feTurbulence type="fractalNoise" baseFrequency=".0018" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .08  0 0 0 0 .32  0 0 0 1.5 -.5"/></filter>
+<radialGradient id="v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#291447" stop-opacity="0"/><stop offset="1" stop-color="#291447" stop-opacity=".22"/></radialGradient></defs>
+<rect width="100%" height="100%" filter="url(#b)" opacity=".3"/><rect width="100%" height="100%" filter="url(#n)" opacity=".55"/><rect width="100%" height="100%" fill="url(#v)"/>
+<path d="M940 0 L960 1500" stroke="#291447" stroke-opacity=".16" stroke-width="3" fill="none"/><path d="M0 720 L2880 760" stroke="#291447" stroke-opacity=".12" stroke-width="2.5" fill="none"/><path d="M1920 0 L1880 1500" stroke="#fff" stroke-opacity=".08" stroke-width="4" fill="none"/>`;
+sheet.appendChild(g);
+document.fonts.ready.then(() => document.body.dataset.ready = "1");
+</script>

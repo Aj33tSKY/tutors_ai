@@ -64,3 +64,30 @@ DARK = dict(core="#d9cdf0", core_op=.38, hair="#e6dcf7", shadow="rgba(0,0,0,.45)
 for name, fill, style in [("grey-light", "#f4f2fa", LIGHT), ("aubergine", "#291447", LIGHT), ("violet", "#a987f5", LIGHT),
                           ("grey-dark", "#1b1334", DARK), ("aubergine-dark", "#291447", DARK), ("violet-dark", "#a987f5", DARK)]:
     open(f"public/paper/tear-{name}.svg", "w").write(svg(fill, **style))
+
+# Variants for the closing section, whose torn edge must cut through a picture rather than a flat colour:
+#   tear-mask.svg  - opaque below the torn line (used as a CSS mask on the panel, so the picture itself is torn)
+#   tear-core-*.svg - just the pale paper core, loose hairs and a soft shadow above the line (drawn over the previous section)
+def mask_svg():
+    top = pts(Y1)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">
+<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter></defs>
+<g filter="url(#f)"><polygon fill="#000" points="0,{H} {top} {W},{H}"/></g></svg>"""
+def core_svg(core, core_op, hair, shadow):
+    top = pts(Y1); rev = " ".join(f"{x},{y:.1f}" for x, y in reversed(list(zip(xs, Y2))))
+    shade = " ".join(f"{x},{y - 1.2:.1f}" for x, y in zip(xs, Y2)); back = " ".join(f"{x},{y:.1f}" for x, y in reversed(list(zip(xs, Y1))))
+    shade_hi = " ".join(f"{x},{y - 7:.1f}" for x, y in zip(xs, Y2)); shade_back = " ".join(f"{x},{y - 1:.1f}" for x, y in reversed(list(zip(xs, Y2))))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" preserveAspectRatio="none">
+<defs><filter id="f" x="-1%" y="-10%" width="102%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feGaussianBlur stdDeviation=".35"/></filter>
+<filter id="s" x="-1%" y="-60%" width="102%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}" stop-opacity="{core_op * .5:.2f}"/><stop offset="1" stop-color="{core}" stop-opacity="{core_op}"/></linearGradient></defs>
+<polygon filter="url(#s)" fill="{shadow}" points="{shade_hi} {shade_back}"/>
+<g filter="url(#f)">
+<polygon fill="url(#g)" points="{top} {rev}"/>
+<path fill="none" stroke="{hair}" stroke-width=".55" stroke-linecap="round" opacity=".85" d="{''.join(fib)}"/>
+<path fill="none" stroke="{hair}" stroke-width="1" stroke-linecap="round" opacity=".7" d="{''.join(spk)}"/>
+<polyline fill="none" stroke="{core}" stroke-opacity=".5" stroke-width=".9" points="{top}"/>
+</g></svg>"""
+open("public/paper/tear-mask.svg", "w").write(mask_svg())
+open("public/paper/tear-core-light.svg", "w").write(core_svg(**LIGHT))
+open("public/paper/tear-core-dark.svg", "w").write(core_svg(**DARK))
