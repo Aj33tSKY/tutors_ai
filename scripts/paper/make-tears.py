@@ -77,7 +77,6 @@ def mask(e):
 
 def core_only(e, core, core_op, hair, shadow):
     return svg_wrap(e.defs(e) + core_grad(core, core_op) +
-        f'<polygon filter="url(#s)" fill="{shadow}" points="{e.pts(e.Y2, -7)} {e.rpts(e.Y2, -1)}"/>' +
         f'<g filter="url(#f)"><polygon fill="url(#g)" points="{e.pts(e.Y1)} {e.rpts(e.Y2)}"/>{details(e, core, hair)}</g>')
 
 LIGHT = dict(core="#f6f1e8", core_op=.98, hair="#fbf7ef"); LSH = "rgba(30,14,70,.30)"
@@ -93,5 +92,5 @@ for stem, colour, shadowed, seed in JOINS:
         open(f"public/paper/tear-{stem}-{theme}.svg", "w").write(band(e, fill, shadow=shade if shadowed else None, **style))
 c = Edge(606)
 open("public/paper/tear-cta-mask.svg", "w").write(mask(c))
-open("public/paper/tear-cta-core-light.svg", "w").write(core_only(c, shadow=LSH, **LIGHT))
-open("public/paper/tear-cta-core-dark.svg", "w").write(core_only(c, shadow=DSH, **DARK))
+open("public/paper/tear-cta-core-light.svg", "w").write(core_only(c, shadow=None, **LIGHT))
+open("public/paper/tear-cta-core-dark.svg", "w").write(core_only(c, shadow=None, **DARK))
