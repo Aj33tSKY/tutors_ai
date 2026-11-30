@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/marketing/site-header";
+import "@/components/marketing/paper-pages.css";
 import { SiteFooter } from "@/components/marketing/site-footer";
 
 // A separate editorial voice for spoken excerpts; product UI remains in Geist.
@@ -16,7 +17,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <>
       <SiteHeader />
-      <main className={`${transcriptFont.variable} flex-1`}>{children}</main>
+      <main className={`${transcriptFont.variable} marketing-main flex-1`}>{children}</main>
       <SiteFooter />
     </>
   );

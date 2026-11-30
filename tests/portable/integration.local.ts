@@ -299,9 +299,9 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     assert.match(profilePage, /<title>tutor, Mathematics tutor \| Hybridtutors<\/title>/); assert.match(profilePage, /application\/ld\+json/);
     for (const html of [listing, profilePage]) assert.equal(html.includes(injected), false, "tutor text cannot close a script or inject markup");
     assert.match(await readFile(join(publicDist, "sitemap.xml"), "utf8"), new RegExp(`https://kindling.example/tutors/${tutor.id}`));
-    for (const [slug, text] of [["", /A little <span>more<\/span> from every lesson/], ["pricing", /[Pp]ricing/], ["how-it-works", /<h1/], ["about", /<h1/]] as const) {
+    for (const [slug, text] of [["", /A little <span class="landing-hand">more<\/span> from every lesson/], ["pricing", /[Pp]ricing/], ["how-it-works", /<h1/], ["about", /<h1/]] as const) {
       const html = await readFile(join(publicDist, slug, "index.html"), "utf8");
-      assert.match(html, /<div id="root">/); assert.match(html, text, `marketing page /${slug} is prerendered with its content`); assert.match(html, /<header class="sticky/, "inside the marketing frame");
+      assert.match(html, /<div id="root">/); assert.match(html, text, `marketing page /${slug} is prerendered with its content`); assert.match(html, /<header class="[^"]*sticky/, "inside the marketing frame");
     }
     assert.match(await readFile(join(publicDist, "sitemap.xml"), "utf8"), /kindling.example\/pricing/);
     assert.match(await readFile(join(publicDist, "robots.txt"), "utf8"), /Disallow: \/dashboard/);

@@ -6,9 +6,11 @@ import { SiteFooter } from "../../../src/components/marketing/site-footer.js";
 import { DashboardSidebar } from "../../../src/components/dashboard/sidebar.js";
 import { DashboardTopbar } from "../../../src/components/dashboard/topbar.js";
 import { api, ApiFailure } from "./api.js";
+import "../../../src/components/marketing/paper-dashboard.css";
+import { DashboardPaperFlag } from "../../../src/components/dashboard/dashboard-paper-flag.js";
 
 export function MarketingLayout() {
-  return <><SiteHeader/><main className="flex-1"><Outlet/></main><SiteFooter/></>;
+  return <><SiteHeader/><main className="marketing-main flex-1"><Outlet/></main><SiteFooter/></>;
 }
 
 /** The signed-in frame. Identity comes from the API; an expired session returns to sign-in. */
@@ -24,8 +26,8 @@ export function DashboardLayout() {
   const signOut = async () => {
     try { await api.signOut(); client.clear(); navigate("/sign-in"); } catch { window.alert("Could not sign out. Please try again."); }
   };
-  return <div className="flex min-h-screen">
-    <DashboardSidebar role={profile.role} fullName={profile.full_name} email={email} signOut={signOut}/>
+  return <div className="dashboard-paper flex min-h-screen">
+    <DashboardPaperFlag/><DashboardSidebar role={profile.role} fullName={profile.full_name} email={email} signOut={signOut}/>
     <div className="flex min-w-0 flex-1 flex-col"><DashboardTopbar role={profile.role}/><main className="flex-1 bg-background p-5 md:p-8"><Outlet/></main></div>
   </div>;
 }

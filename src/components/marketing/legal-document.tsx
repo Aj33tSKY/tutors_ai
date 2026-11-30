@@ -20,10 +20,14 @@ export type LegalSection = { id: string; title: string; body: ReactNode };
 
 export function LegalDocument({ title, intro, sections }: { title: string; intro: ReactNode; sections: LegalSection[] }) {
   return <div className="shell section">
+    <div className="paper-header">
+      <div className="max-w-2xl">
+        <h1 className="display-lg">{title}</h1>
+        <p className="mt-4 text-sm text-muted-foreground">Last updated {LEGAL.updated}</p>
+        <div className="mt-8 text-lg leading-relaxed text-muted-foreground">{intro}</div>
+      </div>
+    </div>
     <div className="max-w-2xl">
-      <h1 className="display-lg">{title}</h1>
-      <p className="mt-4 text-sm text-muted-foreground">Last updated {LEGAL.updated}</p>
-      <div className="mt-8 text-lg leading-relaxed text-muted-foreground">{intro}</div>
       <nav aria-label="Contents" className="mt-10 rounded-xl border bg-card p-5">
         <p className="eyebrow">Contents</p>
         <ol className="mt-3 grid list-decimal gap-1.5 pl-5 text-sm sm:grid-cols-2">

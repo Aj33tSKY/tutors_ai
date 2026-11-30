@@ -45,7 +45,7 @@ const vite = await createServer({ configFile: new URL("../../apps/web/vite.confi
 try {
   const views = await vite.ssrLoadModule("/src/prerender-views.tsx") as typeof import("../../apps/web/src/prerender-views");
   const pages: string[] = [];
-  for (const { slug, title, description, html } of views.marketingPages(catalogue)) {
+  for (const { slug, title, description, html } of views.marketingPages()) {
     const path = slug ? `/${slug}` : "/";
     pages.push(path);
     // Only the home page shows tutors, so only it embeds the catalogue.

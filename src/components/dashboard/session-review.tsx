@@ -1,5 +1,5 @@
 import { ReturnToDashboardLink } from "./return-to-dashboard-link";
-import { Play, Video } from "lucide-react";
+import { HandPlay as Play, HandVideo as Video } from "@/components/marketing/hand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { boardLabel, subjectLabel } from "@/lib/subjects";

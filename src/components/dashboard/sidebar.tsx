@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { LayoutDashboard, Users, MessageCircle, Clock, Landmark, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { HandOverview as LayoutDashboard, HandUsers as Users, HandChat as MessageCircle, HandClock as Clock, HandBank as Landmark, HandLogOut as LogOut, HandPanelClose as PanelLeftClose, HandPanelOpen as PanelLeftOpen } from "@/components/marketing/hand-icons";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/marketing/wordmark";
 import type { UserRole } from "@/lib/types";
@@ -11,7 +11,7 @@ import type { UserRole } from "@/lib/types";
 /** Remembered across visits, same key the sidebar reads and writes. */
 const COLLAPSE_STORAGE_KEY = "dashboard-sidebar-collapsed";
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
+type NavItem = { href: string; label: string; icon: (props: { className?: string }) => React.ReactNode };
 
 /**
  * One entry per route. Earlier revisions listed "Children"/"Students"/

@@ -36,5 +36,5 @@ export default async function StudentDashboardPage() {
   );
 }
 import Link from "next/link";
-import { CalendarPlus } from "lucide-react";
+import { HandCalendarPlus as CalendarPlus } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";

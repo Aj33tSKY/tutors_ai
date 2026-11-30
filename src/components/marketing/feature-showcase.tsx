@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FileText, Maximize, Pause, Pencil, Send, SkipForward, Sparkles, Video, Volume2 } from "lucide-react";
+import { FileText, Maximize, Pause, Pencil, Send, SkipForward, Sparkles, Video, Volume2 } from "lucide-react";
+import { HandArrowUpRight as ArrowUpRight } from "./hand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "./reveal";
@@ -32,7 +33,6 @@ export function FeatureShowcase() {
                 setChapter(next);
                 document.getElementById(`memory-tab-${next}`)?.focus();
               }} tabIndex={chapter === index ? 0 : -1}>
-                <span className="landing-memory__number">0{index + 1}</span>
                 <span><strong>{item.label}</strong><span className="landing-memory__chapter-body">{item.body}</span></span>
                 <ArrowUpRight size={17} aria-hidden="true" />
               </button>

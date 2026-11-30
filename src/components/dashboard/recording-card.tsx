@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Maximize, Minimize } from "lucide-react";
+import { HandMaximize as Maximize, HandMinimize as Minimize } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 

@@ -1,5 +1,5 @@
 import { AppLink } from "../navigation";
-import { MessageCircle } from "lucide-react";
+import { HandChat as MessageCircle } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 

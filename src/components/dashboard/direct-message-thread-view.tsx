@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, ImageIcon, Paperclip, Send, X } from "lucide-react";
+import { HandFileText as FileText, HandImage as ImageIcon, HandPaperclip as Paperclip, HandSend as Send, HandX as X } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { usePolling } from "@/lib/use-polling";

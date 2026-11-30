@@ -1,5 +1,5 @@
 import { AppLink as Link } from "@/components/navigation";
-import { ArrowRight, CalendarDays, FileText, MessageCircle } from "lucide-react";
+import { HandArrowRight as ArrowRight, HandCalendar as CalendarDays, HandFileText as FileText, HandChat as MessageCircle } from "@/components/marketing/hand-icons";
 import { subjectLabel } from "@/lib/subjects";
 import type { CalendarSession } from "@/lib/types";
 

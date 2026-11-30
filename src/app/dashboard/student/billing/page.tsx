@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CreditCard, ExternalLink, Receipt, ShieldCheck } from "lucide-react";
+import { HandCard as CreditCard, HandExternal as ExternalLink, HandReceipt as Receipt, HandShield as ShieldCheck } from "@/components/marketing/hand-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

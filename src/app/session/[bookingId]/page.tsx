@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Video } from "lucide-react";
+import { HandArrowLeft as ArrowLeft, HandVideo as Video } from "@/components/marketing/hand-icons";
 import { createClient } from "@/lib/supabase/server";
 import { subjectLabel } from "@/lib/subjects";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,8 @@ import { LiveKitRoom, VideoConference, useRoomContext } from "@livekit/component
 import { ConnectionState, Room, RoomEvent, type RoomOptions } from "livekit-client";
 import "@livekit/components-styles";
 import { usePolling } from "@/lib/use-polling";
-import { Check, LoaderCircle, Maximize2, Minimize2, Play, Video } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { HandCheck as Check, HandMaximize as Maximize2, HandMinimize as Minimize2, HandPlay as Play, HandVideo as Video } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 
 // Screen shares are recorded exactly as published, and the container follows

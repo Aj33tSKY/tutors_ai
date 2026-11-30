@@ -44,9 +44,9 @@ export function HeroVideo() {
   }, [inView, reduced]);
 
   return (
-    <video ref={video} className="landing-hero__video" autoPlay muted loop playsInline preload="auto" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
+    <div className="landing-hero__frame"><video ref={video} className="landing-hero__video" autoPlay muted loop playsInline preload="auto" poster="/demo/hero-call-poster.jpg" aria-hidden="true" tabIndex={-1}>
       <source src="/demo/hero-call.mp4" type="video/mp4" />
       <source src="/demo/hero-call.webm" type="video/webm" />
-    </video>
+    </video></div>
   );
 }

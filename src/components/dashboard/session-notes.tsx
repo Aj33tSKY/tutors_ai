@@ -3,7 +3,7 @@
 import { useActionState, useState, type ComponentPropsWithoutRef } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { FileText, Pencil, RotateCcw } from "lucide-react";
+import { HandFileText as FileText, HandPencil as Pencil, HandUndo as RotateCcw } from "@/components/marketing/hand-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
