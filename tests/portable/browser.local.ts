@@ -52,11 +52,11 @@ export async function checkBrowser(input: { url: string; anonKey: string; studen
       await page.goto(`${origin}${path}`);
       await expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeVisible();
     }
-    // In-page anchors must scroll: the router alone only changes the hash, which left "See what stays with you" doing nothing.
+    // In-page anchors must scroll: the router alone only changes the hash, which left "See what you get" doing nothing.
     await page.goto(`${origin}/`);
-    await page.getByRole("link", { name: /See what stays with you/ }).click();
-    await expect(page.locator("#lesson-memory")).toBeInViewport();
-    assert.equal(new URL(page.url()).hash, "#lesson-memory");
+    await page.getByRole("link", { name: /See what you get/ }).click();
+    await expect(page.locator("#lesson-demo")).toBeInViewport();
+    assert.equal(new URL(page.url()).hash, "#lesson-demo");
     await page.goto(`${origin}/sign-up`);
     await expect(page.getByRole("link", { name: "Terms of service" })).toHaveAttribute("href", "/terms");
     await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
