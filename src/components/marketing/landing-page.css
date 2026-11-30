@@ -29,17 +29,17 @@
 .landing-photo-caption { position: absolute; left: 20px; bottom: 20px; border-radius: 6px; background: #ffffffed; padding: 9px 12px; color: #262a26; font-size: 11px; backdrop-filter: blur(8px); }
 .landing-section-intro h2, .landing-how h2, .landing-tutors__title, .landing-cta h2 { margin: 0; font-size: clamp(32px, 3.5vw, 48px); line-height: 1.12; letter-spacing: -.045em; font-weight: 500; }
 .landing-cta h2 em { font-style: normal; color: var(--primary); }
-.landing-memory { padding-block: 100px; background: color-mix(in srgb, var(--foreground) 2%, var(--background)); scroll-margin-top: 80px; }
+.landing-memory { padding-block: 72px 80px; scroll-margin-top: 80px; }
 .landing-section-intro { text-align: center; }
 .landing-section-intro > p:last-child { margin: 26px 0 0; font-size: 15px; line-height: 1.8; color: var(--muted-foreground); }
-.landing-memory__layout { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(40px, 7vw, 96px); align-items: center; max-width: 1100px; margin: 64px auto 0; }
-.landing-memory__chapters { display: flex; flex-direction: column; gap: 12px; }
-.landing-memory__chapters button { display: grid; grid-template-columns: 25px 1fr 18px; align-items: start; gap: 18px; text-align: left; padding: 24px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; background: transparent; transition: background .3s, border-color .3s; color: var(--foreground); }
+.landing-memory__layout { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(32px, 5vw, 72px); align-items: start; max-width: 1100px; margin: 36px auto 0; }
+.landing-memory__chapters { display: flex; flex-direction: column; gap: 6px; }
+.landing-memory__chapters button { display: grid; grid-template-columns: 25px 1fr 18px; align-items: start; gap: 16px; text-align: left; padding: 20px 22px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; background: transparent; transition: background .3s, border-color .3s; color: var(--foreground); }
 .landing-memory__chapters button[aria-selected="true"] { background: var(--background); border-color: var(--border); box-shadow: 0 4px 18px #00000004; }
 .landing-memory__number { color: var(--muted-foreground); font-size: 11px; padding-top: 2px; }
 .landing-memory__chapters small { display: block; color: var(--muted-foreground); font-size: 10px; margin-bottom: 8px; }
 .landing-memory__chapters strong { display: block; font-size: 18px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; }
-.landing-memory__chapter-body { display: block; max-width: 320px; margin-top: 12px; font-size: 13px; color: var(--muted-foreground); line-height: 1.8; }
+.landing-memory__chapter-body { display: block; max-width: 320px; margin-top: 6px; font-size: 13px; color: var(--muted-foreground); line-height: 1.65; }
 .landing-memory__chapters button > svg { margin-top: 3px; opacity: .3; }
 .landing-memory__chapters button[aria-selected="true"] > svg { opacity: 1; }
 .landing-memory__stage { min-width: 0; padding: 24px; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 3%, var(--background)); }
@@ -53,7 +53,7 @@
 .landing-mini-icon { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 7px; background: color-mix(in srgb, var(--primary) 9%, var(--background)); }
 .landing-artifact-tag { font-size: 8px; color: var(--muted-foreground); font-weight: 400; }
 .landing-memory__artifact--app { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
-@media (min-width: 901px) { .landing-memory__artifact--app { min-height: 620px; } }
+@media (min-width: 901px) { .landing-memory__artifact--app { min-height: 520px; } }
 .landing-memory__quote { position: relative; margin-top: 28px; padding-left: 16px; }
 .landing-quote-mark { position: absolute; top: -10px; left: -3px; color: var(--primary); font-size: 34px; }
 .landing-memory__quote p { font-size: 22px; line-height: 1.5; letter-spacing: -.025em; }
@@ -81,10 +81,10 @@
 .landing-revision-answer > svg { flex-shrink: 0; margin-top: 4px; color: var(--muted-foreground); }
 .landing-revision-answer p { font-size: 13px; line-height: 1.85; margin: 0; }
 .landing-revision-source { display: inline-flex; align-items: center; gap: 6px; margin: 20px 0 0 25px; color: var(--muted-foreground); font-size: 9px; }
-.landing-tutors { padding-block: 100px; }
+.landing-tutors { padding-block: 72px; }
 .landing-tutors__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
 .landing-tutors__card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
-.landing-how { padding-block: 100px; }
+.landing-how { padding-block: 72px; background: var(--band-lilac); }
 .landing-how__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .landing-how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; margin-top: 56px; }
 .landing-how__step { position: relative; }
@@ -94,7 +94,7 @@
 .landing-how__step p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; max-width: 300px; }
 .landing-how__practical { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted-foreground); }
 .landing-how__practical a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
-.landing-cta { padding-block: 24px 100px; }
+.landing-cta { padding-block: 72px 88px; }
 @keyframes landing-artifact-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 1099px) {
   .landing-hero__layout { grid-template-columns: 1fr; gap: 10px; max-width: 900px; }
@@ -279,7 +279,7 @@
 @media (max-width: 480px) { .conversation-recording { top: 35px; right: 20px; } }
 
 /* The lesson demo under the hero: three pre-rendered videos (scripts/demo). The stage is deliberately light in both themes. */
-.landing-demo { padding-block: 96px 24px; text-align: center; }
+.landing-demo { padding-block: 72px 80px; text-align: center; background: var(--band-lilac); }
 .landing-demo h2 { margin: 0 auto; max-width: 18ch; font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; text-wrap: balance; }
 .landing-demo__sub { max-width: 520px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 17px; line-height: 1.6; }
 .landing-demo__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 34px; padding: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); }
@@ -291,15 +291,15 @@
 .landing-demo__video[data-active="true"] { opacity: 1; visibility: visible; }
 .landing-demo__frame { position: relative; max-width: 1280px; margin: 34px auto 0; }
 @media (max-width: 700px) {
-  .landing-demo { padding-block: 64px 16px; }
+  .landing-demo { padding-block: 52px 52px; }
   /* The scene is 32:15; a phone shows its centre (the card and the nearest chips) at a readable size. */
   .landing-demo__stage { aspect-ratio: 6 / 5; border-radius: 20px; }
   .landing-demo__tab { padding: 10px 16px; }
 }
 
 /* All your lessons in one place: the dashboard calendar as a static snapshot. */
-.landing-lessons { padding-block: 96px 104px; }
-.landing-lessons__window { max-width: 1000px; margin: 56px auto 0; }
+.landing-lessons { padding-block: 72px 80px; background: var(--band-aubergine); }
+.landing-lessons__window { max-width: 1000px; margin: 40px auto 0; }
 .landing-lessons__frame { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--background); box-shadow: 0 24px 60px -34px rgba(40, 24, 100, .35), 0 2px 6px rgba(40, 24, 100, .06); text-align: left; }
 .landing-lessons__main { flex: 1; min-width: 0; padding: 24px; }
 .landing-lessons__scroll { overflow-x: auto; }
@@ -339,3 +339,12 @@
 .landing-notes__scribbles { position: absolute; inset: 0; width: 100%; height: 100%; }
 .landing-notes__scribbles * { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; opacity: .75; }
 .landing-notes__scribbles .dot { fill: var(--ink); stroke: none; }
+
+/* Palette bands: sections alternate between the page background, Soft Lilac and Deep Aubergine so the page reads as chapters. */
+:root { --band-lilac: #e9dfff; --band-aubergine: #291447; }
+:root.dark { --band-lilac: #1b1334; }
+.landing-lessons .landing-kicker { color: #a987f5; }
+.landing-lessons h2 { color: #fff; }
+.landing-lessons .landing-section-intro > p:last-child { color: #d9cdf6; }
+.landing-lessons .landing-text-link { color: #fff; }
+.landing-lessons__frame { border-color: rgba(255, 255, 255, .14); box-shadow: 0 30px 70px -36px rgba(0, 0, 0, .6); }

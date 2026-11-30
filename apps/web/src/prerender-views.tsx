@@ -21,7 +21,7 @@ import type { PublicTutor, TutorCatalogue } from "../../../packages/contracts/sr
 const framed = (content: React.ReactNode) => renderToString(<div><SiteHeader/><main className="flex-1">{content}</main><SiteFooter/></div>);
 export const marketingPages = (catalogue: TutorCatalogue): Array<{ slug: string; title: string; description: string; html: string }> => [
   { slug: "", title: "Hybridtutors — A-Level STEM Tutoring, Grounded in Every Session", description: "UK A-Level Maths, Further Maths, Physics, Chemistry, Biology and Computing tutoring. Live sessions, automatic topic mapping, and an AI revision assistant grounded in your own tutor's words.",
-    html: framed(<><Hero/><LessonDemo/><AllLessons/><FeatureShowcase/><TutorShowcase tutors={catalogue.tutors.slice(0, 6)}/><HowItWorks/><CtaSection/></>) },
+    html: framed(<><Hero/><LessonDemo/><FeatureShowcase/><AllLessons/><TutorShowcase tutors={catalogue.tutors.slice(0, 6)}/><HowItWorks/><CtaSection/></>) },
   { slug: "pricing", title: "Pricing · Hybridtutors", description: "Your first lesson with every tutor is free. Later lessons are invoiced after they happen.", html: framed(<Pricing/>) },
   { slug: "how-it-works", title: "How it works · Hybridtutors", description: "Request a lesson, meet your tutor live, and revise from your own session notes.", html: framed(<HowItWorksPage/>) },
   { slug: "about", title: "Safeguarding & compliance · Hybridtutors", description: "How tutors are approved, how recordings are consented to and kept, and how your data is protected.", html: framed(<About/>) },

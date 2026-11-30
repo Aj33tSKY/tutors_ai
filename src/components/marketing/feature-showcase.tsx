@@ -56,7 +56,7 @@ export function FeatureShowcase() {
                     <CardAction><span className="inline-flex h-7 items-center rounded-md px-2.5 text-muted-foreground"><Maximize className="size-4" /></span></CardAction>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black" aria-hidden="true">
+                    <div className="relative aspect-[21/9] w-full overflow-hidden rounded-lg bg-black" aria-hidden="true">
                       <svg viewBox="0 0 320 180" className="h-full w-full">
                         <circle cx="160" cy="92" r="52" fill="none" stroke="#ffffff55" strokeWidth="1.5" strokeDasharray="3 4" />
                         <circle cx="160" cy="40" r="6" fill="#a98bf5" />
