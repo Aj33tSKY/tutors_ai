@@ -150,8 +150,9 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
               </div>
             </div>
             <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between"><Label htmlFor="headline">Headline</Label><Counter value={headline} max={120} /></div>
-              <Input id="headline" value={headline} maxLength={120} onChange={(event) => setHeadline(event.target.value)} placeholder="e.g. Physics specialist who makes mechanics click" />
+              <div className="flex items-baseline justify-between"><Label htmlFor="headline">Tagline</Label><Counter value={headline} max={120} /></div>
+              <Input id="headline" value={headline} maxLength={120} onChange={(event) => setHeadline(event.target.value)} placeholder="e.g. Physics & Further Maths · Imperial College London" />
+              <p className="text-xs text-muted-foreground">One line, like a LinkedIn headline. It appears under your name and in search results; your longer bio stays on your profile page.</p>
             </div>
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between"><Label htmlFor="bio">Short bio</Label><Counter value={bio} max={2000} /></div>
