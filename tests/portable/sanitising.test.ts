@@ -17,11 +17,11 @@ test("multi-line text keeps its line breaks but not blank-line runs or trailing 
   assert.equal(plainBlock(10).safeParse("x".repeat(11)).success, false);
 });
 test("the tutor profile schema is strict, bounded and cleans what it accepts", () => {
-  const valid = { fullName: " Maya  Patel ", headline: "", bio: "", location: "Leeds", qualifications: "", yearsExperience: 3, subjects: ["Physics", "Physics"], boards: ["AQA"], hourlyRatePence: 4500 };
+  const valid = { fullName: " Maya  Patel ", headline: "", bio: "", location: "Leeds", qualifications: "", yearsExperience: 3, subjects: ["Physics", "Physics"], boards: ["AQA"], hourlyRatePence: 4500, acceptingEnquiries: true };
   const parsed = tutorProfileInput.safeParse(valid);
   assert.equal(parsed.success && parsed.data.fullName, "Maya Patel");
   assert.deepEqual(parsed.success && parsed.data.subjects, ["Physics"]);
-  for (const bad of [{ dbsVerified: true }, { hourlyRatePence: 999 }, { hourlyRatePence: 25001 }, { hourlyRatePence: 4500.5 }, { yearsExperience: 61 }, { fullName: "A" }, { subjects: ["Astrology"] }, { confirmSensitiveChange: "yes" }])
+  for (const bad of [{ dbsVerified: true }, { hourlyRatePence: 999 }, { hourlyRatePence: 25001 }, { hourlyRatePence: 4500.5 }, { yearsExperience: 61 }, { fullName: "A" }, { subjects: ["Astrology"] }, { confirmSensitiveChange: "yes" }, { acceptingEnquiries: "yes" }])
     assert.equal(tutorProfileInput.safeParse({ ...valid, ...bad }).success, false, JSON.stringify(bad));
 });
 
