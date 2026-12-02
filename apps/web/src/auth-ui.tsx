@@ -1,15 +1,17 @@
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
-import { Wordmark } from "../../../src/components/marketing/wordmark.js";
+import { Loader2 } from "lucide-react";
+import { HandAlert as AlertCircle, HandCheck as Check, HandCheckCircle as CheckCircle2, HandEye as Eye, HandEyeOff as EyeOff } from "../../../src/components/marketing/hand-icons.js";
+import { MonoWordmark } from "../../../src/components/marketing/wordmark.js";
+import "../../../src/components/marketing/paper-pages.css";
 import { Input } from "../../../src/components/ui/input.js";
 import { api } from "./api.js";
 
 /** The sign-in family of pages: a calm form on the left, the product story on the right (large screens only). */
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
-  return <div className="grid min-h-screen bg-background text-foreground lg:grid-cols-2">
+  return <div className="auth-paper grid min-h-screen bg-background text-foreground lg:grid-cols-2">
     <div className="flex flex-col px-6 py-6 sm:px-10">
-      <header><Link to="/" aria-label="Hybridtutors home" className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"><Wordmark/></Link></header>
+      <header><Link to="/" aria-label="Hybridtutors home" className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"><MonoWordmark className="h-8"/></Link></header>
       <main className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
         <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2rem]">{title}</h1>
         {subtitle && <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{subtitle}</p>}
@@ -32,15 +34,14 @@ const wave = (seed: number, amplitude: number) => {
 };
 
 function BrandPanel() {
-  return <aside aria-hidden="true" className="relative hidden overflow-hidden border-l bg-card lg:flex lg:items-center lg:justify-center">
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_25%_15%,color-mix(in_oklab,var(--primary)_20%,transparent),transparent_70%),radial-gradient(60%_50%_at_90%_95%,color-mix(in_oklab,var(--violet)_14%,transparent),transparent_70%)]"/>
-    <div className="relative w-full max-w-[460px] px-10">
-      <p className="text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-muted-foreground">One-to-one A-Level tutoring</p>
-      <p className="mt-4 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.03em]">A little <span className="text-primary">more</span> from every lesson.</p>
-      <p className="mt-4 max-w-[26rem] text-[0.9375rem] leading-relaxed text-muted-foreground">Learn with a specialist tutor, then come back to their explanations, your breakthroughs, and what to practise next.</p>
-      <div className="mt-8 rounded-2xl border bg-background/70 p-5 shadow-[0_24px_60px_-28px_rgb(0_0_0/0.45)] backdrop-blur">
+  return <aside aria-hidden="true" className="auth-panel relative hidden overflow-hidden lg:flex lg:items-center lg:justify-center">
+    <div className="relative w-full max-w-[470px] px-10">
+      <p className="auth-kicker">One-to-one A-Level tutoring</p>
+      <p className="auth-headline mt-3">A little <span className="text-primary">more</span> from every lesson.</p>
+      <p className="mt-4 max-w-[26rem] text-[0.9375rem] leading-relaxed text-foreground/75">Learn with a specialist tutor, then come back to their explanations, your breakthroughs, and what to practise next.</p>
+      <div className="auth-card mt-8 p-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-primary/20 text-sm font-semibold text-foreground">MJ</span>
+          <span className="grid size-9 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">MJ</span>
           <div className="leading-tight"><p className="text-sm font-medium">Mr. Johnson</p><p className="text-xs text-muted-foreground">A-Level Physics · lesson notes</p></div>
           <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary"/>Summarised</span>
         </div>
@@ -53,7 +54,7 @@ function BrandPanel() {
       </div>
       <ul className="mt-8 space-y-3 text-sm">
         {["Only approved tutors appear in search", "Lessons are recorded with consent, then summarised", "A revision assistant grounded in your own lessons"].map((line) =>
-          <li key={line} className="flex items-start gap-2.5"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Check className="size-3.5" strokeWidth={3}/></span><span>{line}</span></li>)}
+          <li key={line} className="flex items-start gap-2.5"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Check size={16}/></span><span>{line}</span></li>)}
       </ul>
     </div>
   </aside>;

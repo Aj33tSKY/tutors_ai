@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/marketing/wordmark";
+import { MonoWordmark } from "@/components/marketing/wordmark";
+import "@/components/marketing/paper-pages.css";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="border-b border-border/70">
         <div className="shell flex h-16 items-center">
           <Link href="/" aria-label="Hybridtutors — home">
-            <Wordmark />
+            <MonoWordmark className="h-8" />
           </Link>
         </div>
       </div>

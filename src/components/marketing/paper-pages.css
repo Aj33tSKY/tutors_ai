@@ -12,3 +12,19 @@
 .marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .paper-header p, :root.dark .paper-header .text-lg, :root.dark .paper-header .text-muted-foreground { color: #f0e9fc; }
+
+/* Sign-in and sign-up: the form stays calm; the right-hand panel carries the stripes, with the brand headline face. */
+.auth-paper h1 { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; }
+.auth-panel { background: url("/paper/retro-light.jpg") center / cover no-repeat; }
+:root.dark .auth-panel { background-image: url("/paper/retro-dark.jpg"); }
+.auth-kicker { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 15px; color: var(--primary); }
+:root.dark .auth-kicker { color: #c9b3ff; }
+.auth-headline { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 44px; line-height: 1.06; letter-spacing: -.04em; }
+:root.dark .auth-panel, :root.dark .auth-panel p, :root.dark .auth-panel li { color: #f4efff; }
+:root.dark .auth-panel .text-muted-foreground { color: #d6c9f0; }
+.auth-card { border-radius: 22px; background: var(--card); color: var(--card-foreground); box-shadow: 0 18px 44px -26px rgba(30, 14, 70, .5); }
+:root.dark .auth-card, :root.dark .auth-card p { color: var(--card-foreground); }
+:root.dark .auth-card .text-muted-foreground { color: var(--muted-foreground); }
+:root.dark .auth-panel .text-primary { color: #e3d6ff; }
+:root.dark .auth-panel li > span:first-child { background: rgba(255, 255, 255, .18); }
+:root.dark .auth-card .text-primary { color: #b79bff; }
