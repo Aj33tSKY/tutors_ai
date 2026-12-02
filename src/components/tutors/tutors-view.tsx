@@ -14,8 +14,16 @@ import { PRICE_BANDS, type PublicTutor, type TutorCatalogue, type TutorQuery } f
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 /** Subject pills are the brand violet; exam boards are quieter outlined pills, so the two read as different things at a glance. */
-const subjectPill = "rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary";
-const boardPill = "rounded-full border border-border px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground";
+const subjectPill = "rounded-full bg-primary/10 px-3.5 py-1 text-sm font-semibold text-primary";
+const boardPill = "rounded-full border border-border px-3 py-0.5 text-sm font-medium text-foreground/80";
+const pillCaption = "text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase";
+/** Subjects and exam boards as captioned rows of pills: the same on a tutor's page and on their card in the search results. */
+function TeachesPills({ subjects, boards }: { subjects: PublicTutor["subjects"]; boards: PublicTutor["boards"] }) {
+  return <div className="space-y-4">
+    <div className="space-y-2"><p className={pillCaption}>Subjects</p><ul className="flex flex-wrap gap-2">{subjects.map((subject) => <li key={subject} className={subjectPill}>{subjectLabel(subject)}</li>)}</ul></div>
+    {boards.length > 0 && <div className="space-y-2"><p className={pillCaption}>Exam boards</p><ul className="flex flex-wrap gap-2">{boards.map((board) => <li key={board} className={boardPill}>{boardLabel(board)}</li>)}</ul></div>}
+  </div>;
+}
 const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 
 /** Builds a filter href without dropping the other active filters. */
@@ -49,10 +57,7 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
             <h2 className="display-md">{t.fullName}</h2>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t.headline || t.subjects.map(subjectLabel).join(" & ")}</p>
-          <dl className="mt-5 mb-6 space-y-2">
-            <div className="flex flex-wrap gap-1.5"><dt className="sr-only">Subjects</dt>{t.subjects.map((subject) => <dd key={subject} className={subjectPill}>{subjectLabel(subject)}</dd>)}</div>
-            <div className="flex flex-wrap gap-1.5"><dt className="sr-only">Exam boards</dt>{t.boards.map((board) => <dd key={board} className={boardPill}>{boardLabel(board)}</dd>)}</div>
-          </dl>
+          <div className="mt-5 mb-6"><TeachesPills subjects={t.subjects} boards={t.boards}/></div>
           <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="text-xs font-medium text-muted-foreground">Approved tutor · {!t.acceptingEnquiries ? "Not accepting enquiries" : t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
             <span className="font-heading text-2xl text-brand-strong tabular-nums">{pounds(t.hourlyRatePence)}<span className="font-mono text-xs text-muted-foreground">/hr</span></span></div>
           <span className="mt-4 text-sm font-medium text-brand-strong">{t.acceptingEnquiries ? "View profile and request a free first lesson →" : "View profile →"}</span>
@@ -119,12 +124,7 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
         </div>
       </div>
     </header>
-    <div className={section}><h2 className={heading}>Teaches</h2><div className="space-y-4">
-      <div className="space-y-2"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Subjects</p>
-        <ul className="flex flex-wrap gap-2">{tutor.subjects.map((subject) => <li key={subject} className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">{subjectLabel(subject)}</li>)}</ul></div>
-      {tutor.boards.length > 0 && <div className="space-y-2"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Exam boards</p>
-        <ul className="flex flex-wrap gap-2">{tutor.boards.map((board) => <li key={board} className="rounded-full border border-border px-3.5 py-1 text-sm font-medium text-foreground/80">{boardLabel(board)}</li>)}</ul></div>}
-    </div></div>
+    <div className={section}><h2 className={heading}>Teaches</h2><TeachesPills subjects={tutor.subjects} boards={tutor.boards}/></div>
     {(tutor.qualifications || experience) && <div className={section}><h2 className={heading}>Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
     {tutor.bio && <div className={section}><h2 className={heading}>About</h2><p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
   </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24">
