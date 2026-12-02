@@ -104,8 +104,10 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
       <h1 className="display-xl">{tutor.fullName}</h1>
     </div>
     <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{tutor.headline}</p>
+    {tutor.location && <p className="mt-3 text-sm text-muted-foreground">{tutor.location}</p>}
     <dl className="mt-12 grid grid-cols-3 border-t border-hairline">{facts.map((f, i) => <div key={f.label} className={`border-hairline py-7 pr-3 ${i > 0 ? "border-l pl-3 sm:pl-5" : ""}`}><dt className="eyebrow">{f.label}</dt><dd className="mt-3 text-lg font-semibold text-brand-strong sm:text-2xl">{f.value}</dd></div>)}</dl>
     <div className="mt-16 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">About</h2><p className="max-w-xl leading-relaxed text-muted-foreground">{tutor.bio}</p></div>
+    {tutor.qualifications && <div className="mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Qualifications</h2><p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p></div>}
     <div className="mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Teaches</h2><div className="space-y-4"><p className="font-heading text-xl">{tutor.subjects.map(subjectLabel).join(", ")}</p><p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{tutor.boards.map(boardLabel).join(" · ")}</p></div></div>
   </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24"><h2 className="display-md">Request a lesson</h2>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Your first lesson with this tutor is free. Later lessons are {pounds(tutor.hourlyRatePence)} per hour and invoiced after completion.</p><div className="mt-7">{request}</div></aside></div></div>;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plainBlock } from "./text";
 
 export const availabilityInput = z.object({
   dayOfWeek: z.number().int().min(0).max(6),
@@ -10,4 +11,4 @@ export type Contact = { id: string; fullName: string; email: string; sessionCoun
 export type PendingTutor = { id: string; hourly_rate: number; dbs_verified: boolean; subjects: string[];
   profiles: { full_name: string; email: string } | { full_name: string; email: string }[] };
 export type AdminOverview = { profileCount: number; bookingCount: number; pendingTutors: PendingTutor[] };
-export const tutorApproval = z.object({ evidenceNote: z.string().trim().min(20).max(1000), confirmed: z.literal(true) }).strict();
+export const tutorApproval = z.object({ evidenceNote: plainBlock(1000, 20), confirmed: z.literal(true) }).strict();

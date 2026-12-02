@@ -27,7 +27,7 @@ import { eventIntake, normalizeStripeEvent, type EventIntake } from "../../../pa
 import { WebhookReceiver, type WebhookEvent } from "livekit-server-sdk";
 import { normalizeLiveKitEvent } from "../../../packages/jobs/src/livekit-events.js";
 import { tutorQuery, lessonRequestInput } from "../../../packages/contracts/src/tutors.js";
-import { publicTutors, publicTutor, openSlots, requestLesson } from "../../../packages/domain/src/tutors.js";
+import { publicTutors, publicTutor, openSlots, requestLesson, ownTutorProfile, saveTutorProfile, saveTutorAvatar } from "../../../packages/domain/src/tutors.js";
 import { createClient } from "@supabase/supabase-js";
 import { chatRequest } from "../../../packages/contracts/src/chat.js";
 import { chatTurn, chatConversations, createChatConversation, chatTranscript, deleteChatConversation } from "../../../packages/domain/src/chat.js";
@@ -311,6 +311,18 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     const students = ids.length ? await c.get("client").from("profiles").select("id,full_name").in("id", ids) : { data: [], error: null };
     databaseResult(students.error);
     return c.json({ requests: result.data ?? [], studentNames: Object.fromEntries((students.data ?? []).map((student) => [student.id, student.full_name])), total: result.count ?? 0, page, pageSize: 50 });
+  });
+  app.get("/v1/tutor/profile", async (c) => c.json({ profile: await ownTutorProfile(c.get("client"), c.get("identity")) }));
+  app.put("/v1/tutor/profile", async (c) => c.json({ profile: await saveTutorProfile(c.get("client"), c.get("identity"), await c.req.json()) }));
+  app.put("/v1/tutor/avatar", async (c) => {
+    // multipart: `cropped` (required), `original` and `frame` (optional). Sizes and types are checked again in the domain, from the bytes.
+    const form = await c.req.parseBody();
+    const bytes = async (value: unknown) => value instanceof File ? new Uint8Array(await value.arrayBuffer()) : undefined;
+    const cropped = await bytes(form.cropped);
+    if (!cropped) throw new AppError(400, "invalid_image", "No photo was sent");
+    let frame: unknown;
+    if (typeof form.frame === "string") { try { frame = JSON.parse(form.frame); } catch { throw new AppError(400, "invalid_frame", "The photo frame is not valid"); } }
+    return c.json(await saveTutorAvatar(c.get("client"), c.get("identity"), { cropped, original: await bytes(form.original), frame }));
   });
   app.get("/v1/tutor/availability", async (c) => {
     const { data, error } = await c.get("client").from("availability").select("id,tutor_id,day_of_week,start_time,end_time")

@@ -2,6 +2,7 @@ import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import { useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TutorProfileEditor } from "../../../src/components/dashboard/tutor-profile-editor.js";
 import { AvailabilityView } from "../../../src/components/dashboard/availability-view.js";
 import { ContactsList } from "../../../src/components/dashboard/contacts-list.js";
 import { AdminOverviewView } from "../../../src/components/dashboard/admin-overview.js";
@@ -16,10 +17,13 @@ function PortalFrame({ children }: { children: ReactNode }) {
   // Sign-out lives in the dashboard frame; this only lays the page out.
   return <div className="mx-auto max-w-6xl space-y-6"><BackArrow href="/dashboard" label="Back to the dashboard"/>{children}</div>;
 }
-export function AvailabilityPage() {
+/** The tutor's public profile editor: photo, words, what they teach, and (below, with its own save buttons) their weekly availability. */
+export function TutorProfileEditorPage() {
   const client = useQueryClient();
   const identity = useQuery({ queryKey: ["identity"], queryFn: api.me });
-  const slots = useQuery({ queryKey: ["availability", identity.data?.identity.id], queryFn: api.availability, enabled: identity.data?.identity.profile.role === "tutor" });
+  const isTutor = identity.data?.identity.profile.role === "tutor";
+  const profile = useQuery({ queryKey: ["tutor-profile", identity.data?.identity.id], queryFn: api.tutorProfile, enabled: isTutor });
+  const slots = useQuery({ queryKey: ["availability", identity.data?.identity.id], queryFn: api.availability, enabled: isTutor });
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   async function change(operation: () => Promise<unknown>) {
@@ -27,13 +31,17 @@ export function AvailabilityPage() {
     try { await operation(); await client.invalidateQueries({ queryKey: ["availability"] }); }
     catch (cause) { setError(cause); } finally { setPending(false); }
   }
-  if (identity.error || slots.error) return <Failure error={identity.error || slots.error}/>;
+  if (identity.error || profile.error || slots.error) return <Failure error={identity.error || profile.error || slots.error}/>;
   if (!identity.data) return <p role="status">Loading your account…</p>;
-  if (identity.data.identity.profile.role !== "tutor") return <Failure error={new Error("Tutor access required")}/>;
-  if (!slots.data) return <p role="status">Loading availability…</p>;
-  return <main className="mx-auto max-w-5xl space-y-6 p-8"><BackArrow href="/dashboard" label="Back to the dashboard"/>{error ? <Failure error={error}/> : null}<AvailabilityView slots={slots.data.slots} pending={pending}
-    addAvailabilityAction={(data) => change(() => api.addAvailability(Number(data.get("day_of_week")), String(data.get("start_time")), String(data.get("end_time"))))}
-    removeAvailabilityAction={(data) => change(() => api.removeAvailability(String(data.get("id"))))}/></main>;
+  if (!isTutor) return <Failure error={new Error("Tutor access required")}/>;
+  if (!profile.data || !slots.data) return <p role="status">Loading your profile…</p>;
+  return <div className="mx-auto max-w-5xl space-y-6"><BackArrow href="/dashboard" label="Back to the dashboard"/>
+    <TutorProfileEditor profile={profile.data.profile} tutorId={identity.data.identity.id}
+      onSave={async (input) => { const saved = await api.saveTutorProfile(input); client.setQueryData(["tutor-profile", identity.data.identity.id], saved); await client.invalidateQueries({ queryKey: ["public-tutors"] }); }}
+      onPhoto={async (photo) => { await api.uploadAvatar(photo); await client.invalidateQueries({ queryKey: ["tutor-profile"] }); }}
+      availability={<>{error ? <Failure error={error}/> : null}<AvailabilityView embedded slots={slots.data.slots} pending={pending}
+        addAvailabilityAction={(data) => change(() => api.addAvailability(Number(data.get("day_of_week")), String(data.get("start_time")), String(data.get("end_time"))))}
+        removeAvailabilityAction={(data) => change(() => api.removeAvailability(String(data.get("id"))))}/></>}/></div>;
 }
 export function ContactsPage({ role }: { role: "student" | "tutor" }) {
   const identity = useQuery({ queryKey: ["identity"], queryFn: api.me });

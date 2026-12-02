@@ -2,7 +2,7 @@ import { z } from "zod";
 import { notesInput } from "./reviews.js";
 import { availabilityInput, tutorApproval } from "./portal.js";
 import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput } from "./scheduling.js";
-import { lessonRequestInput } from "./tutors.js";
+import { lessonRequestInput, tutorProfileInput } from "./tutors.js";
 import { chatRequest } from "./chat.js";
 import { autoChargeInput } from "./billing.js";
 import { credentials, signup, resetRequest, passwordUpdate, authCode, roleChoice, renameBooking } from "./index.js";
@@ -64,6 +64,8 @@ export const openapi = {
     "/v1/admin/overview": { get: operation("Read administrator counts and verification queue") },
     "/v1/admin/tutors/{id}/approve": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: operation("Approve a tutor with recorded safeguarding evidence", tutorApproval) },
     "/v1/contacts": { get: operation("Read contacts related by bookings or lesson requests") },
+    "/v1/tutor/profile": { get: operation("Read own public profile, including its read-only verification status"), put: operation("Update own public profile (never verification, rating or demo status)", tutorProfileInput) },
+    "/v1/tutor/avatar": { put: operation("Save a profile photo: a square circle-crop (webp, jpeg or png, at most 512 KB) plus, optionally, the full photo (private, at most 3 MB) and its frame, as multipart form data") },
     "/v1/tutor/availability": { get: operation("Read own weekly availability"), post: { ...operation("Create an availability slot", availabilityInput), responses: { "201": result, "400": { description: "Invalid slot" }, "401": { description: "Unauthenticated" }, "403": { description: "Tutor required" } } } },
     "/v1/tutor/availability/{id}": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], delete: operation("Delete an owned availability slot") },
     "/v1/auth/sign-in": { post: operation("Sign in without exposing tokens", credentials, false) },
