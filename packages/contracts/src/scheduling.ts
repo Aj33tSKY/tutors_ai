@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainLine } from "./text.js";
+import { plainLine } from "./text";
 import type { LessonRequest } from "./models.js";
 export const scheduleInput = z.object({ studentId: z.uuid(), startTime: z.iso.datetime(), durationHours: z.number().int().min(1).max(3),
   count: z.number().int().min(1).max(12), lessonName: plainLine(120, 1), requestId: z.uuid().optional(), commandId: z.uuid() }).strict();

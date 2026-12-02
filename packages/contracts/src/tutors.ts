@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainBlock, plainLine } from "./text.js";
+import { plainBlock, plainLine } from "./text";
 import { EXAM_BOARDS, SUBJECTS } from "./subjects";
 import type { ExamBoard, StemSubject } from "./models";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainBlock } from "./text.js";
+import { plainBlock } from "./text";
 import type { Booking, SessionAnalytics } from "./models.js";
 export type ReviewBooking = Pick<Booking, "id" | "tutor_id" | "student_id" | "subject" | "exam_board" | "lesson_name" | "start_time" | "started_at" | "is_trial" | "payment_status">;
 export type ScreenSegment = { id: string; src: string; type: "video/mp4" | "video/webm"; startMs: number; endMs: number };

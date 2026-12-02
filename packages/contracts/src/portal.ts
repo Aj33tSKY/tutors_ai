@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainBlock } from "./text.js";
+import { plainBlock } from "./text";
 
 export const availabilityInput = z.object({
   dayOfWeek: z.number().int().min(0).max(6),

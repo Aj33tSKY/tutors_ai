@@ -8,7 +8,8 @@ alter table public.tutor_profiles add column if not exists qualifications text;
 alter table public.tutor_profiles add column if not exists avatar_frame jsonb;
 alter table public.tutor_profiles drop constraint if exists tutor_profiles_avatar_frame_shape;
 alter table public.tutor_profiles add constraint tutor_profiles_avatar_frame_shape check (avatar_frame is null or (
-  jsonb_typeof(avatar_frame) = 'object' and (select array_agg(k order by k) from jsonb_object_keys(avatar_frame) k) = array['cx','cy','zoom']
+  jsonb_typeof(avatar_frame) = 'object' and avatar_frame ?& array['zoom', 'cx', 'cy'] and (avatar_frame - 'zoom' - 'cx' - 'cy') = '{}'::jsonb
+  and jsonb_typeof(avatar_frame->'zoom') = 'number' and jsonb_typeof(avatar_frame->'cx') = 'number' and jsonb_typeof(avatar_frame->'cy') = 'number'
   and (avatar_frame->>'zoom')::numeric between 1 and 4 and (avatar_frame->>'cx')::numeric between 0 and 1 and (avatar_frame->>'cy')::numeric between 0 and 1));
 alter table public.tutor_profiles drop constraint if exists tutor_profiles_location_length;
 alter table public.tutor_profiles add constraint tutor_profiles_location_length check (location is null or char_length(location) <= 80);

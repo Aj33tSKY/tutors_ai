@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { plainBlock } from "./text.js";
+import { plainBlock } from "./text";
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_MESSAGE_CHARACTERS = 4000;
