@@ -13,6 +13,9 @@ import { boardLabel, subjectLabel, SUBJECTS, EXAM_BOARDS } from "../../../packag
 import { PRICE_BANDS, type PublicTutor, type TutorCatalogue, type TutorQuery } from "../../../packages/contracts/src/tutors";
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** Subject pills are the brand violet; exam boards are quieter outlined pills, so the two read as different things at a glance. */
+const subjectPill = "rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary";
+const boardPill = "rounded-full border border-border px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground";
 const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 
 /** Builds a filter href without dropping the other active filters. */
@@ -38,7 +41,7 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
       {total === 0 ? <div className="rounded-2xl border border-dashed border-border p-12">
         <h2 className="display-md">{approved === 0 ? "More specialists are coming" : "No tutors match those filters"}</h2>
         <p className="mt-4 text-muted-foreground">{approved === 0 ? "We're onboarding approved specialists. Check back soon." : "Try widening your search, or "}{approved > 0 && <AppLink href="/tutors" className="link-draw text-brand-strong">clear all filters</AppLink>}</p>
-      </div> : <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
+      </div> : <ul className="grid grid-cols-1 content-start gap-px self-start overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
         {tutors.map((t) => <li key={t.id} className="bg-card"><AppLink href={`/tutors/${t.id}`} className="flex h-full flex-col p-7 transition-colors duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-secondary/50">
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -46,11 +49,11 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
             <h2 className="display-md">{t.fullName}</h2>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t.headline || t.subjects.map(subjectLabel).join(" & ")}</p>
-          <dl className="mt-6 space-y-2 text-xs">
-            <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Subjects</dt><dd className="text-foreground/70">{t.subjects.map(subjectLabel).join(" · ")}</dd></div>
-            <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Boards</dt><dd className="text-foreground/70">{t.boards.map(boardLabel).join(" · ")}</dd></div>
+          <dl className="mt-5 mb-6 space-y-2">
+            <div className="flex flex-wrap gap-1.5"><dt className="sr-only">Subjects</dt>{t.subjects.map((subject) => <dd key={subject} className={subjectPill}>{subjectLabel(subject)}</dd>)}</div>
+            <div className="flex flex-wrap gap-1.5"><dt className="sr-only">Exam boards</dt>{t.boards.map((board) => <dd key={board} className={boardPill}>{boardLabel(board)}</dd>)}</div>
           </dl>
-          <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="eyebrow">Approved tutor · {!t.acceptingEnquiries ? "Not accepting enquiries" : t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
+          <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="text-xs font-medium text-muted-foreground">Approved tutor · {!t.acceptingEnquiries ? "Not accepting enquiries" : t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
             <span className="font-heading text-2xl text-brand-strong tabular-nums">{pounds(t.hourlyRatePence)}<span className="font-mono text-xs text-muted-foreground">/hr</span></span></div>
           <span className="mt-4 text-sm font-medium text-brand-strong">{t.acceptingEnquiries ? "View profile and request a free first lesson →" : "View profile →"}</span>
         </AppLink></li>)}
@@ -67,7 +70,7 @@ function Filters({ query }: { query: TutorQuery }) {
     <FilterGroup label="Weekly availability"><FilterLink label="Any day" active={query.day === undefined} href={filterHref({ ...query, day: undefined })}/>{weekdays.map((label, index) => <FilterLink key={label} label={label} active={query.day === index} href={filterHref({ ...query, day: index })}/>)}</FilterGroup>
   </div>;
 }
-function FilterGroup({ label, children }: { label: string; children: ReactNode }) { return <div><h2 className="eyebrow">{label}</h2><div className="mt-5 flex flex-col items-start gap-3">{children}</div></div>; }
+function FilterGroup({ label, children }: { label: string; children: ReactNode }) { return <div><h2 className="font-heading text-base font-semibold tracking-tight text-foreground">{label}</h2><div className="mt-5 flex flex-col items-start gap-3">{children}</div></div>; }
 function FilterLink({ label, href, active }: { label: string; href: string; active: boolean }) {
   return <AppLink href={href} aria-current={active ? "true" : undefined} className={cn("text-sm transition-colors duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]", active ? "text-brand-strong" : "link-draw text-muted-foreground hover:text-foreground")}>{active && <span aria-hidden className="mr-2 text-brand-strong">—</span>}{label}</AppLink>;
 }
@@ -99,7 +102,8 @@ export function LessonRequestForm({ tutor, slots, submit }: { tutor: PublicTutor
 export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; request: ReactNode }) {
   // Only approved tutors are public, so "Verified" is true for everyone on this page; availability is the tutor's own switch.
   const experience = tutor.yearsExperience ? `${tutor.yearsExperience} ${tutor.yearsExperience === 1 ? "year" : "years"} of tutoring experience` : null;
-  const section = "grid gap-4 border-t border-hairline pt-8 sm:grid-cols-[9rem_1fr] sm:gap-10";
+  const section = "grid gap-4 border-t border-hairline pt-8 sm:grid-cols-[10rem_1fr] sm:gap-10";
+  const heading = "font-heading text-lg font-semibold tracking-tight text-foreground";
   const chip = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium";
   return <div className="shell py-14 sm:py-20"><div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20"><div className="space-y-10">
     <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
@@ -115,16 +119,18 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
         </div>
       </div>
     </header>
-    <div className={section}><h2 className="eyebrow">Teaches</h2><div className="space-y-3">
-      <ul className="flex flex-wrap gap-2">{tutor.subjects.map((subject) => <li key={subject} className="rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium">{subjectLabel(subject)}</li>)}</ul>
-      {tutor.boards.length > 0 && <p className="text-sm text-muted-foreground">{tutor.boards.map(boardLabel).join(" · ")}</p>}
+    <div className={section}><h2 className={heading}>Teaches</h2><div className="space-y-4">
+      <div className="space-y-2"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Subjects</p>
+        <ul className="flex flex-wrap gap-2">{tutor.subjects.map((subject) => <li key={subject} className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">{subjectLabel(subject)}</li>)}</ul></div>
+      {tutor.boards.length > 0 && <div className="space-y-2"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Exam boards</p>
+        <ul className="flex flex-wrap gap-2">{tutor.boards.map((board) => <li key={board} className="rounded-full border border-border px-3.5 py-1 text-sm font-medium text-foreground/80">{boardLabel(board)}</li>)}</ul></div>}
     </div></div>
-    {(tutor.qualifications || experience) && <div className={section}><h2 className="eyebrow">Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
-    {tutor.bio && <div className={section}><h2 className="eyebrow">About</h2><p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
+    {(tutor.qualifications || experience) && <div className={section}><h2 className={heading}>Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
+    {tutor.bio && <div className={section}><h2 className={heading}>About</h2><p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
   </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24">
     <p className="font-heading text-3xl font-semibold tabular-nums">{pounds(tutor.hourlyRatePence)}<span className="text-base font-normal text-muted-foreground"> / hour</span></p>
     <p className="mt-1 text-sm text-muted-foreground">First lesson free</p>
-    <h2 className="mt-6 font-heading text-lg font-semibold">Request a lesson</h2>
+    <h2 className="mt-6 font-heading text-lg font-semibold tracking-tight">Request a lesson</h2>
     {tutor.acceptingEnquiries
       ? <><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Later lessons are invoiced after completion.</p><div className="mt-5">{request}</div></>
       : <p className="mt-3 rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">{tutor.fullName.split(" ")[0]} isn’t accepting new enquiries right now. You can browse other tutors in the meantime.</p>}
