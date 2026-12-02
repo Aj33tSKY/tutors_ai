@@ -31,13 +31,21 @@ export type LessonRequestResult = { requestId: string; isTrial: boolean; duplica
  * rejects them, and the database refuses them too. Empty text means "not shown". */
 const subjectValues = SUBJECTS.map((s) => s.value) as [StemSubject, ...StemSubject[]];
 const boardValues = EXAM_BOARDS.map((b) => b.value) as [ExamBoard, ...ExamBoard[]];
-const text = (max: number) => z.string().trim().max(max).transform((value) => value || null);
-export const tutorProfileInput = z.object({
-  headline: text(120), bio: text(2000), location: text(80), qualifications: text(1500),
+const clean = (value: string) => value.trim() || null;
+/** The shape of the request, as the API document describes it. */
+export const tutorProfileShape = z.object({
+  headline: z.string().max(200), bio: z.string().max(3000), location: z.string().max(200), qualifications: z.string().max(3000),
   yearsExperience: z.number().int().min(0).max(60).nullable(),
-  subjects: z.array(z.enum(subjectValues)).max(subjectValues.length).transform((list) => [...new Set(list)]),
-  boards: z.array(z.enum(boardValues)).max(boardValues.length).transform((list) => [...new Set(list)]),
+  subjects: z.array(z.enum(subjectValues)).max(subjectValues.length), boards: z.array(z.enum(boardValues)).max(boardValues.length),
 }).strict();
+/** What the server accepts: the shape, then text trimmed (empty means "not shown"), limits applied to the trimmed text, and duplicates removed. */
+export const tutorProfileInput = tutorProfileShape.transform((input, context) => {
+  const limits = { headline: 120, bio: 2000, location: 80, qualifications: 1500 } as const;
+  for (const [field, max] of Object.entries(limits) as [keyof typeof limits, number][])
+    if (input[field].trim().length > max) context.addIssue({ code: "custom", path: [field], message: `At most ${max} characters` });
+  return { headline: clean(input.headline), bio: clean(input.bio), location: clean(input.location), qualifications: clean(input.qualifications),
+    yearsExperience: input.yearsExperience, subjects: [...new Set(input.subjects)], boards: [...new Set(input.boards)] };
+});
 export type TutorProfileInput = z.input<typeof tutorProfileInput>;
 /** The tutor's own view: the editable fields plus read-only facts (verification, name, rate). */
 export type OwnTutorProfile = {
