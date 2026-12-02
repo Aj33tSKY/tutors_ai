@@ -125,7 +125,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   const frame = JSON.stringify({ zoom: 1.5, cx: 0.4, cy: 0.5 });
   assert.equal((await putAvatar(cookie, photoForm({ cropped: square(256), frame }))).status, 403, "students cannot upload a tutor photo");
   assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: new Uint8Array(new TextEncoder().encode("<svg onload=alert(1)/>")) }))).status, 415, "scriptable files are refused");
-  assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: new Uint8Array(512 * 1024 + 1) }))).status, 415, "an oversized non-image is refused");
+  assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: new Uint8Array(512 * 1024 + 1) }))).status, 413, "an oversized file is refused on size, before anything else");
   assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: square(64) }))).status, 400, "tiny photos are refused");
   assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: square(2048) }))).status, 400, "the displayed crop is at most 1024 px");
   assert.equal((await putAvatar(tutorCookie, photoForm({ cropped: square(256), frame: JSON.stringify({ zoom: 9, cx: 0.4, cy: 0.5 }) }))).status, 400, "the frame must stay in range");
