@@ -28,3 +28,13 @@
 :root.dark .auth-panel .text-primary { color: #e3d6ff; }
 :root.dark .auth-panel li > span:first-child { background: rgba(255, 255, 255, .18); }
 :root.dark .auth-card .text-primary { color: #b79bff; }
+
+/* The call card on the sign-in panel: a still of the blurred call with its controls, like the hero. */
+.auth-call { overflow: hidden; border-radius: 24px; background: #0c0a14; box-shadow: 0 22px 50px -26px rgba(20, 10, 60, .6); }
+.auth-call__screen { position: relative; margin: 10px 10px 0; overflow: hidden; border-radius: 16px; line-height: 0; }
+.auth-call__screen img { display: block; width: 100%; height: auto; }
+.auth-call__name, .auth-call__rec { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(12, 10, 20, .55); color: #fff; font-size: 11px; line-height: 1.2; backdrop-filter: blur(6px); }
+.auth-call__name { left: 10px; bottom: 10px; } .auth-call__rec { right: 10px; top: 10px; }
+.auth-call__bar { display: flex; justify-content: center; gap: 10px; padding: 12px 0 14px; }
+.auth-call__btn { display: grid; place-items: center; width: 40px; height: 32px; border-radius: 16px; background: #2d2938; color: #ece9f6; }
+.auth-call__btn--end { width: 52px; background: #e5484d; color: #fff; }
