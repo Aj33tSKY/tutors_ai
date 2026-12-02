@@ -49,19 +49,24 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
       {total === 0 ? <div className="rounded-2xl border border-dashed border-border p-12">
         <h2 className="display-md">{approved === 0 ? "More specialists are coming" : "No tutors match those filters"}</h2>
         <p className="mt-4 text-muted-foreground">{approved === 0 ? "We're onboarding approved specialists. Check back soon." : "Try widening your search, or "}{approved > 0 && <AppLink href="/tutors" className="link-draw text-brand-strong">clear all filters</AppLink>}</p>
-      </div> : <ul className="grid grid-cols-1 content-start gap-px self-start overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
-        {tutors.map((t) => <li key={t.id} className="bg-card"><AppLink href={`/tutors/${t.id}`} className="flex h-full flex-col p-7 transition-colors duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-secondary/50">
+      </div> : <ul className="grid content-start gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))]">
+        {tutors.map((t) => <li key={t.id} className="tutor-card group flex flex-col p-6 sm:p-7">
           <div className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {t.avatarUrl ? <img src={t.avatarUrl} alt="" className="size-14 shrink-0 rounded-full object-cover"/> : <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-semibold">{initial(t)}</span>}
-            <h2 className="display-md">{t.fullName}</h2>
+            {t.avatarUrl ? <img src={t.avatarUrl} alt="" className="size-16 shrink-0 rounded-full object-cover"/> : <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary text-xl font-semibold">{initial(t)}</span>}
+            <div className="min-w-0">
+              <h2 className="display-md">{t.fullName}</h2>
+              {!t.acceptingEnquiries && <span className="mt-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Not accepting enquiries</span>}
+            </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t.headline || t.subjects.map(subjectLabel).join(" & ")}</p>
           <div className="mt-5 mb-6"><TeachesPills subjects={t.subjects} boards={t.boards}/></div>
-          <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="text-xs font-medium text-muted-foreground">Approved tutor · {!t.acceptingEnquiries ? "Not accepting enquiries" : t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
-            <span className="font-heading text-2xl text-brand-strong tabular-nums">{pounds(t.hourlyRatePence)}<span className="font-mono text-xs text-muted-foreground">/hr</span></span></div>
-          <span className="mt-4 text-sm font-medium text-brand-strong">{t.acceptingEnquiries ? "View profile and request a free first lesson →" : "View profile →"}</span>
-        </AppLink></li>)}
+          <div className="mt-auto flex items-center justify-between gap-4 border-t border-hairline pt-5">
+            <span className="font-heading text-2xl font-semibold tabular-nums">{pounds(t.hourlyRatePence)}<span className="text-sm font-normal text-muted-foreground">/hr</span></span>
+            {/* The whole card is the link target (the ::after covers it); the button is what makes that obvious. */}
+            <AppLink href={`/tutors/${t.id}`} className="tutor-card__button after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">View profile</AppLink>
+          </div>
+        </li>)}
       </ul>}
     </div>
   </div>;
