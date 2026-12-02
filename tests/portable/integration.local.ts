@@ -287,7 +287,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.match(catalogueResponse.headers.get("cache-control")!, /^public/, "the catalogue may be cached briefly");
   const catalogue = await catalogueResponse.json();
   assert.equal(catalogue.total, 1); assert.equal(catalogue.approved, 1);
-  assert.deepEqual(Object.keys(catalogue.tutors[0]).sort(), ["availableDays", "avatarUrl", "bio", "boards", "fullName", "headline", "hourlyRatePence", "id", "subjects", "yearsExperience"], "no private fields are exposed");
+  assert.deepEqual(Object.keys(catalogue.tutors[0]).sort(), ["availableDays", "avatarUrl", "bio", "boards", "fullName", "headline", "hourlyRatePence", "id", "location", "qualifications", "subjects", "yearsExperience"], "no private fields are exposed (location and qualifications are public by design)");
   assert.equal((await (await publicGet("/v1/public/tutors?subject=Physics")).json()).total, 0, "filters apply");
   assert.equal((await (await publicGet("/v1/public/tutors?maxPrice=999&day=nonsense")).json()).total, 1, "invalid filters are ignored, not errors");
   assert.equal((await publicGet(`/v1/public/tutors/${tutor.id}`)).status, 200);

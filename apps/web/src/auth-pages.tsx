@@ -87,7 +87,7 @@ export function ChooseRole() {
   const [pending, setPending] = useState(false);
   const choose = async (role: "student" | "tutor") => {
     setPending(true); setError("");
-    try { await api.chooseRole(role); window.location.assign(role === "tutor" ? "/dashboard/tutor/availability" : "/dashboard"); }
+    try { await api.chooseRole(role); window.location.assign(role === "tutor" ? "/dashboard/tutor/profile" : "/dashboard"); }
     catch (cause) { setError(messageOf(cause)); setPending(false); }
   };
   const options = [
