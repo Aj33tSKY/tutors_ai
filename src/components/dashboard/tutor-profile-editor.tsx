@@ -36,6 +36,7 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
   const [rate, setRate] = useState((profile.hourlyRatePence / 100).toFixed(2));
   const [confirming, setConfirming] = useState<TutorProfileInput | null>(null);
   const [reframe, setReframe] = useState(false);
+  const [accepting, setAccepting] = useState(profile.acceptingEnquiries);
   const [headline, setHeadline] = useState(profile.headline ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
@@ -60,7 +61,7 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
     if (!Number.isFinite(pence) || rate.trim() === "" || pence < RATE_MIN_PENCE || pence > RATE_MAX_PENCE) { setState({ kind: "error", message: `Your hourly rate must be between ${pounds(RATE_MIN_PENCE)} and ${pounds(RATE_MAX_PENCE)}.` }); return; }
     if (fullName.replace(/\s+/g, " ").trim().length < 2) { setState({ kind: "error", message: "Enter your name (at least 2 characters)." }); return; }
     if (/[<>]/.test(fullName + headline + location)) { setState({ kind: "error", message: "Please remove < and > characters." }); return; }
-    const input: TutorProfileInput = { fullName, headline, bio, location, qualifications, yearsExperience: yearsNumber, subjects, boards, hourlyRatePence: pence };
+    const input: TutorProfileInput = { fullName, headline, bio, location, qualifications, yearsExperience: yearsNumber, subjects, boards, hourlyRatePence: pence, acceptingEnquiries: accepting };
     const sensitive = fullName.replace(/\s+/g, " ").trim() !== profile.fullName || pence !== profile.hourlyRatePence;
     if (sensitive) setConfirming(input); else void send(input);
   }
@@ -118,6 +119,21 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
       </Card>
 
       <form onSubmit={save} className="space-y-6">
+        <Card>
+          <CardContent className="flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">Enquiries from new students</p>
+              <p className="text-xs text-muted-foreground">{accepting ? "Students can request a lesson with you." : "Your profile stays visible, but students can’t request new lessons. Requests you already have are unaffected."}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={accepting} aria-label="Accepting enquiries" onClick={() => setAccepting(!accepting)}
+              className="inline-flex items-center gap-3 rounded-full border border-border px-1.5 py-1.5 pr-4 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-primary aria-checked:bg-primary/10">
+              <span aria-hidden="true" className={`relative h-6 w-11 rounded-full transition-colors ${accepting ? "bg-primary" : "bg-muted-foreground/40"}`}>
+                <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${accepting ? "left-[1.375rem]" : "left-0.5"}`} />
+              </span>
+              {accepting ? "Accepting enquiries" : "Not accepting enquiries"}
+            </button>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader><CardTitle>About you</CardTitle></CardHeader>
           <CardContent className="space-y-5">

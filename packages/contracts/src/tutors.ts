@@ -17,6 +17,8 @@ export type PublicTutor = {
   subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; yearsExperience: number | null; availableDays: number[];
   /** A general area ("Leeds, UK"), never an address. */
   location: string | null; qualifications: string | null;
+  /** Whether the tutor is taking new enquiries; no new lesson request can be made while it is off. */
+  acceptingEnquiries: boolean;
 };
 /** `approved` ignores filters, so a page can tell "nobody yet" from "nothing matches". */
 export type TutorCatalogue = { tutors: PublicTutor[]; total: number; approved: number };
@@ -43,6 +45,7 @@ export const tutorProfileInput = z.object({
   boards: z.array(z.enum(boardValues)).max(boardValues.length).overwrite(unique),
   /** GBP pence, £10 to £250. Applies to lessons scheduled after the change; booked lessons keep their price. */
   hourlyRatePence: z.number().int().min(RATE_MIN_PENCE).max(RATE_MAX_PENCE),
+  acceptingEnquiries: z.boolean(),
   /** Changing the name or the rate must be confirmed; the server refuses the change without it. */
   confirmSensitiveChange: z.boolean().optional(),
 }).strict();
@@ -53,7 +56,7 @@ export type AvatarFrame = z.infer<typeof avatarFrame>;
 /** The tutor's own view: the editable fields plus read-only facts (verification). */
 export type OwnTutorProfile = {
   fullName: string; avatarUrl: string | null; headline: string | null; bio: string | null; location: string | null; qualifications: string | null;
-  yearsExperience: number | null; subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; verified: boolean;
+  yearsExperience: number | null; subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; verified: boolean; acceptingEnquiries: boolean;
   /** The full, uncropped photo (private; a short-lived link) and how it is framed, so the framing can be adjusted later. */
   avatarOriginalUrl: string | null; avatarFrame: AvatarFrame | null;
 };
