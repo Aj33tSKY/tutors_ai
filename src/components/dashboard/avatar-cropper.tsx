@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Button } from "@/components/ui/button";
+import type { AvatarFrame } from "../../../packages/contracts/src/tutors";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /** The square the tutor works in, the circle inside it that becomes the photo, and the size of the file that is kept. */
-const VIEW = 320, MARGIN = 28, CIRCLE = VIEW - MARGIN * 2, OUTPUT = 512, MAX_ZOOM = 4;
+const VIEW = 320, MARGIN = 28, CIRCLE = VIEW - MARGIN * 2, OUTPUT = 512, MAX_ZOOM = 4, ORIGINAL_LONG_SIDE = 2400;
 
 type Frame = { zoom: number; x: number; y: number };
 
 /**
- * Frames a profile photo before it is accepted: drag to move, slide (or use + and −) to zoom, and what sits inside the circle is exactly what
- * is kept. The result is a 512 px square (shown round everywhere) so it is small and carries none of the original's metadata.
+ * Frames a profile photo before it is accepted: drag to move, slide (or use + and −) to zoom. What sits inside the circle becomes the picture shown
+ * everywhere (a 512 px square, displayed round). The full photo is also handed back (re-encoded, at most 2400 px, with its orientation applied and
+ * no metadata) so the framing can be adjusted later; when an existing full photo is being reframed, `original` is null because it is already saved.
  */
-export function AvatarCropper({ file, onCancel, onAccept }: { file: File | null; onCancel: () => void; onAccept: (photo: Blob) => Promise<void> | void }) {
+export type CropResult = { cropped: Blob; original: Blob | null; frame: AvatarFrame };
+export function AvatarCropper({ file, initialFrame, alreadySaved = false, onCancel, onAccept }: { file: File | null; initialFrame?: AvatarFrame | null; alreadySaved?: boolean; onCancel: () => void; onAccept: (result: CropResult) => Promise<void> | void }) {
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -29,10 +32,15 @@ export function AvatarCropper({ file, onCancel, onAccept }: { file: File | null;
     load.then((image) => {
       if (!alive) return image.close();
       setBitmap(image);
-      const scale = CIRCLE / Math.min(image.width, image.height);
-      setFrame({ zoom: 1, x: MARGIN + (CIRCLE - image.width * scale) / 2, y: MARGIN + (CIRCLE - image.height * scale) / 2 });
+      const fit = CIRCLE / Math.min(image.width, image.height), zoom = initialFrame?.zoom ?? 1, scale = fit * zoom, middle = MARGIN + CIRCLE / 2;
+      const x = initialFrame ? middle - initialFrame.cx * image.width * scale : MARGIN + (CIRCLE - image.width * scale) / 2;
+      const y = initialFrame ? middle - initialFrame.cy * image.height * scale : MARGIN + (CIRCLE - image.height * scale) / 2;
+      // Same rule as clamp(): the circle's square always stays inside the picture.
+      setFrame({ zoom, x: Math.min(MARGIN, Math.max(MARGIN + CIRCLE - image.width * scale, x)), y: Math.min(MARGIN, Math.max(MARGIN + CIRCLE - image.height * scale, y)) });
     }).catch((cause: Error) => { if (alive) setError(cause.message === "large" ? "That file is too large. Choose a photo under 25 MB." : "We couldn’t read that image. Use a JPEG, PNG or WebP photo."); });
     return () => { alive = false; };
+  // `initialFrame` only matters for the photo being opened; the editor remounts this per photo (new `key`).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
   const base = bitmap ? CIRCLE / Math.min(bitmap.width, bitmap.height) : 1;
@@ -91,7 +99,19 @@ export function AvatarCropper({ file, onCancel, onAccept }: { file: File | null;
       // WebP where the browser can write it (smallest), JPEG otherwise.
       const blob = (await toBlob("image/webp", .9).then((result) => result?.type === "image/webp" ? result : null)) ?? (await toBlob("image/jpeg", .9));
       if (!blob) throw new Error("no image");
-      await onAccept(blob);
+      const middle = MARGIN + CIRCLE / 2;
+      const result: CropResult = { cropped: blob, original: null, frame: { zoom: frame.zoom, cx: (middle - frame.x) / scale / bitmap.width, cy: (middle - frame.y) / scale / bitmap.height } };
+      result.frame.cx = Math.min(1, Math.max(0, result.frame.cx)); result.frame.cy = Math.min(1, Math.max(0, result.frame.cy));
+      if (!alreadySaved) {
+        // The full photo: upright, no metadata, at most 2400 px on its longest side.
+        const shrink = Math.min(1, ORIGINAL_LONG_SIDE / Math.max(bitmap.width, bitmap.height));
+        const full = document.createElement("canvas"); full.width = Math.round(bitmap.width * shrink); full.height = Math.round(bitmap.height * shrink);
+        full.getContext("2d")?.drawImage(bitmap, 0, 0, full.width, full.height);
+        const asBlob = (type: string) => new Promise<Blob | null>((resolve) => full.toBlob(resolve, type, .9));
+        result.original = (await asBlob("image/webp").then((out) => out?.type === "image/webp" ? out : null)) ?? (await asBlob("image/jpeg"));
+        if (!result.original) throw new Error("no image");
+      }
+      await onAccept(result);
     } catch (cause) {
       setError(cause instanceof Error && cause.message && !["no canvas", "no image"].includes(cause.message) ? cause.message : "We couldn’t save that photo. Please try again.");
       setSaving(false);

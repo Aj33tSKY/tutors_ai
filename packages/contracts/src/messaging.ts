@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plainBlock } from "./text.js";
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_MESSAGE_CHARACTERS = 4000;
@@ -8,7 +9,7 @@ export const ATTACHMENT_TYPES = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ] as const;
 export const ATTACHMENT_ACCEPT = "image/png,image/jpeg,image/gif,image/webp,.pdf,.doc,.docx";
-export const messageBody = z.string().trim().max(MAX_MESSAGE_CHARACTERS);
+export const messageBody = plainBlock(MAX_MESSAGE_CHARACTERS);
 export const messagesQuery = z.object({ after: z.iso.datetime({ offset: true }).optional(), before: z.iso.datetime({ offset: true }).optional() })
   .refine((query) => !(query.after && query.before), "Choose either after or before");
 export type ThreadMessage = {

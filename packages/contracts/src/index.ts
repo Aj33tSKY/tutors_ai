@@ -1,13 +1,14 @@
 import { z } from "zod";
+import { plainLine } from "./text.js";
 
 export const uuid = z.uuid();
 export const credentials = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) });
-export const signup = credentials.extend({ password: z.string().min(8).max(256), fullName: z.string().trim().min(1).max(150), role: z.enum(["student", "tutor"]) });
+export const signup = credentials.extend({ password: z.string().min(8).max(256), fullName: plainLine(150, 1), role: z.enum(["student", "tutor"]) });
 export const roleChoice = z.object({ role: z.enum(["student", "tutor"]) });
 export const resetRequest = z.object({ email: z.email().max(254) });
 export const passwordUpdate = z.object({ password: z.string().min(8).max(256) });
 export const authCode = z.object({ code: z.string().min(1).max(4096) });
-export const renameBooking = z.object({ lessonName: z.string().trim().max(120) });
+export const renameBooking = z.object({ lessonName: plainLine(120) });
 export const calendarRange = z.object({ from: z.iso.datetime(), to: z.iso.datetime() }).refine(({ from, to }) => {
   const duration = Date.parse(to) - Date.parse(from);
   return duration > 0 && duration <= 190 * 86400000;

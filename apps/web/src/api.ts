@@ -74,9 +74,12 @@ export const api = {
   addAvailability: (dayOfWeek: number, startTime: string, endTime: string) => request("/v1/tutor/availability", { method: "POST", body: JSON.stringify({ dayOfWeek, startTime, endTime }) }),
   tutorProfile: () => request<{ profile: OwnTutorProfile }>("/v1/tutor/profile"),
   saveTutorProfile: (input: TutorProfileInput) => request<{ profile: OwnTutorProfile }>("/v1/tutor/profile", { method: "PUT", body: JSON.stringify(input) }),
-  /** The photo is already cropped in the browser; the API checks its type and size again. */
-  uploadAvatar: async (photo: Blob) => {
-    const response = await fetch(`${base}/v1/tutor/avatar`, { method: "PUT", credentials: "include", headers: { "Content-Type": photo.type }, body: photo });
+  /** The circle-crop (and, for a new photo, the full photo and its frame) are prepared in the browser; the API checks types, sizes and dimensions again. */
+  uploadAvatar: async (photo: { cropped: Blob; original: Blob | null; frame: unknown }) => {
+    const form = new FormData();
+    form.set("cropped", photo.cropped, "photo"); if (photo.original) form.set("original", photo.original, "full"); form.set("frame", JSON.stringify(photo.frame));
+    // No explicit content-type: the browser adds the multipart boundary itself.
+    const response = await fetch(`${base}/v1/tutor/avatar`, { method: "PUT", credentials: "include", body: form });
     if (!response.ok) { const body = await response.json().catch(() => null) as ApiError | null; throw new ApiFailure(response.status, body?.error?.message ?? "Could not upload the photo"); }
     return response.json() as Promise<{ avatarUrl: string }>;
   },

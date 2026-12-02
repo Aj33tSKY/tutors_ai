@@ -12,12 +12,14 @@ import { HandCheck, HandShield } from "@/components/marketing/hand-icons";
 import { EXAM_BOARDS, SUBJECTS } from "../../../packages/contracts/src/subjects";
 import type { ExamBoard, StemSubject } from "../../../packages/contracts/src/models";
 import type { OwnTutorProfile, TutorProfileInput } from "../../../packages/contracts/src/tutors";
-import { AvatarCropper } from "./avatar-cropper";
+import { AvatarCropper, type CropResult } from "./avatar-cropper";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RATE_MAX_PENCE, RATE_MIN_PENCE } from "../../../packages/contracts/src/tutors";
 
 type Props = {
   profile: OwnTutorProfile; tutorId: string;
   onSave: (input: TutorProfileInput) => Promise<void>;
-  onPhoto: (photo: Blob) => Promise<void>;
+  onPhoto: (photo: CropResult) => Promise<void>;
   /** The weekly availability section, rendered by the host so it keeps its own data and actions. */
   availability: ReactNode;
 };
@@ -27,7 +29,13 @@ function Counter({ value, max }: { value: string; max: number }) {
 }
 
 /** A tutor's own public profile: photo, words, what they teach and when. Verification is shown but can only be changed by the platform. */
+const pounds = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+
 export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availability }: Props) {
+  const [fullName, setFullName] = useState(profile.fullName);
+  const [rate, setRate] = useState((profile.hourlyRatePence / 100).toFixed(2));
+  const [confirming, setConfirming] = useState<TutorProfileInput | null>(null);
+  const [reframe, setReframe] = useState(false);
   const [headline, setHeadline] = useState(profile.headline ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
@@ -41,17 +49,34 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
   const [photoSaved, setPhotoSaved] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const toggle = <T,>(list: T[], value: T, set: (next: T[]) => void) => set(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
-  const initial = profile.fullName.trim().charAt(0).toUpperCase() || "T";
+  const initial = fullName.trim().charAt(0).toUpperCase() || "T";
 
-  async function save(event: React.FormEvent) {
+  /** Checks the form, and asks "are you sure?" before a name or hourly-rate change is sent (the server insists on the confirmation too). */
+  function save(event: React.FormEvent) {
     event.preventDefault();
     const yearsNumber = years.trim() === "" ? null : Number(years);
     if (yearsNumber !== null && (!Number.isInteger(yearsNumber) || yearsNumber < 0 || yearsNumber > 60)) { setState({ kind: "error", message: "Years of experience must be a whole number from 0 to 60." }); return; }
+    const pence = Math.round(Number(rate) * 100);
+    if (!Number.isFinite(pence) || rate.trim() === "" || pence < RATE_MIN_PENCE || pence > RATE_MAX_PENCE) { setState({ kind: "error", message: `Your hourly rate must be between ${pounds(RATE_MIN_PENCE)} and ${pounds(RATE_MAX_PENCE)}.` }); return; }
+    if (fullName.replace(/\s+/g, " ").trim().length < 2) { setState({ kind: "error", message: "Enter your name (at least 2 characters)." }); return; }
+    if (/[<>]/.test(fullName + headline + location)) { setState({ kind: "error", message: "Please remove < and > characters." }); return; }
+    const input: TutorProfileInput = { fullName, headline, bio, location, qualifications, yearsExperience: yearsNumber, subjects, boards, hourlyRatePence: pence };
+    const sensitive = fullName.replace(/\s+/g, " ").trim() !== profile.fullName || pence !== profile.hourlyRatePence;
+    if (sensitive) setConfirming(input); else void send(input);
+  }
+  async function send(input: TutorProfileInput) {
     setState({ kind: "saving" });
+    try { await onSave(input); setState({ kind: "saved" }); }
+    catch (cause) { setState({ kind: "error", message: cause instanceof Error ? cause.message : "We couldn’t save your profile. Please try again." }); }
+  }
+  async function adjustFraming() {
+    setPhotoError("");
     try {
-      await onSave({ headline, bio, location, qualifications, yearsExperience: yearsNumber, subjects, boards });
-      setState({ kind: "saved" });
-    } catch (cause) { setState({ kind: "error", message: cause instanceof Error ? cause.message : "We couldn’t save your profile. Please try again." }); }
+      const response = await fetch(profile.avatarOriginalUrl!);
+      if (!response.ok) throw new Error("fetch");
+      const blob = await response.blob();
+      setReframe(true); setPicked(new File([blob], "photo", { type: blob.type }));
+    } catch { setPhotoError("We couldn’t open your saved photo. Choose it again with “Change photo”."); }
   }
 
   return (
@@ -68,13 +93,14 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
             ? <img src={profile.avatarUrl} alt="Your profile photo" className="size-24 rounded-full object-cover" />
             : <span aria-hidden="true" className="grid size-24 place-items-center rounded-full bg-secondary text-3xl font-semibold">{initial}</span>}
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="font-medium">{profile.fullName}</p>
+            <p className="font-medium">{fullName}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Choose a profile photo" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setPhotoError(""); setPhotoSaved(false); setPicked(file); } event.target.value = ""; }} />
+              <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Choose a profile photo" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setPhotoError(""); setPhotoSaved(false); setReframe(false); setPicked(file); } event.target.value = ""; }} />
               <Button type="button" variant="outline" size="sm" onClick={() => fileInput.current?.click()}>{profile.avatarUrl ? "Change photo" : "Add a photo"}</Button>
+              {profile.avatarOriginalUrl && <Button type="button" variant="ghost" size="sm" onClick={adjustFraming}>Adjust framing</Button>}
               {photoSaved && <span role="status" className="flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-300"><HandCheck size={16} /> Photo updated</span>}
             </div>
-            <p className="text-xs text-muted-foreground">A clear, friendly head-and-shoulders photo works best. You’ll frame it in a circle before it’s saved.</p>
+            <p className="text-xs text-muted-foreground">A clear, friendly head-and-shoulders photo works best. You’ll frame it in a circle first. Your full photo is kept privately so you can adjust the framing later; only the circle is shown to students.</p>
             {photoError && <p role="alert" className="text-sm text-destructive">{photoError}</p>}
           </div>
         </CardContent>
@@ -95,6 +121,18 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
         <Card>
           <CardHeader><CardTitle>About you</CardTitle></CardHeader>
           <CardContent className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
+              <div className="space-y-1.5">
+                <Label htmlFor="full_name">Name</Label>
+                <Input id="full_name" value={fullName} maxLength={100} autoComplete="name" onChange={(event) => setFullName(event.target.value)} />
+                <p className="text-xs text-muted-foreground">Shown on your public page. We’ll ask you to confirm if you change it.</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="rate">Hourly rate (£)</Label>
+                <Input id="rate" type="number" inputMode="decimal" min={RATE_MIN_PENCE / 100} max={RATE_MAX_PENCE / 100} step="0.5" value={rate} onChange={(event) => setRate(event.target.value)} />
+                <p className="text-xs text-muted-foreground">£{RATE_MIN_PENCE / 100} to £{RATE_MAX_PENCE / 100}.</p>
+              </div>
+            </div>
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between"><Label htmlFor="headline">Headline</Label><Counter value={headline} max={120} /></div>
               <Input id="headline" value={headline} maxLength={120} onChange={(event) => setHeadline(event.target.value)} placeholder="e.g. Physics specialist who makes mechanics click" />
@@ -155,10 +193,30 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
 
       {availability}
 
-      <AvatarCropper key={picked ? `${picked.name}-${picked.lastModified}-${picked.size}` : "none"} file={picked} onCancel={() => setPicked(null)} onAccept={async (photo) => {
-        try { await onPhoto(photo); setPicked(null); setPhotoSaved(true); }
-        catch (cause) { setPicked(null); setPhotoError(cause instanceof Error ? cause.message : "We couldn’t upload that photo. Please try again."); }
-      }} />
+      <AvatarCropper key={picked ? `${picked.name}-${picked.lastModified}-${picked.size}-${reframe}` : "none"} file={picked} initialFrame={reframe ? profile.avatarFrame : null} alreadySaved={reframe}
+        onCancel={() => { setPicked(null); setReframe(false); }} onAccept={async (result) => {
+          try { await onPhoto(result); setPicked(null); setReframe(false); setPhotoSaved(true); }
+          catch (cause) { setPicked(null); setReframe(false); setPhotoError(cause instanceof Error ? cause.message : "We couldn’t upload that photo. Please try again."); }
+        }} />
+
+      <Dialog open={confirming !== null} onOpenChange={(open) => { if (!open) setConfirming(null); }}>
+        <DialogContent className="max-w-md p-6">
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogDescription>These changes are visible to students straight away.</DialogDescription>
+          </DialogHeader>
+          {confirming && (
+            <ul className="space-y-3 text-sm">
+              {confirming.fullName.replace(/\s+/g, " ").trim() !== profile.fullName && <li><span className="font-medium">Name</span><br /><span className="text-muted-foreground">{profile.fullName}</span> → <span className="font-medium">{confirming.fullName.replace(/\s+/g, " ").trim()}</span></li>}
+              {confirming.hourlyRatePence !== profile.hourlyRatePence && <li><span className="font-medium">Hourly rate</span><br /><span className="text-muted-foreground">{pounds(profile.hourlyRatePence)}</span> → <span className="font-medium">{pounds(confirming.hourlyRatePence)}</span><br /><span className="text-xs text-muted-foreground">Applies to lessons scheduled from now on. Lessons already booked keep their price.</span></li>}
+            </ul>
+          )}
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>Go back</Button>
+            <Button type="button" onClick={() => { const input = confirming!; setConfirming(null); void send({ ...input, confirmSensitiveChange: true }); }}>Yes, save changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
