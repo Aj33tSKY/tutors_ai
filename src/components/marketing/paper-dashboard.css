@@ -1,13 +1,13 @@
 /* The paper look for the signed-in dashboards: serif headings, a warm paper sidebar, hand-cut card shapes and a blob-shaped active
    nav item. Icons are the hand-drawn set (hand-icons.tsx). Scoped to .dashboard-paper so nothing else changes. */
-@font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 :root { --dash-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .12  0 0 0 .22 0'/></filter><rect width='220' height='220' filter='url(%23g)'/></svg>"); }
 :root.dark { --dash-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .85  0 0 0 0 1  0 0 0 .1 0'/></filter><rect width='220' height='220' filter='url(%23g)'/></svg>"); }
 
-.dashboard-paper h1.display-md, .dashboard-paper h1.display-lg, .dashboard-paper h2.display-md, .dashboard-paper h2.display-lg, .dashboard-paper h3.display-md { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
+.dashboard-paper h1.display-md, .dashboard-paper h1.display-lg, .dashboard-paper h2.display-md, .dashboard-paper h2.display-lg, .dashboard-paper h3.display-md { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.025em; line-height: 1.08; }
 .dashboard-paper h1.display-md { font-size: clamp(34px, 3.2vw, 46px); }
-.dashboard-paper .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 16px; letter-spacing: .01em; text-transform: none; }
-.dashboard-paper section[aria-label="Your next steps"] h3 { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 26px; letter-spacing: -.02em; }
+.dashboard-paper .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .01em; text-transform: none; }
+.dashboard-paper section[aria-label="Your next steps"] h3 { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -.02em; }
 
 /* sidebar: warm paper with fine grain (background only) */
 .dashboard-paper > aside { background-color: #f8f5ee; background-image: var(--dash-grain); }
@@ -23,7 +23,7 @@
 .dashboard-paper main button.absolute.z-10, .dashboard-paper main [class*="rounded-md"][class*="shadow-md"] { border-radius: 10px 14px 10px 13px / 13px 10px 14px 10px; }
 
 /* ---- the rest of the signed-in surfaces: cards, titles, buttons, fields, chat, dialogs ---- */
-.dashboard-paper [data-slot="card-title"], .dashboard-paper h2.font-heading, .dashboard-paper h3.font-heading, .dashboard-paper h4.font-heading, .dashboard-paper summary.font-heading, .in-dashboard [data-slot="dialog-title"], .in-dashboard [data-slot="sheet-title"] { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.015em; }
+.dashboard-paper [data-slot="card-title"], .dashboard-paper h2.font-heading, .dashboard-paper h3.font-heading, .dashboard-paper h4.font-heading, .dashboard-paper summary.font-heading, .in-dashboard [data-slot="dialog-title"], .in-dashboard [data-slot="sheet-title"] { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -.015em; }
 .dashboard-paper [data-slot="card-title"] { font-size: 21px; line-height: 1.15; }
 .dashboard-paper h2.font-heading.text-xl { font-size: 28px; }
 .dashboard-paper h3.font-heading.text-base, .dashboard-paper h3.mt-6.font-heading { font-size: 19px; }

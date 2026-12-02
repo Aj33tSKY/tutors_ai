@@ -8,7 +8,7 @@
 .landing-hero .landing-shell { max-width: 1480px; padding-inline: clamp(22px, 3vw, 44px); }
 .landing-hero__layout { display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr); gap: 44px; align-items: center; min-height: max(640px, calc(100svh - 80px)); }
 .landing-hero__copy { padding-block: 56px; position: relative; z-index: 2; }
-.landing-hero h1 { margin: 0; max-width: 12ch; font-family: "Newsreader Notes", Georgia, serif; font-size: clamp(54px, 5.6vw, 88px); line-height: 1.02; letter-spacing: -.035em; font-weight: 400; }
+.landing-hero h1 { margin: 0; max-width: 12ch; font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-size: clamp(48px, 5vw, 78px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
 .landing-hero h1 > span { color: var(--primary); }
 .landing-hero__description { max-width: 390px; margin: 32px 0 0; font-size: 18px; line-height: 1.75; color: var(--muted-foreground); }
 .landing-hero__actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 32px; }
@@ -79,7 +79,7 @@
 .landing-revision-answer > svg { flex-shrink: 0; margin-top: 4px; color: var(--muted-foreground); }
 .landing-revision-answer p { font-size: 13px; line-height: 1.85; margin: 0; }
 .landing-revision-source { display: inline-flex; align-items: center; gap: 6px; margin: 20px 0 0 25px; color: var(--muted-foreground); font-size: 9px; }
-.landing-how { padding-block: 96px 72px; }
+.landing-how { padding-block: 88px 80px; }
 .landing-how__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .landing-how__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; margin-top: 56px; }
 .landing-how__step { position: relative; }
@@ -88,7 +88,7 @@
 .landing-how__step p { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; max-width: 300px; }
 .landing-how__practical { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted-foreground); }
 .landing-how__practical a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
-.landing-cta { padding: 0; position: relative; }   /* the container for its torn-edge layer */
+.landing-cta { padding: 0; position: relative; }
 @keyframes landing-artifact-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 1099px) {
   .landing-hero__layout { grid-template-columns: 1fr; gap: 10px; max-width: 900px; }
@@ -298,12 +298,10 @@
 @media (max-width: 899px) { .landing-lessons__main { padding: 16px; } .landing-lessons { padding-block: 64px 72px; } .landing-lessons__window { margin-top: 36px; } }
 
 /* The closing card: a cream card floating over a worn, grainy paper panel covered in notes. */
-.landing-cta__inner { position: relative; container-type: inline-size; min-height: 720px; overflow: hidden; background: #a987f5 url("/paper/notes-paper.jpg") center / cover no-repeat; isolation: isolate;
-  /* the picture itself is torn along the top: opaque below the torn line, nothing above it */
-  -webkit-mask: url("/paper/tear-cta-mask.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; mask: url("/paper/tear-cta-mask.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% 100% no-repeat; }
+.landing-cta__inner { position: relative; container-type: inline-size; min-height: 720px; overflow: hidden; background: #a987f5 url("/paper/notes-paper.jpg") center / cover no-repeat; isolation: isolate; }
 .landing-cta__card { position: relative; z-index: 4; width: min(60%, 820px); min-width: 440px; min-height: 660px; margin: 72px auto 0; padding: clamp(32px, 5cqw, 80px); border-radius: 28px 28px 0 0; background: #e9dfff; color: #291447; box-shadow: 0 30px 60px -30px rgba(41, 20, 71, .55); }
 .landing-cta__card .landing-kicker { color: #626174; }
-.landing-cta__card h2 { color: #291447; font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; font-size: clamp(44px, 6cqw, 88px); line-height: 1.02; }
+.landing-cta__card h2 { color: #291447; font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; font-size: clamp(44px, 6cqw, 88px); line-height: 1.02; }
 .landing-cta__card h2 em { color: #6535db; }
 .landing-cta__card > p:not(.landing-kicker) { margin: 32px 0; font-size: clamp(16px, 1.45cqw, 21px); line-height: 1.7; color: #626174; }
 .landing-cta__card .landing-kicker { font-size: 13px; margin-bottom: 22px; }
@@ -337,7 +335,7 @@
 
 
 /* 3. A hand for the small labels, and hand-lettered emphasis. */
-.landing-kicker { font-family: "Newsreader Notes", Georgia, serif; font-size: 19px; font-weight: 400; letter-spacing: .01em; color: var(--primary); display: inline-block; }
+.landing-kicker { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--primary); display: inline-block; }
 .landing-lessons .landing-kicker { color: #c9b3ff; }
 .landing-cta__card .landing-kicker { color: #6535db; font-size: 20px; }
 .landing-hand { position: relative; display: inline-block; font: inherit; letter-spacing: inherit; color: var(--primary); }   /* same typeface as the headline: only the hand-drawn underline marks it */
@@ -354,8 +352,8 @@
 .landing-hero__frame { position: relative; width: 100%; }
 
 /* 6. Serif headlines (Newsreader, already used for the speech excerpts): a warmer, more human voice for section titles. */
-@font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-.landing-section-intro h2, .landing-demo h2, .landing-how h2 { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.08; }
+@font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+.landing-section-intro h2, .landing-demo h2, .landing-how h2 { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; line-height: 1.08; }
 
 /* 7. Squared notebook paper behind the memory section: faint blue-violet rules with a red margin line, fading out top and bottom. */
 .landing-memory { position: relative; }
@@ -374,44 +372,12 @@
 .landing-stamp small::before { content: " · "; }
 
 
-/* Closing section: its torn top edge is a mask on the notes picture (see .landing-cta__inner), plus this pale paper core and shadow drawn over the section above. */
-.landing-cta::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 6; pointer-events: none; background: url("/paper/tear-cta-core-light.svg") 50% 0 / 2800px 56px repeat-x; }
-:root.dark .landing-cta::before { background-image: url("/paper/tear-cta-core-dark.svg"); }
-
-/* 9. Vintage striped bands (scripts/paper/retro.html). The band's picture is a masked ::before (so its edges are torn through the picture itself) and a sandy paper core is drawn along the tear by ::after. */
-.landing-demo, .landing-lessons, .landing-how { position: relative; isolation: isolate; }
-.landing-demo > .landing-shell, .landing-lessons > .landing-shell, .landing-how > .landing-shell { position: relative; z-index: 1; }
-.landing-demo::before, .landing-lessons::before, .landing-how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.landing-demo::after, .landing-lessons::after, .landing-how::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.landing-lessons::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat;
-  -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
-  mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
-.landing-lessons::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
-.landing-how::before { background: var(--background);
-  -webkit-mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat;
-  mask: url("/paper/mask-how-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
-.landing-how::after { background: url("/paper/core-how-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
-:root.dark .landing-lessons::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-lessons-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
-:root.dark .landing-how::after { background: url("/paper/core-how-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
-
-/* Two patterned bands with nothing between them overlap by a tear's depth, like sheets laid one over the other, instead of leaving a strip of bare page. */
-.landing-lessons + .landing-how { margin-top: -72px; padding-top: 168px; }
-/* ...and the lower sheet is the only one torn there: the upper band simply continues underneath it. */
-.landing-lessons:has(+ .landing-how)::before { -webkit-mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; mask: url("/paper/mask-lessons-top.svg") 50% 0 / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 55px) no-repeat; }
-.landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-light.svg") 50% 0 / 2800px 56px repeat-x; }
-:root.dark .landing-lessons:has(+ .landing-how)::after { background: url("/paper/core-lessons-top-dark.svg") 50% 0 / 2800px 56px repeat-x; }
-
-/* The closing section's torn sheet lies over the bottom of How it works (no bare strip between them). */
-.landing-how + .landing-cta { margin-top: -72px; }
-.landing-how:has(+ .landing-cta) { padding-bottom: 150px; }
-
-/* The lesson demo carries the light stripes (dark stripes in dark mode), torn through the picture at the top and bottom. */
-.landing-demo::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
-  -webkit-mask: url("/paper/mask-demo-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-demo-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat;
-  mask: url("/paper/mask-demo-top.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/mask-demo-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 55px / 100% calc(100% - 110px) no-repeat; }
-.landing-demo::after { background: url("/paper/core-demo-top-light.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-demo-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
-:root.dark .landing-demo::before { background: url("/paper/retro-dark.jpg") center / cover no-repeat; }
-:root.dark .landing-demo::after { background: url("/paper/core-demo-top-dark.svg") 50% 0 / 2800px 56px repeat-x, url("/paper/core-demo-bottom-dark.svg") 50% 100% / 2800px 56px repeat-x; }
+/* Striped bands: clean-cut, full-width sections (the stripe picture is the section's background). */
+.landing-demo, .landing-lessons { position: relative; isolation: isolate; }
+.landing-demo > .landing-shell, .landing-lessons > .landing-shell { position: relative; z-index: 1; }
+.landing-demo::before, .landing-lessons::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("/paper/retro-light.jpg") center / cover no-repeat; }
+.landing-lessons::before { background-image: url("/paper/retro-dark.jpg"); }
+:root.dark .landing-demo::before { background-image: url("/paper/retro-dark.jpg"); }
 :root.dark .landing-demo__sub { color: #e6dcf8; }
 
 .landing-demo { scroll-margin-top: 96px; }

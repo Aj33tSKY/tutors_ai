@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { GraduationCap, Loader2, UserRound } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { HandGraduation as GraduationCap, HandUser as UserRound } from "../../../src/components/marketing/hand-icons.js";
 import { Button } from "../../../src/components/ui/button.js";
 import { api } from "./api.js";
 import { Alert, AuthShell, Divider, Field, GoogleButton, LegalNote, PasswordField, RoleChoice } from "./auth-ui.js";

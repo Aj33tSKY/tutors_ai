@@ -1,18 +1,39 @@
 /* The paper look for the static marketing pages (pricing, how it works, safeguarding, terms, privacy, tutors): a striped, torn header band
    behind the title, serif headings, and serif labels, so they match the landing page. The landing page itself has its own bands. */
-@font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
-/* The header band wraps the page header only (.paper-header): a full-width striped sheet, torn along its bottom edge, with clear space beneath it. */
+/* The header band wraps the page header only (.paper-header): a full-width striped band with a clean, straight bottom edge and clear space beneath it. */
 .marketing-main { overflow-x: clip; }
 .paper-header { position: relative; isolation: isolate; margin-bottom: 4.5rem; padding-bottom: 1rem; }
-.paper-header::before, .paper-header::after { content: ""; position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: -12rem; bottom: -3rem; z-index: -1; pointer-events: none; }
-.paper-header::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
-  -webkit-mask: url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 55px) no-repeat; mask: url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 55px) no-repeat; }
-.paper-header::after { background: url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
+.paper-header::before { content: ""; position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: -12rem; bottom: -3rem; z-index: -1; pointer-events: none; background: url("/paper/retro-light.jpg") center / cover no-repeat; }
 :root.dark .paper-header::before { background-image: url("/paper/retro-dark.jpg"); }
-:root.dark .paper-header::after { background-image: url("/paper/core-lessons-bottom-dark.svg"); }
 
-.marketing-main h1.display-xl, .marketing-main h1.display-lg, .marketing-main h2.display-md, .marketing-main h2.display-lg { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.06; }
-.marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
-:root.dark .marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
+.marketing-main h1.display-xl, .marketing-main h1.display-lg, .marketing-main h2.display-md, .marketing-main h2.display-lg { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; line-height: 1.06; }
+.marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
+:root.dark .marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .paper-header p, :root.dark .paper-header .text-lg, :root.dark .paper-header .text-muted-foreground { color: #f0e9fc; }
+
+/* Sign-in and sign-up: the form stays calm; the right-hand panel carries the stripes, with the brand headline face. */
+.auth-paper h1 { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; }
+.auth-panel { background: url("/paper/retro-light.jpg") center / cover no-repeat; }
+:root.dark .auth-panel { background-image: url("/paper/retro-dark.jpg"); }
+.auth-kicker { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 15px; color: var(--primary); }
+:root.dark .auth-kicker { color: #c9b3ff; }
+.auth-headline { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 44px; line-height: 1.06; letter-spacing: -.04em; }
+:root.dark .auth-panel, :root.dark .auth-panel p, :root.dark .auth-panel li { color: #f4efff; }
+:root.dark .auth-panel .text-muted-foreground { color: #d6c9f0; }
+.auth-card { border-radius: 22px; background: var(--card); color: var(--card-foreground); box-shadow: 0 18px 44px -26px rgba(30, 14, 70, .5); }
+:root.dark .auth-card, :root.dark .auth-card p { color: var(--card-foreground); }
+:root.dark .auth-card .text-muted-foreground { color: var(--muted-foreground); }
+:root.dark .auth-panel .text-primary { color: #e3d6ff; }
+:root.dark .auth-panel li > span:first-child { background: rgba(255, 255, 255, .18); }
+:root.dark .auth-card .text-primary { color: #b79bff; }
+
+/* The call card on the sign-in panel: a still of the blurred call with its controls, like the hero. */
+.auth-call { overflow: hidden; border-radius: 24px; background: #0c0a14; box-shadow: 0 22px 50px -26px rgba(20, 10, 60, .6); }
+.auth-call__screen { position: relative; margin: 10px 10px 0; overflow: hidden; border-radius: 16px; line-height: 0; }
+.auth-call__screen img { display: block; width: 100%; height: auto; }
+.auth-call__bar { display: flex; justify-content: center; gap: 12px; padding: 14px 0 16px; }
+.auth-call__btn { display: grid; place-items: center; width: 48px; height: 38px; border-radius: 19px; background: #2d2938; color: #ece9f6; }
+.auth-call__btn--end { width: 62px; background: #e5484d; color: #fff; }
+.auth-call { border-radius: 28px; } .auth-call__screen { margin: 12px 12px 0; border-radius: 18px; }
