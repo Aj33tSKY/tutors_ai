@@ -31,8 +31,6 @@ function BrandPanel() {
       <div className="auth-call mt-8">
         <div className="auth-call__screen">
           <img src="/demo/auth-call.jpg" alt="" width="520" height="276" loading="eager" decoding="async"/>
-          <div className="auth-call__insights"><span><b>Topic</b>Magnetic force</span><span><b>Level</b>A-Level Physics</span><span><b>Key moment</b>Speed vs velocity</span></div>
-          <div className="auth-call__insights auth-call__insights--low"><span><b>Goal</b>Exam-style practice</span><span><b>Last time</b>Circular motion</span><span><b>Saving</b>Notes as you talk</span></div>
         </div>
         <div className="auth-call__bar">
           <span className="auth-call__btn"><Mic size={18}/></span>
