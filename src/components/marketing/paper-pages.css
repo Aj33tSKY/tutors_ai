@@ -1,18 +1,14 @@
 /* The paper look for the static marketing pages (pricing, how it works, safeguarding, terms, privacy, tutors): a striped, torn header band
    behind the title, serif headings, and serif labels, so they match the landing page. The landing page itself has its own bands. */
-@font-face { font-family: "Newsreader Notes"; src: url("./fonts/newsreader-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
-/* The header band wraps the page header only (.paper-header): a full-width striped sheet, torn along its bottom edge, with clear space beneath it. */
+/* The header band wraps the page header only (.paper-header): a full-width striped band with a clean, straight bottom edge and clear space beneath it. */
 .marketing-main { overflow-x: clip; }
 .paper-header { position: relative; isolation: isolate; margin-bottom: 4.5rem; padding-bottom: 1rem; }
-.paper-header::before, .paper-header::after { content: ""; position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: -12rem; bottom: -3rem; z-index: -1; pointer-events: none; }
-.paper-header::before { background: url("/paper/retro-light.jpg") center / cover no-repeat;
-  -webkit-mask: url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 55px) no-repeat; mask: url("/paper/mask-lessons-bottom.svg") 50% 100% / 2800px 56px repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 55px) no-repeat; }
-.paper-header::after { background: url("/paper/core-lessons-bottom-light.svg") 50% 100% / 2800px 56px repeat-x; }
+.paper-header::before { content: ""; position: absolute; left: 50%; width: 100vw; margin-left: -50vw; top: -12rem; bottom: -3rem; z-index: -1; pointer-events: none; background: url("/paper/retro-light.jpg") center / cover no-repeat; }
 :root.dark .paper-header::before { background-image: url("/paper/retro-dark.jpg"); }
-:root.dark .paper-header::after { background-image: url("/paper/core-lessons-bottom-dark.svg"); }
 
-.marketing-main h1.display-xl, .marketing-main h1.display-lg, .marketing-main h2.display-md, .marketing-main h2.display-lg { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.06; }
-.marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
-:root.dark .marketing-main .eyebrow { font-family: "Newsreader Notes", Georgia, serif; font-weight: 400; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
+.marketing-main h1.display-xl, .marketing-main h1.display-lg, .marketing-main h2.display-md, .marketing-main h2.display-lg { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -.03em; line-height: 1.06; }
+.marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
+:root.dark .marketing-main .eyebrow { font-family: "Heading Notes", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; text-transform: none; color: var(--primary); }
 :root.dark .paper-header p, :root.dark .paper-header .text-lg, :root.dark .paper-header .text-muted-foreground { color: #f0e9fc; }
