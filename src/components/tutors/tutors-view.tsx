@@ -1,5 +1,6 @@
 "use client";
 
+import { HandShield } from "@/components/marketing/hand-icons";
 import { useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { HandCalendarPlus as CalendarPlus } from "@/components/marketing/hand-icons";
@@ -96,34 +97,36 @@ export function LessonRequestForm({ tutor, slots, submit }: { tutor: PublicTutor
 }
 
 export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; request: ReactNode }) {
-  // Everyone on this page has been through the platform's identity and safeguarding review (only approved tutors are public), so that is
-  // what "Safeguarding" states. Availability is the tutor's own switch.
-  const facts = [
-    { label: "Safeguarding", value: "Verified", note: "Identity and safeguarding checked", tone: "ok" },
-    { label: "Availability", value: tutor.acceptingEnquiries ? "Accepting enquiries" : "Not accepting enquiries", note: tutor.acceptingEnquiries ? "Happy to hear from new students" : "Not taking new students right now", tone: tutor.acceptingEnquiries ? "ok" : "off" },
-    { label: "Rate", value: `${pounds(tutor.hourlyRatePence)}/hr`, note: "First lesson free", tone: "plain" },
-  ];
+  // Only approved tutors are public, so "Verified" is true for everyone on this page; availability is the tutor's own switch.
   const experience = tutor.yearsExperience ? `${tutor.yearsExperience} ${tutor.yearsExperience === 1 ? "year" : "years"} of tutoring experience` : null;
-  const section = "mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]";
-  return <div className="shell py-20"><div className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_22rem] lg:gap-20"><div>
-    <div className="flex items-center gap-5">
+  const section = "grid gap-4 border-t border-hairline pt-8 sm:grid-cols-[9rem_1fr] sm:gap-10";
+  const chip = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium";
+  return <div className="shell py-14 sm:py-20"><div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20"><div className="space-y-10">
+    <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {tutor.avatarUrl ? <img src={tutor.avatarUrl} alt="" className="size-20 rounded-full object-cover sm:size-28"/> : <span aria-hidden className="flex size-20 items-center justify-center rounded-full bg-secondary text-3xl font-semibold sm:size-28">{initial(tutor)}</span>}
-      <h1 className="display-xl">{tutor.fullName}</h1>
-    </div>
-    <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{tutor.headline}</p>
-    {tutor.location && <p className="mt-3 text-sm text-muted-foreground">{tutor.location}</p>}
-    <dl className="mt-12 grid grid-cols-1 border-t border-hairline sm:grid-cols-3">{facts.map((f, i) => <div key={f.label} className={`border-hairline py-6 sm:pr-3 ${i > 0 ? "border-t sm:border-t-0 sm:border-l sm:pl-5" : ""}`}>
-      <dt className="eyebrow">{f.label}</dt>
-      <dd className={`mt-3 flex items-start gap-2 text-lg font-semibold leading-snug sm:text-xl ${f.tone === "off" ? "text-muted-foreground" : "text-brand-strong"}`}>{f.tone !== "plain" && <span aria-hidden className={`mt-[0.45em] size-2.5 shrink-0 rounded-full ${f.tone === "ok" ? "bg-emerald-500" : "bg-muted-foreground/50"}`}/>}{f.value}</dd>
-      <p className="mt-1.5 text-xs text-muted-foreground">{f.note}</p>
-    </div>)}</dl>
-    <div className="mt-2 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Teaches</h2><div className="space-y-4"><p className="font-heading text-xl">{tutor.subjects.map(subjectLabel).join(", ")}</p><p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{tutor.boards.map(boardLabel).join(" · ")}</p></div></div>
-    {(tutor.qualifications || experience) && <div className={section}><h2 className="eyebrow">Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
-    {tutor.bio && <div className={section}><h2 className="eyebrow">About</h2><p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
-  </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24"><h2 className="display-md">Request a lesson</h2>
+      {tutor.avatarUrl ? <img src={tutor.avatarUrl} alt="" className="size-28 shrink-0 rounded-full object-cover sm:size-36"/> : <span aria-hidden className="flex size-28 shrink-0 items-center justify-center rounded-full bg-secondary text-4xl font-semibold sm:size-36">{initial(tutor)}</span>}
+      <div className="min-w-0">
+        <h1 className="display-lg">{tutor.fullName}</h1>
+        {tutor.headline && <p className="mt-2 text-lg leading-snug text-muted-foreground">{tutor.headline}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className={`${chip} bg-primary/10 text-primary`}><HandShield size={14}/>Verified</span>
+          <span className={`${chip} ${tutor.acceptingEnquiries ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}><span aria-hidden className={`size-1.5 rounded-full ${tutor.acceptingEnquiries ? "bg-emerald-500" : "bg-muted-foreground/60"}`}/>{tutor.acceptingEnquiries ? "Accepting enquiries" : "Not accepting enquiries"}</span>
+          {tutor.location && <span className="text-sm text-muted-foreground">{tutor.location}</span>}
+        </div>
+      </div>
+    </header>
+    <div className={section}><h2 className="eyebrow">Teaches</h2><div className="space-y-3">
+      <ul className="flex flex-wrap gap-2">{tutor.subjects.map((subject) => <li key={subject} className="rounded-full bg-secondary px-3.5 py-1.5 text-sm font-medium">{subjectLabel(subject)}</li>)}</ul>
+      {tutor.boards.length > 0 && <p className="text-sm text-muted-foreground">{tutor.boards.map(boardLabel).join(" · ")}</p>}
+    </div></div>
+    {(tutor.qualifications || experience) && <div className={section}><h2 className="eyebrow">Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
+    {tutor.bio && <div className={section}><h2 className="eyebrow">About</h2><p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
+  </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24">
+    <p className="font-heading text-3xl font-semibold tabular-nums">{pounds(tutor.hourlyRatePence)}<span className="text-base font-normal text-muted-foreground"> / hour</span></p>
+    <p className="mt-1 text-sm text-muted-foreground">First lesson free</p>
+    <h2 className="mt-6 font-heading text-lg font-semibold">Request a lesson</h2>
     {tutor.acceptingEnquiries
-      ? <><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Your first lesson with this tutor is free. Later lessons are {pounds(tutor.hourlyRatePence)} per hour and invoiced after completion.</p><div className="mt-7">{request}</div></>
+      ? <><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Later lessons are invoiced after completion.</p><div className="mt-5">{request}</div></>
       : <p className="mt-3 rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">{tutor.fullName.split(" ")[0]} isn’t accepting new enquiries right now. You can browse other tutors in the meantime.</p>}
   </aside></div></div>;
 }
