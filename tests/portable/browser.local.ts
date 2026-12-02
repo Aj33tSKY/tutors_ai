@@ -99,11 +99,11 @@ export async function checkBrowser(input: { url: string; anonKey: string; studen
     await page.getByRole("link", { name: "My profile", exact: true }).click();
     await expect(page.getByRole("heading", { name: "My profile", exact: true })).toBeVisible();
     await expect(page.getByText("Awaiting review", { exact: true })).toBeVisible();
-    await page.getByLabel("Headline", { exact: true }).fill("Browser tutor headline");
+    await page.getByLabel("Tagline", { exact: true }).fill("Browser tutor headline");
     await page.getByRole("button", { name: "Save profile", exact: true }).click();
     await expect(page.getByText("Profile saved", { exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel("Headline", { exact: true })).toHaveValue("Browser tutor headline");
+    await expect(page.getByLabel("Tagline", { exact: true })).toHaveValue("Browser tutor headline");
     await expect(page.getByRole("heading", { name: "Weekly availability", exact: true })).toBeVisible();
     await page.getByLabel("From", { exact: true }).fill("16:00");
     await page.getByLabel("To", { exact: true }).fill("17:00");

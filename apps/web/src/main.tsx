@@ -1,7 +1,7 @@
 import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
-import React, { useState, lazy, Suspense } from "react";
+import React, { useLayoutEffect, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiFailure } from "./api.js";
 import { AccountForm, AuthConfirm, ChooseRole, SignInPage } from "./auth-pages.js";
@@ -60,8 +60,16 @@ function Booking() {
     catch (cause) { setError(cause); } finally { setPending(false); }
   }}><label className="block">Lesson name<input className="block w-full rounded border p-2" key={booking.lesson_name} name="name" maxLength={120} defaultValue={booking.lesson_name ?? ""}/></label><button disabled={pending} className="rounded bg-primary px-4 py-2 text-primary-foreground">{pending ? "Saving…" : "Save name"}</button>{error ? <Notice error={error}/> : null}</form>}</main>;
 }
+/** A new page opens at its top. The router keeps the scroll position of the page you came from, which dropped people part-way down a profile or the
+ * pricing page. Going back (POP) keeps the browser's own restore, a #hash link scrolls to its target, and changing only a filter (?query) stays put. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  const type = useNavigationType();
+  useLayoutEffect(() => { if (!hash && type !== "POP") window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
 // Client-rendered routes use the provider effects; its SSR bootstrap script stays inert.
-createRoot(document.getElementById("root")!).render(<React.StrictMode><QueryClientProvider client={cache}><BrowserRouter><ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} scriptProps={{ type: "text/plain" }}><WebNavigationProvider><Suspense fallback={<p role="status">Loading page…</p>}><Routes><Route path="/sign-in" element={<SignInPage/>}/><Route path="/sign-up" element={<AccountForm mode="signup"/>}/><Route path="/forgot-password" element={<AccountForm mode="reset"/>}/><Route path="/reset-password" element={<AccountForm mode="password"/>}/><Route path="/choose-role" element={<ChooseRole/>}/><Route path="/auth/confirm" element={<AuthConfirm/>}/><Route path="/session/:id" element={<LessonPage/>}/>
+createRoot(document.getElementById("root")!).render(<React.StrictMode><QueryClientProvider client={cache}><BrowserRouter><ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} scriptProps={{ type: "text/plain" }}><WebNavigationProvider><Suspense fallback={<p role="status">Loading page…</p>}><ScrollToTop/><Routes><Route path="/sign-in" element={<SignInPage/>}/><Route path="/sign-up" element={<AccountForm mode="signup"/>}/><Route path="/forgot-password" element={<AccountForm mode="reset"/>}/><Route path="/reset-password" element={<AccountForm mode="password"/>}/><Route path="/choose-role" element={<ChooseRole/>}/><Route path="/auth/confirm" element={<AuthConfirm/>}/><Route path="/session/:id" element={<LessonPage/>}/>
 <Route element={<MarketingLayout/>}><Route path="/" element={<LandingPage/>}/><Route path="/pricing" element={<PricingPage/>}/><Route path="/how-it-works" element={<HowItWorksPage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/terms" element={<TermsPage/>}/><Route path="/privacy" element={<PrivacyPage/>}/><Route path="/tutors" element={<TutorsPage/>}/><Route path="/tutors/:id" element={<TutorProfilePage/>}/></Route>
 <Route element={<DashboardLayout/>}><Route path="/dashboard/student/bookings/:id" element={<ReviewPage/>}/><Route path="/dashboard" element={<Dashboard/>}/><Route path="/dashboard/admin" element={<AdminPage/>}/><Route path="/dashboard/student" element={<Dashboard/>}/><Route path="/dashboard/tutor" element={<Dashboard/>}/><Route path="/dashboard/tutor/requests/:id" element={<RequestPage/>}/><Route path="/dashboard/tutor/profile" element={<ProfileEditorPage/>}/><Route path="/dashboard/tutor/availability" element={<Navigate to="/dashboard/tutor/profile" replace/>}/><Route path="/dashboard/tutor/students" element={<ContactsPage role="tutor"/>}/><Route path="/dashboard/student/tutors" element={<ContactsPage role="student"/>}/><Route path="/dashboard/student/chat" element={<ChatIndexPage/>}/><Route path="/dashboard/student/chat/:id" element={<ChatPage/>}/><Route path="/dashboard/student/billing" element={<StudentBillingPage/>}/><Route path="/dashboard/tutor/payouts" element={<PayoutsPage/>}/><Route path="/dashboard/messages/:counterpartId" element={<MessagesPage/>}/><Route path="/dashboard/bookings/:id" element={<Booking/>}/><Route path="/dashboard/student/bookings" element={<Navigate to="/dashboard/student" replace/>}/></Route>
 <Route path="*" element={<main className="p-8"><h1>Page not found</h1><Link to="/dashboard">Return to your lessons</Link></main>}/></Routes></Suspense></WebNavigationProvider></ThemeProvider></BrowserRouter></QueryClientProvider></React.StrictMode>);

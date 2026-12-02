@@ -44,7 +44,7 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
             {t.avatarUrl ? <img src={t.avatarUrl} alt="" className="size-14 shrink-0 rounded-full object-cover"/> : <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-semibold">{initial(t)}</span>}
             <h2 className="display-md">{t.fullName}</h2>
           </div>
-          <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{t.bio}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t.headline || t.subjects.map(subjectLabel).join(" & ")}</p>
           <dl className="mt-6 space-y-2 text-xs">
             <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Subjects</dt><dd className="text-foreground/70">{t.subjects.map(subjectLabel).join(" · ")}</dd></div>
             <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Boards</dt><dd className="text-foreground/70">{t.boards.map(boardLabel).join(" · ")}</dd></div>
