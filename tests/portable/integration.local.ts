@@ -80,6 +80,35 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   const slotId = (await newSlot.json()).slot.id;
   const removedSlot = await app.request(`/v1/tutor/availability/${slotId}`, { method: "DELETE", headers: { cookie: tutorCookie, origin } });
   assert.equal(removedSlot.status, 200);
+  // The public profile editor: a tutor edits their own words, never their verification.
+  const profileHeaders = { origin, "content-type": "application/json" };
+  const profileBody = { headline: "  Physics that clicks  ", bio: "I teach with worked examples.", location: "Leeds, UK", qualifications: "BSc Physics", yearsExperience: 6, subjects: ["Physics", "Physics", "Mathematics"], boards: ["AQA"] };
+  assert.equal((await app.request("/v1/tutor/profile", { method: "PUT", headers: { ...profileHeaders, cookie }, body: JSON.stringify(profileBody) })).status, 403, "students cannot edit a tutor profile");
+  const verifiedBefore = (await pool.query("select dbs_verified, rating, is_demo from public.tutor_profiles where id=$1", [tutor.id])).rows[0];
+  for (const forbidden of [{ dbsVerified: true }, { dbs_verified: true }, { rating: 5 }, { isDemo: false }, { hourlyRatePence: 1 }]) {
+    const rejected = await app.request("/v1/tutor/profile", { method: "PUT", headers: { ...profileHeaders, cookie: tutorCookie }, body: JSON.stringify({ ...profileBody, ...forbidden }) });
+    assert.equal(rejected.status, 400, `a tutor cannot send ${Object.keys(forbidden)[0]}`);
+  }
+  assert.equal((await app.request("/v1/tutor/profile", { method: "PUT", headers: { ...profileHeaders, cookie: tutorCookie }, body: JSON.stringify({ ...profileBody, bio: "x".repeat(2001) }) })).status, 400, "the bio has a length limit");
+  const savedProfile = await app.request("/v1/tutor/profile", { method: "PUT", headers: { ...profileHeaders, cookie: tutorCookie }, body: JSON.stringify(profileBody) });
+  assert.equal(savedProfile.status, 200, await savedProfile.clone().text());
+  const own = (await savedProfile.json()).profile;
+  assert.equal(own.headline, "Physics that clicks"); assert.equal(own.location, "Leeds, UK"); assert.deepEqual(own.subjects, ["Physics", "Mathematics"]);
+  assert.deepEqual((await pool.query("select dbs_verified, rating, is_demo from public.tutor_profiles where id=$1", [tutor.id])).rows[0], verifiedBefore, "saving a profile never changes verification, rating or demo status");
+  const readBack = await app.request("/v1/tutor/profile", { headers: { cookie: tutorCookie } });
+  assert.equal((await readBack.json()).profile.qualifications, "BSc Physics");
+  // The profile photo: type is checked from the bytes, and it lands in the tutor's own folder.
+  const avatarPng = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), (char) => char.charCodeAt(0));
+  const avatarHeaders = { origin, "content-type": "image/png" };
+  assert.equal((await app.request("/v1/tutor/avatar", { method: "PUT", headers: { ...avatarHeaders, cookie }, body: avatarPng })).status, 403, "students cannot upload a tutor photo");
+  assert.equal((await app.request("/v1/tutor/avatar", { method: "PUT", headers: { ...avatarHeaders, cookie: tutorCookie }, body: new TextEncoder().encode("<svg onload=alert(1)/>") })).status, 415, "scriptable files are refused");
+  assert.equal((await app.request("/v1/tutor/avatar", { method: "PUT", headers: { ...avatarHeaders, cookie: tutorCookie }, body: new Uint8Array(512 * 1024 + 1) })).status, 413, "oversized photos are refused");
+  const avatar = await app.request("/v1/tutor/avatar", { method: "PUT", headers: { ...avatarHeaders, cookie: tutorCookie }, body: avatarPng });
+  assert.equal(avatar.status, 200, await avatar.clone().text());
+  const avatarUrl = (await avatar.json()).avatarUrl as string;
+  assert.ok(avatarUrl.includes(`/avatars/${tutor.id}/`), "stored under the tutor's own folder");
+  assert.equal((await pool.query("select avatar_url from public.profiles where id=$1", [tutor.id])).rows[0].avatar_url, avatarUrl);
+  assert.equal((await fetch(avatarUrl)).status, 200, "the photo is publicly readable");
   const pendingRequest = await pool.query(`insert into public.lesson_requests(student_id,tutor_id,subject,exam_board,requested_start_time,requested_end_time)
     values($1,$2,'Mathematics','AQA',date_trunc('day',now())+interval '2 days 16 hours',date_trunc('day',now())+interval '2 days 17 hours') returning id`, [student.id, tutor.id]);
   const contactList = await app.request("/v1/contacts", { headers: { cookie } });

@@ -27,7 +27,7 @@ import { eventIntake, normalizeStripeEvent, type EventIntake } from "../../../pa
 import { WebhookReceiver, type WebhookEvent } from "livekit-server-sdk";
 import { normalizeLiveKitEvent } from "../../../packages/jobs/src/livekit-events.js";
 import { tutorQuery, lessonRequestInput } from "../../../packages/contracts/src/tutors.js";
-import { publicTutors, publicTutor, openSlots, requestLesson } from "../../../packages/domain/src/tutors.js";
+import { publicTutors, publicTutor, openSlots, requestLesson, ownTutorProfile, saveTutorProfile, saveTutorAvatar } from "../../../packages/domain/src/tutors.js";
 import { createClient } from "@supabase/supabase-js";
 import { chatRequest } from "../../../packages/contracts/src/chat.js";
 import { chatTurn, chatConversations, createChatConversation, chatTranscript, deleteChatConversation } from "../../../packages/domain/src/chat.js";
@@ -312,6 +312,9 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     databaseResult(students.error);
     return c.json({ requests: result.data ?? [], studentNames: Object.fromEntries((students.data ?? []).map((student) => [student.id, student.full_name])), total: result.count ?? 0, page, pageSize: 50 });
   });
+  app.get("/v1/tutor/profile", async (c) => c.json({ profile: await ownTutorProfile(c.get("client"), c.get("identity")) }));
+  app.put("/v1/tutor/profile", async (c) => c.json({ profile: await saveTutorProfile(c.get("client"), c.get("identity"), await c.req.json()) }));
+  app.put("/v1/tutor/avatar", async (c) => c.json(await saveTutorAvatar(c.get("client"), c.get("identity"), new Uint8Array(await c.req.arrayBuffer()))));
   app.get("/v1/tutor/availability", async (c) => {
     const { data, error } = await c.get("client").from("availability").select("id,tutor_id,day_of_week,start_time,end_time")
       .eq("tutor_id", c.get("identity").id).order("day_of_week").order("start_time").returns<AvailabilitySlot[]>();

@@ -44,6 +44,13 @@ test("availability endpoints require authentication before database access", asy
   }
 });
 
+test("tutor profile endpoints require authentication before database access", async () => {
+  for (const [method, path] of [["GET", "/v1/tutor/profile"], ["PUT", "/v1/tutor/profile"], ["PUT", "/v1/tutor/avatar"]] as const) {
+    const response = await app.request(path, { method, headers: { origin: config.webOrigin } });
+    assert.equal(response.status, 401, `${method} ${path}`);
+  }
+});
+
 test("Google sign-in returns the provider URL and sends the user back to the confirm page", async () => {
   const calls: unknown[] = [];
   const fake = { auth: { signInWithOAuth: async (options: unknown) => { calls.push(options); return { data: { url: "https://accounts.google.test/auth" }, error: null }; } } } as unknown as SupabaseClient;

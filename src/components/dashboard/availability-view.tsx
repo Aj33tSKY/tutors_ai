@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input";
 import type { Availability } from "@/lib/types";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export function AvailabilityView({ slots, addAvailabilityAction, removeAvailabilityAction, pending = false }: { slots: Pick<Availability, "id" | "day_of_week" | "start_time" | "end_time">[]; addAvailabilityAction: (data: FormData) => Promise<void>; removeAvailabilityAction: (data: FormData) => Promise<void>; pending?: boolean }) {
+export function AvailabilityView({ slots, addAvailabilityAction, removeAvailabilityAction, pending = false, embedded = false }: { slots: Pick<Availability, "id" | "day_of_week" | "start_time" | "end_time">[]; addAvailabilityAction: (data: FormData) => Promise<void>; removeAvailabilityAction: (data: FormData) => Promise<void>; pending?: boolean; embedded?: boolean }) {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="display-md">Weekly availability</h2>
+        <h2 className={embedded ? "font-heading text-2xl font-semibold tracking-tight" : "display-md"}>Weekly availability</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Recurring slots students can book you for, every week.
         </p>

@@ -3,7 +3,7 @@ import type { AvailabilitySlot, Contact, AdminOverview } from "../../../packages
 import type { LessonRoom, LessonToken } from "../../../packages/contracts/src/lessons.js";
 import type { SessionReview } from "../../../packages/contracts/src/reviews.js";
 import type { CalendarSession } from "../../../packages/contracts/src/models.js";
-import type { PublicTutor, TutorCatalogue, LessonRequestResult } from "../../../packages/contracts/src/tutors.js";
+import type { PublicTutor, TutorCatalogue, LessonRequestResult, OwnTutorProfile, TutorProfileInput } from "../../../packages/contracts/src/tutors.js";
 import type { ChatConversationSummary, ChatTranscript } from "../../../packages/contracts/src/chat.js";
 import type { StudentBilling, PayoutState, RedirectUrl } from "../../../packages/contracts/src/billing.js";
 import type { Thread, MessagePage, ThreadMessage } from "../../../packages/contracts/src/messaging.js";
@@ -72,6 +72,14 @@ export const api = {
   contacts: () => request<{ contacts: Contact[] }>("/v1/contacts"),
   availability: () => request<{ slots: AvailabilitySlot[] }>("/v1/tutor/availability"),
   addAvailability: (dayOfWeek: number, startTime: string, endTime: string) => request("/v1/tutor/availability", { method: "POST", body: JSON.stringify({ dayOfWeek, startTime, endTime }) }),
+  tutorProfile: () => request<{ profile: OwnTutorProfile }>("/v1/tutor/profile"),
+  saveTutorProfile: (input: TutorProfileInput) => request<{ profile: OwnTutorProfile }>("/v1/tutor/profile", { method: "PUT", body: JSON.stringify(input) }),
+  /** The photo is already cropped in the browser; the API checks its type and size again. */
+  uploadAvatar: async (photo: Blob) => {
+    const response = await fetch(`${base}/v1/tutor/avatar`, { method: "PUT", credentials: "include", headers: { "Content-Type": photo.type }, body: photo });
+    if (!response.ok) { const body = await response.json().catch(() => null) as ApiError | null; throw new ApiFailure(response.status, body?.error?.message ?? "Could not upload the photo"); }
+    return response.json() as Promise<{ avatarUrl: string }>;
+  },
   removeAvailability: (id: string) => request(`/v1/tutor/availability/${encodeURIComponent(id)}`, { method: "DELETE" }),
   me: () => request<{ identity: Identity }>("/v1/auth/me"),
   signIn: (email: string, password: string) => request<{ identity: Identity }>("/v1/auth/sign-in", { method: "POST", body: JSON.stringify({ email, password }) }),
