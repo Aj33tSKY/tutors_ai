@@ -40,3 +40,4 @@
 .auth-call__btn { display: grid; place-items: center; width: 48px; height: 38px; border-radius: 19px; background: #2d2938; color: #ece9f6; }
 .auth-call__btn--end { width: 62px; background: #e5484d; color: #fff; }
 .auth-call { border-radius: 28px; } .auth-call__screen { margin: 12px 12px 0; border-radius: 18px; }
+.auth-call__insights--low { top: auto; bottom: 12px; }

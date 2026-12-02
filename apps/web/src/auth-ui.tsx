@@ -26,13 +26,13 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
 function BrandPanel() {
   return <aside aria-hidden="true" className="auth-panel relative hidden overflow-hidden lg:flex lg:items-center lg:justify-center">
     <div className="relative w-full max-w-[600px] px-10">
-      <p className="auth-kicker">One-to-one A-Level tutoring</p>
-      <p className="auth-headline mt-3">A little <span className="text-primary">more</span> from every lesson.</p>
+      <p className="auth-headline">A little <span className="text-primary">more</span> from every lesson.</p>
       <p className="mt-4 max-w-[26rem] text-[0.9375rem] leading-relaxed text-foreground/75">Learn with a specialist tutor, then come back to their explanations, your breakthroughs, and what to practise next.</p>
       <div className="auth-call mt-8">
         <div className="auth-call__screen">
           <img src="/demo/auth-call.jpg" alt="" width="520" height="276" loading="eager" decoding="async"/>
-          <div className="auth-call__insights"><span><b>Topic</b>Magnetic force</span><span><b>Key moment</b>Speed vs velocity</span></div>
+          <div className="auth-call__insights"><span><b>Topic</b>Magnetic force</span><span><b>Level</b>A-Level Physics</span><span><b>Key moment</b>Speed vs velocity</span></div>
+          <div className="auth-call__insights auth-call__insights--low"><span><b>Goal</b>Exam-style practice</span><span><b>Last time</b>Circular motion</span><span><b>Saving</b>Notes as you talk</span></div>
         </div>
         <div className="auth-call__bar">
           <span className="auth-call__btn"><Mic size={18}/></span>
