@@ -12,7 +12,7 @@ import { boardLabel, subjectLabel, SUBJECTS, EXAM_BOARDS } from "../../../packag
 import { PRICE_BANDS, type PublicTutor, type TutorCatalogue, type TutorQuery } from "../../../packages/contracts/src/tutors";
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const pounds = (pence: number) => `£${(pence / 100).toFixed(0)}`;
+const pounds = (pence: number) => `£${(pence / 100).toFixed(pence % 100 ? 2 : 0)}`;
 
 /** Builds a filter href without dropping the other active filters. */
 function filterHref(next: TutorQuery) {
@@ -49,9 +49,9 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
             <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Subjects</dt><dd className="text-foreground/70">{t.subjects.map(subjectLabel).join(" · ")}</dd></div>
             <div className="flex gap-3"><dt className="w-16 shrink-0 text-muted-foreground">Boards</dt><dd className="text-foreground/70">{t.boards.map(boardLabel).join(" · ")}</dd></div>
           </dl>
-          <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="eyebrow">Approved tutor · {t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
+          <div className="mt-auto flex items-baseline justify-between border-t border-hairline pt-5"><span className="eyebrow">Approved tutor · {!t.acceptingEnquiries ? "Not accepting enquiries" : t.availableDays.length ? "Weekly slots available" : "Ask about availability"}</span>
             <span className="font-heading text-2xl text-brand-strong tabular-nums">{pounds(t.hourlyRatePence)}<span className="font-mono text-xs text-muted-foreground">/hr</span></span></div>
-          <span className="mt-4 text-sm font-medium text-brand-strong">View profile and request a free first lesson →</span>
+          <span className="mt-4 text-sm font-medium text-brand-strong">{t.acceptingEnquiries ? "View profile and request a free first lesson →" : "View profile →"}</span>
         </AppLink></li>)}
       </ul>}
     </div>
@@ -96,7 +96,15 @@ export function LessonRequestForm({ tutor, slots, submit }: { tutor: PublicTutor
 }
 
 export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; request: ReactNode }) {
-  const facts = [{ label: "Experience", value: tutor.yearsExperience ? `${tutor.yearsExperience} yrs` : "Ask tutor" }, { label: "Status", value: "Approved" }, { label: "Rate", value: `${pounds(tutor.hourlyRatePence)}/hr` }];
+  // Everyone on this page has been through the platform's identity and safeguarding review (only approved tutors are public), so that is
+  // what "Safeguarding" states. Availability is the tutor's own switch.
+  const facts = [
+    { label: "Safeguarding", value: "Verified", note: "Identity and safeguarding checked", tone: "ok" },
+    { label: "Availability", value: tutor.acceptingEnquiries ? "Accepting enquiries" : "Not accepting enquiries", note: tutor.acceptingEnquiries ? "Happy to hear from new students" : "Not taking new students right now", tone: tutor.acceptingEnquiries ? "ok" : "off" },
+    { label: "Rate", value: `${pounds(tutor.hourlyRatePence)}/hr`, note: "First lesson free", tone: "plain" },
+  ];
+  const experience = tutor.yearsExperience ? `${tutor.yearsExperience} ${tutor.yearsExperience === 1 ? "year" : "years"} of tutoring experience` : null;
+  const section = "mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]";
   return <div className="shell py-20"><div className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_22rem] lg:gap-20"><div>
     <div className="flex items-center gap-5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,10 +113,17 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
     </div>
     <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{tutor.headline}</p>
     {tutor.location && <p className="mt-3 text-sm text-muted-foreground">{tutor.location}</p>}
-    <dl className="mt-12 grid grid-cols-3 border-t border-hairline">{facts.map((f, i) => <div key={f.label} className={`border-hairline py-7 pr-3 ${i > 0 ? "border-l pl-3 sm:pl-5" : ""}`}><dt className="eyebrow">{f.label}</dt><dd className="mt-3 text-lg font-semibold text-brand-strong sm:text-2xl">{f.value}</dd></div>)}</dl>
-    <div className="mt-16 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">About</h2><p className="max-w-xl leading-relaxed text-muted-foreground">{tutor.bio}</p></div>
-    {tutor.qualifications && <div className="mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Qualifications</h2><p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p></div>}
-    <div className="mt-10 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Teaches</h2><div className="space-y-4"><p className="font-heading text-xl">{tutor.subjects.map(subjectLabel).join(", ")}</p><p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{tutor.boards.map(boardLabel).join(" · ")}</p></div></div>
+    <dl className="mt-12 grid grid-cols-1 border-t border-hairline sm:grid-cols-3">{facts.map((f, i) => <div key={f.label} className={`border-hairline py-6 sm:pr-3 ${i > 0 ? "border-t sm:border-t-0 sm:border-l sm:pl-5" : ""}`}>
+      <dt className="eyebrow">{f.label}</dt>
+      <dd className={`mt-3 flex items-start gap-2 text-lg font-semibold leading-snug sm:text-xl ${f.tone === "off" ? "text-muted-foreground" : "text-brand-strong"}`}>{f.tone !== "plain" && <span aria-hidden className={`mt-[0.45em] size-2.5 shrink-0 rounded-full ${f.tone === "ok" ? "bg-emerald-500" : "bg-muted-foreground/50"}`}/>}{f.value}</dd>
+      <p className="mt-1.5 text-xs text-muted-foreground">{f.note}</p>
+    </div>)}</dl>
+    <div className="mt-2 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-[8rem_1fr]"><h2 className="eyebrow">Teaches</h2><div className="space-y-4"><p className="font-heading text-xl">{tutor.subjects.map(subjectLabel).join(", ")}</p><p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{tutor.boards.map(boardLabel).join(" · ")}</p></div></div>
+    {(tutor.qualifications || experience) && <div className={section}><h2 className="eyebrow">Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
+    {tutor.bio && <div className={section}><h2 className="eyebrow">About</h2><p className="max-w-xl whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
   </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24"><h2 className="display-md">Request a lesson</h2>
-    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Your first lesson with this tutor is free. Later lessons are {pounds(tutor.hourlyRatePence)} per hour and invoiced after completion.</p><div className="mt-7">{request}</div></aside></div></div>;
+    {tutor.acceptingEnquiries
+      ? <><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Your first lesson with this tutor is free. Later lessons are {pounds(tutor.hourlyRatePence)} per hour and invoiced after completion.</p><div className="mt-7">{request}</div></>
+      : <p className="mt-3 rounded-xl bg-muted p-4 text-sm leading-relaxed text-muted-foreground">{tutor.fullName.split(" ")[0]} isn’t accepting new enquiries right now. You can browse other tutors in the meantime.</p>}
+  </aside></div></div>;
 }
