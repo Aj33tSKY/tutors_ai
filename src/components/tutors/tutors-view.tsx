@@ -4,11 +4,10 @@ import { HandShield } from "@/components/marketing/hand-icons";
 import { useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { HandCalendarPlus as CalendarPlus } from "@/components/marketing/hand-icons";
-import { AppLink } from "@/components/navigation";
+import { AppLink, useAppNavigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 import { boardLabel, subjectLabel, SUBJECTS, EXAM_BOARDS } from "../../../packages/contracts/src/subjects";
 import { PRICE_BANDS, type PublicTutor, type TutorCatalogue, type TutorQuery } from "../../../packages/contracts/src/tutors";
 
@@ -43,9 +42,8 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
       <h1 className="display-lg max-w-[13ch]">Find your <span className="whitespace-nowrap">A-Level</span> tutor</h1>
       <p className="mt-3 text-sm text-muted-foreground">{total} {total === 1 ? "tutor" : "tutors"} available</p>
     </div>
-    <div className="mt-8 grid grid-cols-1 gap-6 md:mt-12 lg:grid-cols-[13rem_1fr] lg:gap-12">
-      <details className="rounded-2xl border border-border bg-card p-4 lg:hidden"><summary className="cursor-pointer font-medium">Filters {active ? "· Active" : ""}</summary><div className="mt-6"><Filters query={query}/></div></details>
-      <aside className="hidden space-y-8 lg:sticky lg:top-24 lg:block lg:self-start"><Filters query={query}/></aside>
+    <div className="mt-8 space-y-6 md:mt-12">
+      <FilterBar query={query} active={active}/>
       {total === 0 ? <div className="rounded-2xl border border-dashed border-border p-12">
         <h2 className="display-md">{approved === 0 ? "More specialists are coming" : "No tutors match those filters"}</h2>
         <p className="mt-4 text-muted-foreground">{approved === 0 ? "We're onboarding approved specialists. Check back soon." : "Try widening your search, or "}{approved > 0 && <AppLink href="/tutors" className="link-draw text-brand-strong">clear all filters</AppLink>}</p>
@@ -72,17 +70,42 @@ export function TutorCatalogueView({ catalogue, query }: { catalogue: TutorCatal
   </div>;
 }
 
-function Filters({ query }: { query: TutorQuery }) {
-  return <div className="space-y-8">
-    <FilterGroup label="Subject"><FilterLink label="All subjects" active={!query.subject} href={filterHref({ ...query, subject: undefined })}/>{SUBJECTS.map((item) => <FilterLink key={item.value} label={item.label} active={query.subject === item.value} href={filterHref({ ...query, subject: item.value })}/>)}</FilterGroup>
-    <FilterGroup label="Exam board"><FilterLink label="All boards" active={!query.board} href={filterHref({ ...query, board: undefined })}/>{EXAM_BOARDS.map((item) => <FilterLink key={item.value} label={item.label} active={query.board === item.value} href={filterHref({ ...query, board: item.value })}/>)}</FilterGroup>
-    <FilterGroup label="Hourly rate"><FilterLink label="Any rate" active={!query.maxPrice} href={filterHref({ ...query, maxPrice: undefined })}/>{PRICE_BANDS.map((price) => <FilterLink key={price} label={`Up to £${price}`} active={query.maxPrice === price} href={filterHref({ ...query, maxPrice: price })}/>)}</FilterGroup>
-    <FilterGroup label="Weekly availability"><FilterLink label="Any day" active={query.day === undefined} href={filterHref({ ...query, day: undefined })}/>{weekdays.map((label, index) => <FilterLink key={label} label={label} active={query.day === index} href={filterHref({ ...query, day: index })}/>)}</FilterGroup>
-  </div>;
-}
-function FilterGroup({ label, children }: { label: string; children: ReactNode }) { return <div><h2 className="font-heading text-base font-semibold tracking-tight text-foreground">{label}</h2><div className="mt-5 flex flex-col items-start gap-3">{children}</div></div>; }
-function FilterLink({ label, href, active }: { label: string; href: string; active: boolean }) {
-  return <AppLink href={href} aria-current={active ? "true" : undefined} className={cn("text-sm transition-colors duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]", active ? "text-brand-strong" : "link-draw text-muted-foreground hover:text-foreground")}>{active && <span aria-hidden className="mr-2 text-brand-strong">—</span>}{label}</AppLink>;
+const ANY = "any";
+/** The rate slider moves through "any rate" and the price bands the search understands. */
+const RATE_STEPS: (number | undefined)[] = [undefined, ...PRICE_BANDS];
+
+/** Filters as a row of controls: dropdowns for subject, exam board and day, a slider for the rate. The state lives in the address (?subject=...), so
+ * a search can be shared and the back button works; each change navigates to the new address. */
+function FilterBar({ query, active }: { query: TutorQuery; active: boolean }) {
+  const { navigate } = useAppNavigation();
+  const go = (next: TutorQuery) => navigate(filterHref(next));
+  const step = Math.max(0, RATE_STEPS.indexOf(query.maxPrice));
+  const [slider, setSlider] = useState(step);
+  const shown = RATE_STEPS[slider];
+  const commitRate = (index: number) => { if (RATE_STEPS[index] !== query.maxPrice) go({ ...query, maxPrice: RATE_STEPS[index] }); };
+  return <form role="search" aria-label="Filter tutors" onSubmit={(event) => event.preventDefault()} className="tutor-filters grid grid-cols-1 gap-x-5 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.2fr)_auto] lg:items-end">
+    <div className="space-y-1.5"><Label htmlFor="f-subject">Subject</Label>
+      <Select value={query.subject ?? ANY} onValueChange={(value) => go({ ...query, subject: value === ANY ? undefined : (value as TutorQuery["subject"]) })}>
+        <SelectTrigger id="f-subject" className="w-full"><SelectValue/></SelectTrigger>
+        <SelectContent><SelectItem value={ANY}>All subjects</SelectItem>{SUBJECTS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
+      </Select></div>
+    <div className="space-y-1.5"><Label htmlFor="f-board">Exam board</Label>
+      <Select value={query.board ?? ANY} onValueChange={(value) => go({ ...query, board: value === ANY ? undefined : (value as TutorQuery["board"]) })}>
+        <SelectTrigger id="f-board" className="w-full"><SelectValue/></SelectTrigger>
+        <SelectContent><SelectItem value={ANY}>All boards</SelectItem>{EXAM_BOARDS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
+      </Select></div>
+    <div className="space-y-1.5"><Label htmlFor="f-day">Available on</Label>
+      <Select value={query.day === undefined ? ANY : String(query.day)} onValueChange={(value) => go({ ...query, day: value === ANY ? undefined : Number(value) })}>
+        <SelectTrigger id="f-day" className="w-full"><SelectValue/></SelectTrigger>
+        <SelectContent><SelectItem value={ANY}>Any day</SelectItem>{weekdays.map((label, index) => <SelectItem key={label} value={String(index)}>{label}</SelectItem>)}</SelectContent>
+      </Select></div>
+    <div className="space-y-1.5"><div className="flex items-baseline justify-between gap-3"><Label htmlFor="f-rate">Hourly rate</Label><output htmlFor="f-rate" className="text-sm font-semibold text-primary">{shown ? `Up to £${shown}` : "Any rate"}</output></div>
+      <input id="f-rate" type="range" min={0} max={RATE_STEPS.length - 1} step={1} value={slider} aria-valuetext={shown ? `Up to £${shown} an hour` : "Any rate"}
+        onChange={(event) => setSlider(Number(event.target.value))} onPointerUp={(event) => commitRate(Number(event.currentTarget.value))} onKeyUp={(event) => commitRate(Number(event.currentTarget.value))} onBlur={(event) => commitRate(Number(event.currentTarget.value))}
+        className="tutor-filters__range h-9 w-full cursor-pointer"/>
+      <div aria-hidden="true" className="flex justify-between text-[0.6875rem] text-muted-foreground"><span>Any</span>{PRICE_BANDS.map((price) => <span key={price}>£{price}</span>)}</div></div>
+    {active && <AppLink href="/tutors" className="self-end pb-2 text-sm font-medium text-primary underline-offset-4 hover:underline">Clear all</AppLink>}
+  </form>;
 }
 
 export type LessonRequestSubmit = (input: { subject: string; examBoard: string; startTime: string }) => Promise<{ error?: string; success?: string }>;
