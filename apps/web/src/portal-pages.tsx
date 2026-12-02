@@ -1,5 +1,6 @@
+import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import { useState, type ReactNode } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AvailabilityView } from "../../../src/components/dashboard/availability-view.js";
 import { ContactsList } from "../../../src/components/dashboard/contacts-list.js";
@@ -13,7 +14,7 @@ function Failure({ error }: { error: unknown }) {
 }
 function PortalFrame({ children }: { children: ReactNode }) {
   // Sign-out lives in the dashboard frame; this only lays the page out.
-  return <div className="mx-auto max-w-6xl space-y-6"><Link to="/dashboard">Dashboard</Link>{children}</div>;
+  return <div className="mx-auto max-w-6xl space-y-6"><BackArrow href="/dashboard" label="Back to the dashboard"/>{children}</div>;
 }
 export function AvailabilityPage() {
   const client = useQueryClient();
@@ -30,7 +31,7 @@ export function AvailabilityPage() {
   if (!identity.data) return <p role="status">Loading your account…</p>;
   if (identity.data.identity.profile.role !== "tutor") return <Failure error={new Error("Tutor access required")}/>;
   if (!slots.data) return <p role="status">Loading availability…</p>;
-  return <main className="mx-auto max-w-5xl space-y-6 p-8"><Link to="/dashboard">← Dashboard</Link>{error ? <Failure error={error}/> : null}<AvailabilityView slots={slots.data.slots} pending={pending}
+  return <main className="mx-auto max-w-5xl space-y-6 p-8"><BackArrow href="/dashboard" label="Back to the dashboard"/>{error ? <Failure error={error}/> : null}<AvailabilityView slots={slots.data.slots} pending={pending}
     addAvailabilityAction={(data) => change(() => api.addAvailability(Number(data.get("day_of_week")), String(data.get("start_time")), String(data.get("end_time"))))}
     removeAvailabilityAction={(data) => change(() => api.removeAvailability(String(data.get("id"))))}/></main>;
 }
@@ -42,7 +43,7 @@ export function ContactsPage({ role }: { role: "student" | "tutor" }) {
   if (identity.data.identity.profile.role !== role) return <Failure error={new Error("This page is unavailable for this account")}/>;
   if (!contacts.data) return <p role="status">Loading contacts…</p>;
   const singular = role === "student" ? "Tutor" : "Student";
-  return <main className="mx-auto max-w-6xl space-y-6 p-8"><Link to="/dashboard">← Dashboard</Link><ContactsList title={`My ${singular.toLowerCase()}s`} singular={singular} contacts={contacts.data.contacts}/></main>;
+  return <main className="mx-auto max-w-6xl space-y-6 p-8"><BackArrow href="/dashboard" label="Back to the dashboard"/><ContactsList title={`My ${singular.toLowerCase()}s`} singular={singular} contacts={contacts.data.contacts}/></main>;
 }
 export function AdminPage() {
   const client = useQueryClient();
