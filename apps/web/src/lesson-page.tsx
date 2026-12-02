@@ -1,3 +1,4 @@
+import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import { lazy, Suspense, useCallback } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +25,7 @@ export function LessonPage() {
   const { booking, isTutor, configured, recordingConsented } = room.data;
   if (booking.status !== "scheduled") return <main className="p-8"><h1 className="display-md">This session is {booking.status}</h1><Link to="/dashboard">Back to dashboard</Link></main>;
   if (!configured) return <main className="p-8"><h1 className="display-md">Video is temporarily unavailable</h1><p>Please try again shortly.</p><Link to="/dashboard">Back to dashboard</Link></main>;
-  return <main className="mx-auto min-h-screen w-full space-y-5 p-5"><header className="flex justify-between"><Link to="/dashboard">← Back to dashboard</Link><p>{booking.lesson_name || booking.subject?.replaceAll("_", " ") || "Lesson"} · {new Date(booking.start_time).toLocaleString("en-GB")}</p></header>
+  return <main className="mx-auto min-h-screen w-full space-y-5 p-5"><header className="flex justify-between"><BackArrow href="/dashboard" label="Back to dashboard"/><p>{booking.lesson_name || booking.subject?.replaceAll("_", " ") || "Lesson"} · {new Date(booking.start_time).toLocaleString("en-GB")}</p></header>
     {!booking.started_at ? <SessionLobbyView bookingId={id} isTutor={isTutor} refreshAction={refreshAction} startAction={async () => {
       try { await api.startLesson(id); return { success: true }; }
       catch (error) { return { error: error instanceof Error ? error.message : "Could not start this lesson" }; }

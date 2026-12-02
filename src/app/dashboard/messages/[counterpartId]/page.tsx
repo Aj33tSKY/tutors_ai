@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { HandArrowLeft as ArrowLeft } from "@/components/marketing/hand-icons";
-import { Button } from "@/components/ui/button";
+import { BackArrow } from "@/components/dashboard/back-arrow";
 import { Card, CardContent } from "@/components/ui/card";
 import { DirectMessageThread, type DisplayMessage } from "@/components/dashboard/direct-message-thread";
 import { getCurrentProfile } from "@/lib/supabase/profile";
@@ -92,9 +90,7 @@ export default async function DirectMessagesPage({
   const backHref = profile.role === "student" ? "/dashboard/student/tutors" : "/dashboard/tutor/students";
   return (
     <div className="max-w-4xl space-y-4">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href={backHref}><ArrowLeft className="size-4" /> Back</Link>
-      </Button>
+      <BackArrow href={backHref} />
       <DirectMessageThread
         conversationId={conversation.id}
         currentUserId={userId}

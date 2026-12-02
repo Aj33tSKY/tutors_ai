@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { HandArrowLeft as ArrowLeft, HandVideo as Video } from "@/components/marketing/hand-icons";
+import { HandVideo as Video } from "@/components/marketing/hand-icons";
+import { BackArrow } from "@/components/dashboard/back-arrow";
 import { createClient } from "@/lib/supabase/server";
 import { subjectLabel } from "@/lib/subjects";
 import { Button } from "@/components/ui/button";
@@ -63,11 +64,7 @@ export default async function SessionRoomPage({
           <code>LIVEKIT_API_KEY</code>, <code>LIVEKIT_API_SECRET</code> and{" "}
           <code>NEXT_PUBLIC_LIVEKIT_URL</code> to enable live sessions.
         </p>
-        <Button asChild variant="outline" className="mt-8">
-          <Link href="/dashboard">
-            <ArrowLeft className="size-4" /> Back to dashboard
-          </Link>
-        </Button>
+        <div className="mt-8"><BackArrow href="/dashboard" label="Back to dashboard" /></div>
       </div>
     );
   }
@@ -87,7 +84,7 @@ export default async function SessionRoomPage({
 
   return (
     <main className="mx-auto min-h-screen w-full px-3 py-3 sm:px-5 sm:py-5 lg:px-8">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><Button asChild size="sm" variant="ghost"><Link href="/dashboard"><ArrowLeft className="size-4" />Back to dashboard</Link></Button><p className="text-sm text-muted-foreground">{booking.lesson_name || subjectLabel(booking.subject)} · {new Date(booking.start_time).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><BackArrow href="/dashboard" label="Back to dashboard" /><p className="text-sm text-muted-foreground">{booking.lesson_name || subjectLabel(booking.subject)} · {new Date(booking.start_time).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
       {booking.started_at ? <VideoRoomLoader
         token={await createParticipantToken({ bookingId: booking.id, identity: user.id, name: profile?.full_name ?? (isTutor ? "Tutor" : "Student"), role: isTutor ? "tutor" : "student" })}
         serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL!}

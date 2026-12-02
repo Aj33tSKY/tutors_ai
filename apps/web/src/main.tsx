@@ -1,3 +1,4 @@
+import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
 import React, { useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from "react-router-dom";
@@ -40,7 +41,7 @@ function Dashboard() {
   if (!identity.data) return <p role="status">Loading your account…</p>;
   if (identity.data.identity.profile.role_confirmed === false) return <Navigate to="/choose-role" replace/>;
   if (identity.data.identity.profile.role === "admin") return <Navigate to="/dashboard/admin" replace/>;
-  return <main className="mx-auto max-w-5xl space-y-6 p-8"><header><h1 className="display-md">Welcome back, {identity.data.identity.profile.full_name}</h1></header><nav className="flex gap-4">{identity.data.identity.profile.role === "tutor" ? <><Link to="/dashboard/tutor/availability">Weekly availability</Link><Link to="/dashboard/tutor/students">My students</Link><Link to="/dashboard/tutor/payouts">Payouts</Link></> : identity.data.identity.profile.role === "student" ? <><Link to="/dashboard/student/tutors">My tutors</Link><Link to="/tutors">Find a tutor</Link><Link to="/dashboard/student/chat">Revision assistant</Link><Link to="/dashboard/student/billing">Payment settings</Link></> : null}</nav><CalendarView identity={identity.data.identity}/></main>;
+  return <main className="mx-auto max-w-5xl space-y-6 p-8"><header><h1 className="display-md">Welcome back, {identity.data.identity.profile.full_name}</h1></header>{identity.data.identity.profile.role === "student" ? <nav className="flex gap-4"><Link to="/tutors">Find a tutor</Link><Link to="/dashboard/student/billing">Payment settings</Link></nav> : null}<CalendarView identity={identity.data.identity}/></main>;
 }
 function Booking() {
   const { id = "" } = useParams();
@@ -52,7 +53,7 @@ function Booking() {
   if (result.error) return <Notice error={result.error}/>;
   if (!result.data) return <p role="status">Loading lesson…</p>;
   const { booking, counterpartName, canRename } = result.data;
-  return <main className="mx-auto max-w-3xl space-y-5 p-8"><Link to="/dashboard">← Your lessons</Link><h1 className="display-md">{booking.lesson_name || booking.subject || "Lesson"}</h1><p>{counterpartName} · {new Date(booking.start_time).toLocaleString("en-GB")}</p><p>{booking.status}</p>{booking.status === "scheduled" && <Link to={`/session/${booking.id}`}>Open lesson room</Link>}{booking.status === "completed" && <Link to={`/dashboard/student/bookings/${booking.id}`}>Review lesson</Link>}{canRename && <form className="space-y-3" onSubmit={async (event) => {
+  return <main className="mx-auto max-w-3xl space-y-5 p-8"><BackArrow href="/dashboard" label="Back to your lessons"/><h1 className="display-md">{booking.lesson_name || booking.subject || "Lesson"}</h1><p>{counterpartName} · {new Date(booking.start_time).toLocaleString("en-GB")}</p><p>{booking.status}</p>{booking.status === "scheduled" && <Link to={`/session/${booking.id}`}>Open lesson room</Link>}{booking.status === "completed" && <Link to={`/dashboard/student/bookings/${booking.id}`}>Review lesson</Link>}{canRename && <form className="space-y-3" onSubmit={async (event) => {
     event.preventDefault(); setPending(true); setError(undefined);
     const form = new FormData(event.currentTarget);
     try { await api.rename(id, String(form.get("name"))); await Promise.all([client.invalidateQueries({ queryKey: ["booking", id] }), client.invalidateQueries({ queryKey: ["calendar"] })]); }
