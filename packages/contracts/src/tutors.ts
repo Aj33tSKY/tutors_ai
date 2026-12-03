@@ -14,7 +14,7 @@ export type TutorQuery = z.infer<typeof tutorQuery>;
 /** Everything the public pages show. Never includes contact details, ids of other accounts or rates in pence ambiguity. */
 export type PublicTutor = {
   id: string; fullName: string; avatarUrl: string | null; headline: string | null; bio: string | null;
-  subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; yearsExperience: number | null; availableDays: number[];
+  subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; availableDays: number[];
   /** A general area ("Leeds, UK"), never an address. */
   location: string | null; qualifications: string | null;
   /** Whether the tutor is taking new enquiries; no new lesson request can be made while it is off. */
@@ -40,7 +40,6 @@ const unique = <T,>(list: T[]) => [...new Set(list)];
  * rejects them, and the database refuses them too. Text is cleaned by the shared rules (see text.ts); empty text means "not shown". */
 export const tutorProfileInput = z.object({
   fullName: plainLine(100, 2), headline: plainLine(120), bio: plainBlock(2000), location: plainLine(80), qualifications: plainBlock(1500),
-  yearsExperience: z.number().int().min(0).max(60).nullable(),
   subjects: z.array(z.enum(subjectValues)).max(subjectValues.length).overwrite(unique),
   boards: z.array(z.enum(boardValues)).max(boardValues.length).overwrite(unique),
   /** GBP pence, £10 to £250. Applies to lessons scheduled after the change; booked lessons keep their price. */
@@ -56,7 +55,7 @@ export type AvatarFrame = z.infer<typeof avatarFrame>;
 /** The tutor's own view: the editable fields plus read-only facts (verification). */
 export type OwnTutorProfile = {
   fullName: string; avatarUrl: string | null; headline: string | null; bio: string | null; location: string | null; qualifications: string | null;
-  yearsExperience: number | null; subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; verified: boolean; acceptingEnquiries: boolean;
+  subjects: StemSubject[]; boards: ExamBoard[]; hourlyRatePence: number; verified: boolean; acceptingEnquiries: boolean;
   /** The full, uncropped photo (private; a short-lived link) and how it is framed, so the framing can be adjusted later. */
   avatarOriginalUrl: string | null; avatarFrame: AvatarFrame | null;
 };

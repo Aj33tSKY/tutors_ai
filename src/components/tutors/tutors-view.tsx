@@ -134,7 +134,6 @@ export function LessonRequestForm({ tutor, slots, submit }: { tutor: PublicTutor
 
 export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; request: ReactNode }) {
   // Only approved tutors are public, so "DBS checked" is true for everyone on this page; availability is the tutor's own switch.
-  const experience = tutor.yearsExperience ? `${tutor.yearsExperience} ${tutor.yearsExperience === 1 ? "year" : "years"} of tutoring experience` : null;
   const section = "grid gap-4 border-t border-hairline pt-8 sm:grid-cols-[10rem_1fr] sm:gap-10";
   const heading = "font-heading text-lg font-semibold tracking-tight text-foreground";
   const chip = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold leading-none";
@@ -153,7 +152,7 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
       </div>
     </header>
     <div className={section}><h2 className={heading}>Teaches</h2><TeachesPills subjects={tutor.subjects} boards={tutor.boards}/></div>
-    {(tutor.qualifications || experience) && <div className={section}><h2 className={heading}>Education &amp; experience</h2><div className="space-y-3">{experience && <p className="font-medium">{experience}</p>}{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
+    {tutor.qualifications && <div className={section}><h2 className={heading}>Education &amp; experience</h2><div className="space-y-3">{tutor.qualifications && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.qualifications}</p>}</div></div>}
     {tutor.bio && <div className={section}><h2 className={heading}>About</h2><p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{tutor.bio}</p></div>}
   </div><aside className="h-fit rounded-3xl border border-border/70 bg-card p-7 shadow-md lg:sticky lg:top-24">
     <p className="font-heading text-3xl font-semibold tabular-nums">{pounds(tutor.hourlyRatePence)}<span className="text-base font-normal text-muted-foreground"> / hour</span></p>
