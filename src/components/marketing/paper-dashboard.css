@@ -1,3 +1,4 @@
+@import "./paper-cards.css";
 /* The paper look for the signed-in dashboards: serif headings, a warm paper sidebar, hand-cut card shapes and a blob-shaped active
    nav item. Icons are the hand-drawn set (hand-icons.tsx). Scoped to .dashboard-paper so nothing else changes. */
 @font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -15,11 +16,7 @@
 .dashboard-paper > aside nav svg { width: 22px; height: 22px; }
 .dashboard-paper section[aria-label="Your next steps"] svg { width: 20px; height: 20px; }
 
-/* hand-cut cards */
-.dashboard-paper section[aria-label="Your next steps"] > div { border-radius: 28px 32px 26px 34px / 32px 26px 34px 28px; }
-.dashboard-paper section[aria-label="Your next steps"] > div:nth-child(2) { border-radius: 32px 26px 34px 28px / 26px 32px 28px 34px; }
-.dashboard-paper section[aria-label="Your next steps"] > div:nth-child(3) { border-radius: 26px 34px 28px 32px / 34px 28px 32px 26px; }
-.dashboard-paper [data-slot="card"] { border-radius: 26px 30px 28px 32px / 30px 26px 32px 28px; }
+.dashboard-paper [data-slot="card"], .dashboard-paper section[aria-label="Your next steps"] > div { border: 0; border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile); box-shadow: var(--card-shadow); }
 .dashboard-paper main button.absolute.z-10, .dashboard-paper main [class*="rounded-md"][class*="shadow-md"] { border-radius: 10px 14px 10px 13px / 13px 10px 14px 10px; }
 
 /* ---- the rest of the signed-in surfaces: cards, titles, buttons, fields, chat, dialogs ---- */
@@ -37,3 +34,6 @@
 .dashboard-paper details.rounded-2xl { border-radius: 24px 28px 22px 30px / 28px 22px 30px 24px; }
 .dashboard-paper [class*="rounded-2xl"][class*="border"][class*="bg-card"] { border-radius: 24px 28px 22px 30px / 28px 22px 30px 24px; }
 .dashboard-paper .eyebrow { color: var(--muted-foreground); }
+
+/* A card that opts out of the shadow (the calendar's wrapper) stays flat and clear: no tint, grain or shadow behind a dense grid. */
+.dashboard-paper [data-slot="card"].shadow-none { background-color: transparent; background-image: none; box-shadow: none; }

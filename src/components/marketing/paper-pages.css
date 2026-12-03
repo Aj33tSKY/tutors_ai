@@ -1,3 +1,4 @@
+@import "./paper-cards.css";
 /* The paper look for the static marketing pages (pricing, how it works, safeguarding, terms, privacy, tutors): a striped, torn header band
    behind the title, serif headings, and serif labels, so they match the landing page. The landing page itself has its own bands. */
 @font-face { font-family: "Heading Notes"; src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -38,13 +39,9 @@
 .auth-call__btn--end { width: 62px; background: #e5484d; color: #fff; }
 .auth-call { border-radius: 28px; } .auth-call__screen { margin: 12px 12px 0; border-radius: 18px; }
 
-/* Tutor cards: separate rounded cards (so one tutor or twelve keep the same shape) on a light paper-grain tile. The grain is a small static
-   tile the browser draws once, so it costs nothing while scrolling; no filters or blend modes are involved. */
-:root { --paper-tile: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .14  0 0 0 .13 0'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>"); --card-tint: color-mix(in srgb, var(--card) 94%, #f0e4cf); }
-:root.dark { --paper-tile: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .85  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>"); --card-tint: var(--card); }
-.tutor-card { position: relative; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile);
-  box-shadow: 0 1px 2px rgba(40, 24, 100, .05), 0 18px 36px -26px rgba(40, 24, 100, .32); transition: transform .3s cubic-bezier(.19, 1, .22, 1), box-shadow .3s cubic-bezier(.19, 1, .22, 1), border-color .3s; }
-.tutor-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); box-shadow: 0 1px 2px rgba(40, 24, 100, .06), 0 26px 44px -26px rgba(40, 24, 100, .4); }
+/* Tutor cards: separate rounded paper cards (see paper-cards.css), so one tutor or twelve keep the same shape. */
+.tutor-card { position: relative; border: 0; border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile); box-shadow: var(--card-shadow); transition: transform .3s cubic-bezier(.19, 1, .22, 1), box-shadow .3s cubic-bezier(.19, 1, .22, 1); }
+.tutor-card:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(40, 24, 100, .06), 0 30px 48px -28px rgba(40, 24, 100, .42); }
 .tutor-card:has(a:focus-visible) { outline: 3px solid color-mix(in srgb, var(--ring) 55%, transparent); outline-offset: 3px; }
 .tutor-card__button { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background-color: var(--primary); background-image: var(--paper-tile); color: var(--primary-foreground, #fff); font-size: 14px; font-weight: 600; outline: none; transition: background-color .2s; }
 .tutor-card:hover .tutor-card__button { background-color: var(--brand-strong); }
@@ -53,7 +50,7 @@
 @media (prefers-reduced-motion: reduce) { .tutor-card, .tutor-card:hover { transition: none; transform: none; } }
 
 /* The filter bar is one card in the same material as the tutor cards: a static grain tile (cheap), generous radius, soft shadow. */
-.tutor-filters { position: relative; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile); box-shadow: 0 1px 2px rgba(40, 24, 100, .05), 0 18px 36px -28px rgba(40, 24, 100, .3); }
+.tutor-filters { position: relative; border: 0; border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile); box-shadow: var(--card-shadow); }
 .tutor-filters [data-slot="select-trigger"] { height: 44px; border-radius: 999px; padding-inline: 18px; background-color: var(--background); }
 .tutor-filters__range { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--primary); }
 .tutor-filters__range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 22%, var(--muted)); }
