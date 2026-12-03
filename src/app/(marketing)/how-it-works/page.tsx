@@ -54,7 +54,7 @@ export default function HowItWorksPage() {
       </ol>
 
       <Reveal>
-        <div className="mt-20 flex flex-col items-start justify-between gap-8 rounded-3xl border border-border/70 bg-card p-10 shadow-sm sm:flex-row sm:items-center">
+        <div className="mt-20 flex flex-col items-start justify-between gap-8 paper-card p-10 sm:flex-row sm:items-center">
           <div>
             <h2 className="display-md">Ready to get started?</h2>
             <p className="mt-3 text-muted-foreground">Book your first session in minutes.</p>
