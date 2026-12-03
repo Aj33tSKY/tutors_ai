@@ -61,3 +61,17 @@
 .tutor-filters__range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--primary); border: 3px solid var(--background); box-shadow: 0 1px 4px rgba(40, 24, 100, .4); }
 .tutor-filters__range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--primary); border: 3px solid var(--background); box-shadow: 0 1px 4px rgba(40, 24, 100, .4); }
 .tutor-filters__range:focus-visible { outline: 3px solid color-mix(in srgb, var(--ring) 55%, transparent); outline-offset: 2px; border-radius: 999px; }
+
+/* Status chips on a tutor's page, in the brand palette: DBS checked is the deep aubergine (the brand's "trust" colour) with a light shield; accepting
+   enquiries is Soft Lilac with a violet dot; not accepting is a quiet outlined chip. Flat colours, so they cost nothing to draw. */
+.status-chip { border: 1px solid transparent; }
+.status-chip--checked { background: #291447; color: #fff; }
+.status-chip--checked svg { color: #c9b3ff; }
+.status-chip--open { background: #e9dfff; color: #291447; }
+.status-chip--open .status-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: #6535db; box-shadow: 0 0 0 3px rgba(101, 53, 219, .18); }
+.status-chip--closed { background: transparent; border-color: var(--border); color: var(--muted-foreground); }
+.status-chip--closed .status-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: transparent; border: 1.5px solid currentColor; opacity: .7; }
+:root.dark .status-chip--checked { background: #e9dfff; color: #291447; }
+:root.dark .status-chip--checked svg { color: #6535db; }
+:root.dark .status-chip--open { background: rgba(169, 135, 245, .2); color: #e9dfff; }
+:root.dark .status-chip--open .status-chip__dot { background: #a987f5; box-shadow: 0 0 0 3px rgba(169, 135, 245, .25); }
