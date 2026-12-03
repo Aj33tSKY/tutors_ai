@@ -4,6 +4,7 @@ import { Contact, LEGAL, LegalDocument, List, P, type LegalSection } from "@/com
 const COOKIES = [
   { name: "Sign-in session (names start with sb-)", purpose: "Keeps you signed in and protects your account. Set only when you sign in. HTTP-only and secure, so page scripts cannot read it.", type: "Cookie (ours)", duration: "Until you sign out or the session expires" },
   { name: "Google sign-in check (ends -code-verifier)", purpose: "Completes “Continue with Google” securely.", type: "Cookie (ours)", duration: "Short-lived; only while signing in with Google" },
+  { name: "ht-session", purpose: "A one-word note that you are signed in on this device, so the menu can say “My dashboard” instead of “Sign in” without asking our server. It holds no personal details and is not used to identify you.", type: "Browser storage (ours)", duration: "Until you sign out or your session ends" },
   { name: "theme", purpose: "Remembers whether you chose the light or dark theme. Set only if you change it.", type: "Browser storage (ours)", duration: "Until you clear it" },
   { name: "dashboard-sidebar-collapsed", purpose: "Remembers whether you collapsed the menu in your dashboard.", type: "Browser storage (ours)", duration: "Until you clear it" },
 ];

@@ -73,11 +73,14 @@ export function SiteHeader() {
           >
             {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </button>
-          <Button asChild size="md" variant="ghost">
+          <Button asChild size="md" variant="ghost" data-auth-only="out">
             <Link href="/sign-in">Sign in</Link>
           </Button>
-          <Button asChild size="md" className="rounded-full px-5">
+          <Button asChild size="md" className="rounded-full px-5" data-auth-only="out">
             <Link href="/tutors">Find your tutor</Link>
+          </Button>
+          <Button asChild size="md" className="rounded-full px-5" data-auth-only="in">
+            <Link href="/dashboard">My dashboard</Link>
           </Button>
         </div>
 
@@ -120,14 +123,19 @@ export function SiteHeader() {
                 </Link>
               ))}
               <div className="flex flex-col gap-2 py-5">
-                <Button asChild size="lg" variant="outline">
+                <Button asChild size="lg" variant="outline" data-auth-only="out">
                   <Link href="/sign-in" onClick={() => setOpen(false)}>
                     Sign in
                   </Link>
                 </Button>
-                <Button asChild size="lg">
+                <Button asChild size="lg" data-auth-only="out">
                   <Link href="/tutors" onClick={() => setOpen(false)}>
                     Find your tutor
+                  </Link>
+                </Button>
+                <Button asChild size="lg" data-auth-only="in">
+                  <Link href="/dashboard" onClick={() => setOpen(false)}>
+                    My dashboard
                   </Link>
                 </Button>
               </div>

@@ -751,3 +751,8 @@
   color: var(--conversation-text);
   font: 600 13px/1.4 var(--font-body);
 }
+
+/* Header buttons for visitors and for people with a signed-in hint (see src/lib/auth-hint.ts). <html data-auth="in"> is set by an inline script before
+   first paint; both variants are always in the markup, so nothing waits on JavaScript or the server. Unlayered on purpose, so it beats utility classes. */
+html:not([data-auth="in"]) [data-auth-only="in"] { display: none; }
+html[data-auth="in"] [data-auth-only="out"] { display: none; }
