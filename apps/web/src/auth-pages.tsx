@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { HandGraduation as GraduationCap, HandUser as UserRound } from "../../../src/components/marketing/hand-icons.js";
 import { Button } from "../../../src/components/ui/button.js";
 import { api } from "./api.js";
+import { hasSignedInHint } from "../../../src/lib/auth-hint.js";
 import { Alert, AuthShell, Divider, Field, GoogleButton, LegalNote, PasswordField, RoleChoice } from "./auth-ui.js";
 
 export { GoogleButton };
@@ -21,6 +22,8 @@ export function SignInPage() {
   const [pending, setPending] = useState(false);
   // Only same-site paths are honoured, so a crafted link cannot send a signed-in user elsewhere.
   const next = search.get("next"); const destination = next && /^\/(?![/\\])/.test(next) ? next : "/dashboard";
+  // Already signed in (by the local hint, so no request): go straight on. A stale hint costs one bounce: the dashboard's 401 clears it and returns here.
+  if (hasSignedInHint()) return <Navigate to={destination} replace/>;
   return <AuthShell title="Welcome back" subtitle="Sign in to pick up where your last lesson left off."
     footer={<>New to Hybridtutors? <Link to="/sign-up" className={linkClass}>Create an account</Link></>}>
     <GoogleButton label="Continue with Google"/>
@@ -55,6 +58,8 @@ export function AccountForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const text = copy[mode];
+  // Only the sign-up page turns signed-in visitors away: the reset flow signs people in on purpose before asking for a new password.
+  if (mode === "signup" && hasSignedInHint()) return <Navigate to="/dashboard" replace/>;
   const footer = mode === "signup" ? <>Already have an account? <Link to="/sign-in" className={linkClass}>Sign in</Link></> : <Link to="/sign-in" className={linkClass}>Back to sign in</Link>;
   if (message) return <AuthShell title={mode === "signup" ? "Check your email" : "Reset link sent"} footer={footer}>
     <Alert tone="success">{message}{sentTo && <> We sent it to <strong className="font-semibold">{sentTo}</strong>.</>}</Alert>

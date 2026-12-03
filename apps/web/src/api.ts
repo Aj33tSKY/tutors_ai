@@ -1,3 +1,4 @@
+import { markSignedIn, markSignedOut } from "../../../src/lib/auth-hint.js";
 import type { ApiError, BookingDetail, BookingSummary, Identity } from "../../../packages/contracts/src/index.js";
 import type { AvailabilitySlot, Contact, AdminOverview } from "../../../packages/contracts/src/portal.js";
 import type { LessonRoom, LessonToken } from "../../../packages/contracts/src/lessons.js";
@@ -12,11 +13,18 @@ import type { ScheduledLessons, RequestInbox, RequestDetail } from "../../../pac
 const configured = import.meta.env.VITE_API_ORIGIN as string | undefined;
 if (configured && new URL(configured).origin !== configured) throw new Error("VITE_API_ORIGIN must be an origin without a trailing slash");
 const base = configured ?? "";
+/** Calls that prove there is a live session; a 401 anywhere, or a sign-out, proves there is none (see src/lib/auth-hint.ts). */
+const SESSION_PROOF = new Set(["/v1/auth/me", "/v1/auth/sign-in", "/v1/auth/refresh", "/v1/auth/exchange"]);
+function keepHint(path: string, status: number, ok: boolean) {
+  if (status === 401 || (ok && path === "/v1/auth/sign-out")) markSignedOut();
+  else if (ok && SESSION_PROOF.has(path)) markSignedIn();
+}
 /** Absolute URL for transports that build their own requests (streaming chat). */
 export const apiPath = (path: string) => `${base}${path}`;
 export class ApiFailure extends Error { constructor(public status: number, message: string) { super(message); } }
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${base}${path}`, { ...init, credentials: "include", headers: { ...init.headers, "Content-Type": "application/json" } });
+  keepHint(path, response.status, response.ok);
   if (!response.ok) {
     const body = await response.json().catch(() => null) as ApiError | null;
     throw new ApiFailure(response.status, body?.error?.message ?? "Request failed");
