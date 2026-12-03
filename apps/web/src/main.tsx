@@ -1,6 +1,7 @@
 import { BackArrow } from "../../../src/components/dashboard/back-arrow.js";
-import React, { useLayoutEffect, useState, lazy, Suspense } from "react";
+import React, { useEffect, useLayoutEffect, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import { startWebAnalytics } from "../../../src/lib/web-analytics.js";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiFailure } from "./api.js";
@@ -66,8 +67,21 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
   const type = useNavigationType();
   useLayoutEffect(() => { if (!hash && type !== "POP") window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A link to /page#section: the router changes the page but does not scroll to the section, so do it once the page has rendered (lazy pages can take a few frames).
+  useEffect(() => {
+    if (!hash) return;
+    let frames = 0, frame = 0;
+    const find = () => {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) { target.scrollIntoView({ behavior: "auto", block: "start" }); return; }
+      if (++frames < 40) frame = requestAnimationFrame(find);
+    };
+    frame = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   return null;
 }
+startWebAnalytics();   // does nothing until a Cloudflare Web Analytics token is configured (see src/lib/web-analytics.ts)
 // Client-rendered routes use the provider effects; its SSR bootstrap script stays inert.
 createRoot(document.getElementById("root")!).render(<React.StrictMode><QueryClientProvider client={cache}><BrowserRouter><ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} scriptProps={{ type: "text/plain" }}><WebNavigationProvider><Suspense fallback={<p role="status">Loading page…</p>}><ScrollToTop/><Routes><Route path="/sign-in" element={<SignInPage/>}/><Route path="/sign-up" element={<AccountForm mode="signup"/>}/><Route path="/forgot-password" element={<AccountForm mode="reset"/>}/><Route path="/reset-password" element={<AccountForm mode="password"/>}/><Route path="/choose-role" element={<ChooseRole/>}/><Route path="/auth/confirm" element={<AuthConfirm/>}/><Route path="/session/:id" element={<LessonPage/>}/>
 <Route element={<MarketingLayout/>}><Route path="/" element={<LandingPage/>}/><Route path="/pricing" element={<PricingPage/>}/><Route path="/how-it-works" element={<HowItWorksPage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/terms" element={<TermsPage/>}/><Route path="/privacy" element={<PrivacyPage/>}/><Route path="/tutors" element={<TutorsPage/>}/><Route path="/tutors/:id" element={<TutorProfilePage/>}/></Route>

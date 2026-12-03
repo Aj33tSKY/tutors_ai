@@ -1,4 +1,12 @@
+import { ANALYTICS_ENABLED } from "@/lib/web-analytics";
 import { Contact, LEGAL, LegalDocument, List, P, type LegalSection } from "@/components/marketing/legal-document";
+
+const COOKIES = [
+  { name: "Sign-in session (names start with sb-)", purpose: "Keeps you signed in and protects your account. Set only when you sign in. HTTP-only and secure, so page scripts cannot read it.", type: "Cookie (ours)", duration: "Until you sign out or the session expires" },
+  { name: "Google sign-in check (ends -code-verifier)", purpose: "Completes “Continue with Google” securely.", type: "Cookie (ours)", duration: "Short-lived; only while signing in with Google" },
+  { name: "theme", purpose: "Remembers whether you chose the light or dark theme. Set only if you change it.", type: "Browser storage (ours)", duration: "Until you clear it" },
+  { name: "dashboard-sidebar-collapsed", purpose: "Remembers whether you collapsed the menu in your dashboard.", type: "Browser storage (ours)", duration: "Until you clear it" },
+];
 
 const SECTIONS: LegalSection[] = [
   { id: "who", title: "Who we are", body: <>
@@ -8,7 +16,7 @@ const SECTIONS: LegalSection[] = [
     <P>Only what the service needs to work:</P>
     <List items={[
       <><strong>Account details:</strong> your name, email address, whether you are a student or a tutor, and either a password (stored only as a hash by our sign-in provider) or your Google account identifier if you sign in with Google.</>,
-      <><strong>Tutor profile:</strong> subjects and exam boards taught, hourly rate, availability, and the identity and safeguarding evidence our team reviews before approving a profile.</>,
+      <><strong>Tutor profile:</strong> profile photo, name, tagline, bio, general location, qualifications, subjects and exam boards taught, hourly rate, availability, and the identity and safeguarding evidence our team reviews before approving a profile.</>,
       <><strong>Lessons:</strong> lesson requests and bookings, times, lesson names, and messages between you and your tutor or student.</>,
       <><strong>Lesson recordings and notes:</strong> when a tutor starts a recorded lesson, the audio of the lesson and any screen the tutor shares. Cameras are never recorded. From the audio we create a written transcript and a summary of the lesson.</>,
       <><strong>Revision assistant:</strong> the questions you ask the revision assistant and its answers, which draw on your own lesson notes.</>,
@@ -50,7 +58,18 @@ const SECTIONS: LegalSection[] = [
     <P>You can ask us to access, correct or delete your personal data, to restrict or stop how we use it, or to give you a copy you can take elsewhere. Where we rely on your consent, you can withdraw it at any time. To use any of these rights, contact us at <Contact/>.</P>
     <P>If you are unhappy with how we have handled your data, you can complain to the Information Commissioner’s Office at ico.org.uk.</P></> },
   { id: "cookies", title: "Cookies and similar technologies", body: <>
-    <P>We use only what is strictly necessary: secure cookies that keep you signed in, and a setting in your browser that remembers your light or dark theme and whether your menu is collapsed. We do not use advertising or analytics cookies, so there is nothing to opt out of.</P></> },
+    <P>We only store what is strictly necessary to run the service, so we do not show a cookie banner. We do not use advertising cookies, tracking pixels or analytics cookies, and we do not record your sessions. This is everything we store on your device:</P>
+    <div className="mt-4 overflow-x-auto rounded-xl border border-hairline">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+        <thead className="bg-muted/50 text-xs tracking-[0.06em] text-muted-foreground uppercase"><tr><th className="px-4 py-3 font-medium">What</th><th className="px-4 py-3 font-medium">What it is for</th><th className="px-4 py-3 font-medium">Type</th><th className="px-4 py-3 font-medium">How long</th></tr></thead>
+        <tbody className="divide-y divide-hairline align-top text-muted-foreground">
+          {COOKIES.map((row) => <tr key={row.name}><td className="px-4 py-3 font-medium text-foreground">{row.name}</td><td className="px-4 py-3">{row.purpose}</td><td className="px-4 py-3">{row.type}</td><td className="px-4 py-3">{row.duration}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <P>None of these is set for a visitor who only browses the public pages. When you add a card or pay an invoice you are taken to Stripe’s own pages, which set their own cookies under Stripe’s policy.</P>
+    {ANALYTICS_ENABLED && <P><strong>Visitor statistics.</strong> We count visits with Cloudflare Web Analytics. It sets no cookies and uses no browser storage, and it does not follow you from one visit or site to another. We see which pages are viewed, which site sent the visitor, the visitor’s country and how quickly pages load, but not who you are. We do not measure visitors whose browser sends “Do Not Track” or Global Privacy Control. Our basis is our legitimate interest in understanding and improving the service; Cloudflare acts for us as a processor.</P>}
+    <P>You can clear or block these in your browser settings. Blocking the sign-in cookies means you will not be able to stay signed in.</P></> },
   { id: "changes", title: "Changes to this policy", body: <>
     <P>If we change how we use personal data we will update this page and the date at the top, and tell you in the service if the change is significant.</P></> },
 ];
