@@ -1,15 +1,15 @@
 /* The paper card material shared by the tutor cards, the filter bar, pricing, safeguarding, how it works and the dashboards.
-   No border: the card is told apart from the page by its tint and a soft shadow. The grain is a small static tile (240 px, coarse), drawn once
-   by the browser and reused, so it is effectively free; there are no filters or blend modes. Dark mode uses a fainter, lighter grain. */
+   A warm tint and a light shadow, no border and no texture. (A grain tile used to sit on top; --paper-tile is kept as `none` so it can be switched
+   back on in one place if wanted: a small static SVG tile as the value is cheap, drawn once by the browser.) */
 :root {
-  --paper-tile: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .26  0 0 0 0 .16  0 0 0 .24 -.05'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>");
+  --paper-tile: none;
   --card-tint: color-mix(in srgb, var(--card) 92%, #efe2cb);
-  --card-shadow: 0 1px 2px rgba(40, 24, 100, .05), 0 22px 40px -28px rgba(40, 24, 100, .34);
+  --card-shadow: 0 1px 2px rgba(40, 24, 100, .04), 0 8px 16px -12px rgba(40, 24, 100, .16);
 }
 :root.dark {
-  --paper-tile: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .92  0 0 0 0 .88  0 0 0 0 1  0 0 0 .13 -.03'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>");
+  --paper-tile: none;
   --card-tint: var(--card);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 40px -28px rgba(0, 0, 0, .7);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 16px -12px rgba(0, 0, 0, .5);
 }
 .paper-card { border: 0; border-radius: 28px; background-color: var(--card-tint); background-image: var(--paper-tile); box-shadow: var(--card-shadow); color: var(--card-foreground); }
 .paper-card--lift { transition: transform .3s cubic-bezier(.19, 1, .22, 1), box-shadow .3s cubic-bezier(.19, 1, .22, 1); }
