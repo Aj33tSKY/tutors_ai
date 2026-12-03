@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const LEGAL = {
   company: "Ajeet Joseph Prabu, trading as Hybridtutors",
   product: "Hybridtutors",
-  updated: "26 November 2026",
+  updated: "3 December 2026",
   contactEmail: "hello@hybridtutors.co.uk" as string | null,
 };
 
