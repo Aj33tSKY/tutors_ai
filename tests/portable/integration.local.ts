@@ -85,7 +85,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   const profileHeaders = { origin, "content-type": "application/json" };
   const tutorName = (await pool.query("select full_name from public.profiles where id=$1", [tutor.id])).rows[0].full_name as string;
   const rateBefore = (await pool.query("select hourly_rate from public.tutor_profiles where id=$1", [tutor.id])).rows[0].hourly_rate as number;
-  const profileBody = { fullName: tutorName, headline: "  Physics \u200Bthat   clicks  ", bio: "I teach with worked examples.\r\n\r\n\r\n\r\nThen theory.", location: "Leeds, UK", qualifications: "BSc Physics", yearsExperience: 6, subjects: ["Physics", "Physics", "Mathematics"], boards: ["AQA"], hourlyRatePence: rateBefore, acceptingEnquiries: true };
+  const profileBody = { fullName: tutorName, headline: "  Physics \u200Bthat   clicks  ", bio: "I teach with worked examples.\r\n\r\n\r\n\r\nThen theory.", location: "Leeds, UK", qualifications: "BSc Physics", subjects: ["Physics", "Physics", "Mathematics"], boards: ["AQA"], hourlyRatePence: rateBefore, acceptingEnquiries: true };
   const putProfile = (who: string, body: unknown) => app.request("/v1/tutor/profile", { method: "PUT", headers: { ...profileHeaders, cookie: who }, body: JSON.stringify(body) });
   assert.equal((await putProfile(cookie, profileBody)).status, 403, "students cannot edit a tutor profile");
   const trustBefore = (await pool.query("select dbs_verified, rating, is_demo from public.tutor_profiles where id=$1", [tutor.id])).rows[0];
@@ -328,7 +328,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.match(catalogueResponse.headers.get("cache-control")!, /^public/, "the catalogue may be cached briefly");
   const catalogue = await catalogueResponse.json();
   assert.equal(catalogue.total, 1); assert.equal(catalogue.approved, 1);
-  assert.deepEqual(Object.keys(catalogue.tutors[0]).sort(), ["acceptingEnquiries", "availableDays", "avatarUrl", "bio", "boards", "fullName", "headline", "hourlyRatePence", "id", "location", "qualifications", "subjects", "yearsExperience"], "no private fields are exposed (location and qualifications are public by design)");
+  assert.deepEqual(Object.keys(catalogue.tutors[0]).sort(), ["acceptingEnquiries", "availableDays", "avatarUrl", "bio", "boards", "fullName", "headline", "hourlyRatePence", "id", "location", "qualifications", "subjects"], "no private fields are exposed (location and qualifications are public by design)");
   assert.equal((await (await publicGet("/v1/public/tutors?subject=Physics")).json()).total, 0, "filters apply");
   assert.equal((await (await publicGet("/v1/public/tutors?maxPrice=999&day=nonsense")).json()).total, 1, "invalid filters are ignored, not errors");
   assert.equal((await publicGet(`/v1/public/tutors/${tutor.id}`)).status, 200);

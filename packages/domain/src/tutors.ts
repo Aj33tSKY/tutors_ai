@@ -5,13 +5,13 @@ import { AVATAR_MAX_BYTES, AVATAR_ORIGINAL_MAX_BYTES, AVATAR_TYPES, avatarFrame,
 import { AppError } from "./errors";
 import { databaseResult, requireRole } from "./portal";
 
-type Row = { id: string; headline: string | null; bio: string | null; subjects: StemSubject[]; boards: ExamBoard[]; hourly_rate: number; years_experience: number | null; location: string | null; qualifications: string | null; accepting_enquiries: boolean;
+type Row = { id: string; headline: string | null; bio: string | null; subjects: StemSubject[]; boards: ExamBoard[]; hourly_rate: number; location: string | null; qualifications: string | null; accepting_enquiries: boolean;
   profiles: { full_name: string; avatar_url: string | null } | { full_name: string; avatar_url: string | null }[] | null };
-const columns = "id, headline, bio, subjects, boards, hourly_rate, years_experience, location, qualifications, accepting_enquiries, profiles!tutor_profiles_id_fkey(full_name, avatar_url)";
+const columns = "id, headline, bio, subjects, boards, hourly_rate, location, qualifications, accepting_enquiries, profiles!tutor_profiles_id_fkey(full_name, avatar_url)";
 const toTutor = (row: Row, days: number[]): PublicTutor => {
   const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
   return { id: row.id, fullName: profile?.full_name ?? "Tutor", avatarUrl: profile?.avatar_url ?? null, headline: row.headline, bio: row.bio, subjects: row.subjects, boards: row.boards,
-    hourlyRatePence: row.hourly_rate, yearsExperience: row.years_experience, availableDays: days, location: row.location, qualifications: row.qualifications, acceptingEnquiries: row.accepting_enquiries };
+    hourlyRatePence: row.hourly_rate, availableDays: days, location: row.location, qualifications: row.qualifications, acceptingEnquiries: row.accepting_enquiries };
 };
 
 /** The approved, non-demo catalogue. The anonymous RLS role enforces who is public; this only filters. */
@@ -62,12 +62,12 @@ export async function requestLesson(client: SupabaseClient, identity: Identity, 
 }
 
 const ORIGINALS = "avatar-originals", PUBLIC = "avatars";
-type OwnRow = { headline: string | null; bio: string | null; location: string | null; qualifications: string | null; years_experience: number | null; subjects: StemSubject[]; boards: ExamBoard[];
+type OwnRow = { headline: string | null; bio: string | null; location: string | null; qualifications: string | null; subjects: StemSubject[]; boards: ExamBoard[];
   hourly_rate: number; dbs_verified: boolean | null; avatar_frame: AvatarFrame | null; accepting_enquiries: boolean };
 /** The signed-in tutor's own profile, including whether the platform has verified them (read-only for them). */
 export async function ownTutorProfile(client: SupabaseClient, identity: Identity): Promise<OwnTutorProfile> {
   requireRole(identity, ["tutor"]);
-  const result = await client.from("tutor_profiles").select("headline, bio, location, qualifications, years_experience, subjects, boards, hourly_rate, dbs_verified, avatar_frame, accepting_enquiries").eq("id", identity.id).maybeSingle<OwnRow>();
+  const result = await client.from("tutor_profiles").select("headline, bio, location, qualifications, subjects, boards, hourly_rate, dbs_verified, avatar_frame, accepting_enquiries").eq("id", identity.id).maybeSingle<OwnRow>();
   databaseResult(result.error);
   const profile = await client.from("profiles").select("full_name, avatar_url").eq("id", identity.id).maybeSingle<{ full_name: string; avatar_url: string | null }>();
   databaseResult(profile.error);
@@ -78,7 +78,7 @@ export async function ownTutorProfile(client: SupabaseClient, identity: Identity
   if (original) avatarOriginalUrl = (await client.storage.from(ORIGINALS).createSignedUrl(`${identity.id}/${original.name}`, 3600)).data?.signedUrl ?? null;
   const row = result.data;
   return { fullName: profile.data?.full_name ?? identity.profile.full_name, avatarUrl: profile.data?.avatar_url ?? null, headline: row?.headline ?? null, bio: row?.bio ?? null,
-    location: row?.location ?? null, qualifications: row?.qualifications ?? null, yearsExperience: row?.years_experience ?? null, subjects: row?.subjects ?? [], boards: row?.boards ?? [],
+    location: row?.location ?? null, qualifications: row?.qualifications ?? null, subjects: row?.subjects ?? [], boards: row?.boards ?? [],
     hourlyRatePence: row?.hourly_rate ?? 3500, verified: Boolean(row?.dbs_verified), acceptingEnquiries: row?.accepting_enquiries ?? true, avatarOriginalUrl, avatarFrame: row?.avatar_frame ?? null };
 }
 export async function saveTutorProfile(client: SupabaseClient, identity: Identity, body: unknown): Promise<OwnTutorProfile> {
@@ -95,7 +95,7 @@ export async function saveTutorProfile(client: SupabaseClient, identity: Identit
     throw new AppError(409, "confirmation_required", "Changing your name or hourly rate needs confirming.");
   // Only these columns are ever written: verification, rating and demo status are not among them.
   const fields = { headline: input.headline || null, bio: input.bio || null, location: input.location || null, qualifications: input.qualifications || null,
-    years_experience: input.yearsExperience, subjects: input.subjects, boards: input.boards, hourly_rate: input.hourlyRatePence, accepting_enquiries: input.acceptingEnquiries };
+    subjects: input.subjects, boards: input.boards, hourly_rate: input.hourlyRatePence, accepting_enquiries: input.acceptingEnquiries };
   const written = current.data
     ? await client.from("tutor_profiles").update(fields).eq("id", identity.id)
     : await client.from("tutor_profiles").insert({ id: identity.id, ...fields });

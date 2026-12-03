@@ -41,7 +41,6 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
   const [bio, setBio] = useState(profile.bio ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
   const [qualifications, setQualifications] = useState(profile.qualifications ?? "");
-  const [years, setYears] = useState(profile.yearsExperience === null ? "" : String(profile.yearsExperience));
   const [subjects, setSubjects] = useState<StemSubject[]>(profile.subjects);
   const [boards, setBoards] = useState<ExamBoard[]>(profile.boards);
   const [state, setState] = useState<{ kind: "idle" | "saving" | "saved" | "error"; message?: string }>({ kind: "idle" });
@@ -55,13 +54,11 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
   /** Checks the form, and asks "are you sure?" before a name or hourly-rate change is sent (the server insists on the confirmation too). */
   function save(event: React.FormEvent) {
     event.preventDefault();
-    const yearsNumber = years.trim() === "" ? null : Number(years);
-    if (yearsNumber !== null && (!Number.isInteger(yearsNumber) || yearsNumber < 0 || yearsNumber > 60)) { setState({ kind: "error", message: "Years of experience must be a whole number from 0 to 60." }); return; }
     const pence = Math.round(Number(rate) * 100);
     if (!Number.isFinite(pence) || rate.trim() === "" || pence < RATE_MIN_PENCE || pence > RATE_MAX_PENCE) { setState({ kind: "error", message: `Your hourly rate must be between ${pounds(RATE_MIN_PENCE)} and ${pounds(RATE_MAX_PENCE)}.` }); return; }
     if (fullName.replace(/\s+/g, " ").trim().length < 2) { setState({ kind: "error", message: "Enter your name (at least 2 characters)." }); return; }
     if (/[<>]/.test(fullName + headline + location)) { setState({ kind: "error", message: "Please remove < and > characters." }); return; }
-    const input: TutorProfileInput = { fullName, headline, bio, location, qualifications, yearsExperience: yearsNumber, subjects, boards, hourlyRatePence: pence, acceptingEnquiries: accepting };
+    const input: TutorProfileInput = { fullName, headline, bio, location, qualifications, subjects, boards, hourlyRatePence: pence, acceptingEnquiries: accepting };
     const sensitive = fullName.replace(/\s+/g, " ").trim() !== profile.fullName || pence !== profile.hourlyRatePence;
     if (sensitive) setConfirming(input); else void send(input);
   }
@@ -158,16 +155,10 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
               <div className="flex items-baseline justify-between"><Label htmlFor="bio">Short bio</Label><Counter value={bio} max={2000} /></div>
               <Textarea id="bio" value={bio} maxLength={2000} rows={6} onChange={(event) => setBio(event.target.value)} placeholder="How you teach, what students can expect, and what you enjoy about your subject." />
             </div>
-            <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
-              <div className="space-y-1.5">
-                <Label htmlFor="location">General location</Label>
-                <Input id="location" value={location} maxLength={80} onChange={(event) => setLocation(event.target.value)} placeholder="e.g. Leeds, UK" />
-                <p className="text-xs text-muted-foreground">A town or region only, never your address.</p>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="years">Years of experience</Label>
-                <Input id="years" type="number" inputMode="numeric" min={0} max={60} value={years} onChange={(event) => setYears(event.target.value)} />
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="location">General location</Label>
+              <Input id="location" value={location} maxLength={80} onChange={(event) => setLocation(event.target.value)} placeholder="e.g. Leeds, UK" />
+              <p className="text-xs text-muted-foreground">A town or region only, never your address.</p>
             </div>
           </CardContent>
         </Card>
@@ -194,7 +185,7 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Qualifications and experience</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Education and experience</CardTitle></CardHeader>
           <CardContent className="space-y-1.5">
             <div className="flex items-baseline justify-between"><Label htmlFor="qualifications">Degrees, certifications and teaching experience</Label><Counter value={qualifications} max={1500} /></div>
             <Textarea id="qualifications" value={qualifications} maxLength={1500} rows={5} onChange={(event) => setQualifications(event.target.value)} placeholder={"BSc Physics, University of Leeds\nPGCE Secondary Physics\n6 years teaching A-Level"} />
