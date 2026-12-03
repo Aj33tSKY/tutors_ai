@@ -111,7 +111,7 @@ export function TutorProfileEditor({ profile, tutorId, onSave, onPhoto, availabi
         <CardContent className="flex flex-wrap items-center gap-3">
           <span className="grid size-9 place-items-center rounded-full bg-primary/15 text-primary"><HandShield size={20} /></span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">Verification {profile.verified ? <Badge variant="secondary" className="ml-1">Verified</Badge> : <Badge variant="outline" className="ml-1">Awaiting review</Badge>}</p>
+            <p className="text-sm font-medium">Verification {profile.verified ? <Badge variant="secondary" className="ml-1">DBS checked</Badge> : <Badge variant="outline" className="ml-1">Awaiting review</Badge>}</p>
             <p className="text-xs text-muted-foreground">{profile.verified ? "Our team has checked your identity and safeguarding evidence. Only the platform can change this." : "Your profile appears in search once our team has reviewed it. Only the platform can change this."}</p>
           </div>
           {profile.verified && <Button asChild variant="outline" size="sm"><AppLink href={`/tutors/${tutorId}`}>View public profile</AppLink></Button>}

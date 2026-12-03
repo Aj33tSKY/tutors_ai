@@ -133,11 +133,11 @@ export function LessonRequestForm({ tutor, slots, submit }: { tutor: PublicTutor
 }
 
 export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; request: ReactNode }) {
-  // Only approved tutors are public, so "Verified" is true for everyone on this page; availability is the tutor's own switch.
+  // Only approved tutors are public, so "DBS checked" is true for everyone on this page; availability is the tutor's own switch.
   const experience = tutor.yearsExperience ? `${tutor.yearsExperience} ${tutor.yearsExperience === 1 ? "year" : "years"} of tutoring experience` : null;
   const section = "grid gap-4 border-t border-hairline pt-8 sm:grid-cols-[10rem_1fr] sm:gap-10";
   const heading = "font-heading text-lg font-semibold tracking-tight text-foreground";
-  const chip = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium";
+  const chip = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold leading-none";
   return <div className="shell py-14 sm:py-20"><div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20"><div className="space-y-10">
     <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,8 +146,8 @@ export function TutorProfileView({ tutor, request }: { tutor: PublicTutor; reque
         <h1 className="display-lg">{tutor.fullName}</h1>
         {tutor.headline && <p className="mt-2 text-lg leading-snug text-muted-foreground">{tutor.headline}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className={`${chip} bg-primary/10 text-primary`}><HandShield size={14}/>Verified</span>
-          <span className={`${chip} ${tutor.acceptingEnquiries ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}><span aria-hidden className={`size-1.5 rounded-full ${tutor.acceptingEnquiries ? "bg-emerald-500" : "bg-muted-foreground/60"}`}/>{tutor.acceptingEnquiries ? "Accepting enquiries" : "Not accepting enquiries"}</span>
+          <span className={`${chip} status-chip status-chip--checked`}><HandShield size={15}/>DBS checked</span>
+          <span className={`${chip} status-chip ${tutor.acceptingEnquiries ? "status-chip--open" : "status-chip--closed"}`}><span aria-hidden className="status-chip__dot"/>{tutor.acceptingEnquiries ? "Accepting enquiries" : "Not accepting enquiries"}</span>
           {tutor.location && <span className="text-sm text-muted-foreground">{tutor.location}</span>}
         </div>
       </div>
