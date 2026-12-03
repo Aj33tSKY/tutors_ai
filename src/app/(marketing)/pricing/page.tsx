@@ -49,12 +49,12 @@ export default function PricingPage() {
         </p>
       </Reveal>
 
-      <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm md:grid-cols-2">
+      <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
         {PLANS.map((plan, i) => (
           <Reveal
             key={plan.name}
             delay={i * 0.08}
-            className={plan.highlighted ? "bg-rust text-cream" : "bg-card"}
+            className="paper-card"
           >
             <div className="flex h-full flex-col p-9">
               <h2 className={`eyebrow ${plan.highlighted ? "text-cream/60" : ""}`}>
@@ -96,7 +96,6 @@ export default function PricingPage() {
               <Button
                 asChild
                 size="lg"
-                variant={plan.highlighted ? "default" : "outline"}
                 className="mt-10 w-full"
               >
                 <Link href={plan.href}>{plan.cta}</Link>

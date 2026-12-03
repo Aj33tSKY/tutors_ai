@@ -38,10 +38,10 @@ export default function AboutPage() {
         </p>
       </Reveal>
 
-      <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2">
+      <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2">
         {POINTS.map((p, i) => (
           // ids are anchor targets for the footer's deep links
-          <Reveal key={p.id} delay={i * 0.06} className="bg-card">
+          <Reveal key={p.id} delay={i * 0.06} className="paper-card">
             <section id={p.id} className="h-full scroll-mt-24 p-9">
               <h2 className="display-md">{p.title}</h2>
               <p className="mt-5 leading-relaxed text-muted-foreground">{p.body}</p>
