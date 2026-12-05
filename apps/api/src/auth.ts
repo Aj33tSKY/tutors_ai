@@ -12,14 +12,18 @@ import { AppError } from "../../../packages/domain/src/errors.js";
 // requests; data queries keep the anon key and the user's own token, so row-level security still applies to every one of them.
 export function authForwarding(config: ApiConfig, ip: string | undefined, base: typeof fetch = fetch): typeof fetch {
   const secret = config.supabaseAuthSecretKey;
-  if (!secret || !ip) return base;
+  if (!ip) return base;
   return async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (!new URL(url).pathname.startsWith("/auth/v1/")) return base(input, init);
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-    headers.set("apikey", secret);
-    if (headers.get("authorization") === `Bearer ${config.supabaseAnonKey}`) headers.set("authorization", `Bearer ${secret}`);
-    headers.set("Sb-Forwarded-For", ip);
+    // Every request says which visitor it is on behalf of. The database's audit trail reads this header (PostgREST exposes request headers to
+    // triggers) so a money or status change is traceable to a network address, not to this server's.
+    headers.set("X-Client-IP", ip);
+    if (secret && new URL(url).pathname.startsWith("/auth/v1/")) {
+      headers.set("apikey", secret);
+      if (headers.get("authorization") === `Bearer ${config.supabaseAnonKey}`) headers.set("authorization", `Bearer ${secret}`);
+      headers.set("Sb-Forwarded-For", ip);
+    }
     return base(input, { ...init, headers });
   };
 }

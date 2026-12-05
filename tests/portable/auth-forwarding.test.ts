@@ -15,6 +15,7 @@ test("auth calls carry the secret key and the visitor's IP; data calls are untou
   assert.deepEqual([seen[0].headers.get("apikey"), seen[0].headers.get("authorization"), seen[0].headers.get("sb-forwarded-for")], ["sb_secret_x", "Bearer sb_secret_x", "203.0.113.9"]);
   assert.deepEqual([seen[1].headers.get("apikey"), seen[1].headers.get("authorization")], ["sb_secret_x", "Bearer user-jwt"], "a user's own token is kept");
   assert.deepEqual([seen[2].headers.get("apikey"), seen[2].headers.get("sb-forwarded-for")], ["anon", null], "the secret key never reaches data queries");
+  assert.equal(seen[2].headers.get("x-client-ip"), "203.0.113.9", "data queries say which visitor they act for, so the audit trail can record it");
 });
 
 test("without a secret key or an IP nothing changes", async () => {
