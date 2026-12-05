@@ -154,7 +154,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     values($1,$2,'Mathematics','AQA',date_trunc('day',now())+interval '2 days 16 hours',date_trunc('day',now())+interval '2 days 17 hours') returning id`, [student.id, tutor.id]);
   const contactList = await app.request("/v1/contacts", { headers: { cookie } });
   assert.equal(contactList.status, 200);
-  assert.deepEqual((await contactList.json()).contacts, [{ id: tutor.id, fullName: "tutor", email: tutor.email, sessionCount: 1 }]);
+  assert.deepEqual((await contactList.json()).contacts, [{ id: tutor.id, fullName: "tutor", sessionCount: 1 }]);
   // Messaging: participant-only, server-derived sender, validated attachments, bounded history.
   assert.equal((await app.request(`/v1/conversations/with/${tutor.id}`, { headers: { cookie: otherCookie } })).status, 404, "strangers cannot open a conversation");
   const opened = await Promise.all([1, 2].map(() => app.request(`/v1/conversations/with/${tutor.id}`, { headers: { cookie } })));

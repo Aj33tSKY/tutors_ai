@@ -24,9 +24,8 @@ export default async function StudentBillingPage({
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY);
 
   const { data: profile } = await supabase
-    .from("profiles")
+    .from("my_profile")
     .select("stripe_customer_id, auto_charge_enabled")
-    .eq("id", userId)
     .maybeSingle<{ stripe_customer_id: string | null; auto_charge_enabled: boolean }>();
 
   // Read the saved method from Stripe rather than a local copy: money moves

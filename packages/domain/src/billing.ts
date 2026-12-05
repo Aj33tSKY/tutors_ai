@@ -42,7 +42,7 @@ async function viaProvider<T>(work: () => Promise<T>): Promise<T> {
 }
 
 async function customerFor(client: SupabaseClient, identity: Identity, billing: BillingProvider) {
-  const row = await client.from("profiles").select("stripe_customer_id,email,full_name").eq("id", identity.id).maybeSingle();
+  const row = await client.from("my_profile").select("stripe_customer_id,email,full_name").maybeSingle();
   databaseResult(row.error);
   const profile = row.data;
   if (!profile) throw new AppError(404, "not_found", "Account not found");
@@ -57,7 +57,7 @@ async function customerFor(client: SupabaseClient, identity: Identity, billing: 
 export async function studentBilling(client: SupabaseClient, identity: Identity, billing: Billing | null): Promise<StudentBilling> {
   requireRole(identity, ["student"]);
   const [profile, unpaid] = await Promise.all([
-    client.from("profiles").select("stripe_customer_id,auto_charge_enabled").eq("id", identity.id).maybeSingle(),
+    client.from("my_profile").select("stripe_customer_id,auto_charge_enabled").maybeSingle(),
     client.from("bookings").select("id,start_time,amount_gbp_pence,stripe_invoice_url,payment_status,lesson_name").eq("student_id", identity.id)
       .eq("payment_status", "pending").not("stripe_invoice_url", "is", null).order("start_time", { ascending: false }).limit(100).returns<UnpaidLesson[]>(),
   ]);
@@ -146,11 +146,12 @@ export async function sendLessonInvoice(client: SupabaseClient, identity: Identi
   if (booking.stripe_invoice_id) throw new AppError(409, "already_invoiced", "An invoice has already been sent for this session.");
   if (!booking.amount_gbp_pence) throw new AppError(409, "no_price", "This session has no price recorded, so it cannot be invoiced.");
   const [student, tutor] = await Promise.all([
-    client.from("profiles").select("id,email,full_name,stripe_customer_id,auto_charge_enabled").eq("id", booking.student_id).maybeSingle(),
+    client.rpc("invoice_student_v1", { p_booking_id: booking.id }),
     client.from("tutor_profiles").select("stripe_account_id").eq("id", identity.id).maybeSingle(),
   ]);
   databaseResult(student.error); databaseResult(tutor.error);
-  if (!student.data) throw new AppError(404, "not_found", "We couldn’t find the student for this session.");
+  const studentRow = (student.data as { id: string; email: string; full_name: string; stripe_customer_id: string | null; auto_charge_enabled: boolean }[] | null)?.[0];
+  if (!studentRow) throw new AppError(404, "not_found", "We couldn’t find the student for this session.");
   // The tutor is the seller (direct charge), so the invoice can only be raised on their own Stripe account. There is no
   // fallback to the platform account: that would make the platform the seller of record and bear the refund and dispute risk.
   const accountId = tutor.data?.stripe_account_id as string | null | undefined;
@@ -163,14 +164,14 @@ export async function sendLessonInvoice(client: SupabaseClient, identity: Identi
   databaseResult(stored.error);
   let connectedCustomer = stored.data as string | null;
   if (!connectedCustomer) {
-    const created = await viaProvider(() => provider_.createConnectedCustomer({ accountId, userId: student.data!.id, email: student.data!.email, name: student.data!.full_name }));
+    const created = await viaProvider(() => provider_.createConnectedCustomer({ accountId, userId: studentRow.id, email: studentRow.email, name: studentRow.full_name }));
     const claimed = await client.rpc("claim_connected_customer_v1", { p_booking: booking.id, p_customer: created });
     databaseResult(claimed.error); connectedCustomer = claimed.data as string;
   }
-  const platformCustomer = student.data.stripe_customer_id as string | null;
+  const platformCustomer = studentRow.stripe_customer_id as string | null;
   const sent = await viaProvider(async () => {
     // Automatic payment needs a saved card on the student's platform customer; otherwise a hosted invoice is emailed.
-    const method = student.data!.auto_charge_enabled && platformCustomer ? await provider_.savedMethod(platformCustomer) : null;
+    const method = studentRow.auto_charge_enabled && platformCustomer ? await provider_.savedMethod(platformCustomer) : null;
     return provider_.sendInvoice({ bookingId: booking.id, accountId, customerId: connectedCustomer!, description: `${subjectName(booking.subject)} lesson`,
       itemDescription: `${subjectName(booking.subject)} lesson · ${new Date(booking.start_time).toLocaleDateString("en-GB")}`, amountPence: booking.amount_gbp_pence,
       chargeAutomatically: Boolean(method), autoChargeFromCustomerId: method ? platformCustomer : null, feePence: Math.round(booking.amount_gbp_pence * PLATFORM_FEE_RATE) });

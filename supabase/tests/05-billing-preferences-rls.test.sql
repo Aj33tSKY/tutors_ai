@@ -20,8 +20,13 @@ begin
 end;
 $$;
 
+-- The client roles can no longer select auto_charge_enabled (profile privacy), so the checks read it through an owner-rights helper.
+create or replace function pg_temp.auto_charge(uid uuid) returns boolean language sql security definer set search_path = '' as $$
+  select auto_charge_enabled from public.profiles where id = uid;
+$$;
+
 select is(
-  (select auto_charge_enabled from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  (select pg_temp.auto_charge('aaaaaaaa-0000-0000-0000-000000000001')),
   false,
   'automatic payment is off until somebody turns it on'
 );
@@ -29,7 +34,7 @@ select is(
 select pg_temp.act_as('aaaaaaaa-0000-0000-0000-000000000001');
 update public.profiles set auto_charge_enabled = true where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select is(
-  (select auto_charge_enabled from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  (select pg_temp.auto_charge('aaaaaaaa-0000-0000-0000-000000000001')),
   true,
   'a student can turn on automatic payment for themselves'
 );
@@ -39,7 +44,7 @@ select is(
 select pg_temp.act_as('dddddddd-0000-0000-0000-000000000004');
 update public.profiles set auto_charge_enabled = false where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select is(
-  (select auto_charge_enabled from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  (select pg_temp.auto_charge('aaaaaaaa-0000-0000-0000-000000000001')),
   true,
   'an unrelated account cannot change someone else''s automatic payment setting'
 );
@@ -47,7 +52,7 @@ select is(
 select pg_temp.act_as('aaaaaaaa-0000-0000-0000-000000000001');
 update public.profiles set auto_charge_enabled = false where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select is(
-  (select auto_charge_enabled from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  (select pg_temp.auto_charge('aaaaaaaa-0000-0000-0000-000000000001')),
   false,
   'and can turn it back off'
 );
