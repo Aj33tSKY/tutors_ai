@@ -87,9 +87,11 @@ select is(
 );
 
 select pg_temp.act_as('aaaaaaaa-0000-0000-0000-000000000001');
-update public.bookings set status = 'cancelled' where id = '0000000a-0000-0000-0000-00000000000a';
-select is((select count(*) from public.bookings where status = 'cancelled')::int, 1,
-  'the student can cancel their own lesson');
+select throws_ok(
+  $$ update public.bookings set status = 'cancelled' where id = '0000000a-0000-0000-0000-00000000000a' $$,
+  '42501', null,
+  'a student cannot change a lesson''s status by writing the table (the platform functions do that)'
+);
 
 -- auth.uid() is null for an unauthenticated caller, so nothing should match.
 select pg_temp.act_as_owner();
