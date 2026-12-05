@@ -31,7 +31,7 @@ select is((select (before->>'hourly_rate') || '>' || (after->>'hourly_rate') fro
 
 -- Email is recorded as "changed", never as a value.
 update public.profiles set email = 'brand-new@test.local' where id = 'aaa22000-0000-4000-8000-000000000001';
-select is((select count(*)::int from private.audit_events where object_type='profiles' and object_id='aaa22000-0000-4000-8000-000000000001' and after->>'email' = '<set>' and after::text not like '%brand-new%'),1,'an email change is recorded without the address');
+select is((select count(*)::int from private.audit_events where object_type='profiles' and object_id='aaa22000-0000-4000-8000-000000000001' and action='update' and after->>'email' = '<set>' and after::text not like '%brand-new%'),1,'an email change is recorded without the address');
 select is((select count(*)::int from private.audit_events where object_id='c2200000-0000-4000-8000-000000000001' and after ? 'lesson_name'),0,'a rename is not a watched change');
 
 -- A refused direct write leaves no trace of having happened.
