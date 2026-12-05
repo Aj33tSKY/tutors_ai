@@ -22,12 +22,11 @@ export default async function MyStudentsPage() {
   for (const request of requests ?? []) if (!counts.has(request.student_id)) counts.set(request.student_id, 0);
   const ids = [...counts.keys()];
   const { data: profiles } = ids.length
-    ? await supabase.from("profiles").select("id, full_name, email").in("id", ids)
-    : { data: [] as Pick<Profile, "id" | "full_name" | "email">[] };
+    ? await supabase.from("profiles").select("id, full_name").in("id", ids)
+    : { data: [] as Pick<Profile, "id" | "full_name">[] };
   const contacts: Contact[] = (profiles ?? []).map((profile) => ({
     id: profile.id,
     fullName: profile.full_name,
-    email: profile.email,
     sessionCount: counts.get(profile.id) ?? 0,
   }));
 

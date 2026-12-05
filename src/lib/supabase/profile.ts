@@ -22,9 +22,8 @@ export const getCurrentProfile = cache(async (): Promise<{
   if (!user) return { userId: "", email: "", profile: null };
 
   const { data: profile } = await supabase
-    .from("profiles")
+    .from("my_profile")
     .select("*")
-    .eq("id", user.id)
     .maybeSingle();
 
   if (profile) {

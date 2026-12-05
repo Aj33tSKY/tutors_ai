@@ -115,7 +115,8 @@ export async function checkBrowser(input: { url: string; anonKey: string; studen
     await expect(page.getByText("No availability set yet.", { exact: true })).toBeVisible();
     await page.goto(`${origin}/dashboard/tutor/students`);
     await expect(page.getByRole("heading", { name: "My students", exact: true })).toBeVisible();
-    await expect(page.getByText(input.studentEmail, { exact: false })).toBeVisible();
+    await expect(page.getByText(/\b\d+ lessons?\b/).first()).toBeVisible();
+    await expect(page.getByText(input.studentEmail, { exact: false }), "contact stays on the platform: a tutor never sees a student's email").toHaveCount(0);
     await page.getByRole("link", { name: "Message", exact: true }).click();
     await expect(page.getByText("Direct messages and homework", { exact: true })).toBeVisible();
     await page.getByPlaceholder(/^Message /).fill("Browser hello");

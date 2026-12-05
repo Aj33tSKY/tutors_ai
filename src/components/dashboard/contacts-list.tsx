@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export type Contact = {
   id: string;
   fullName: string;
-  email: string;
   sessionCount: number;
 };
 
@@ -38,7 +37,7 @@ export function ContactsList({ title, singular, contacts }: { title: string; sin
                   <div>
                     <p className="font-medium">{contact.fullName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {contact.email} · {contact.sessionCount} lesson{contact.sessionCount === 1 ? "" : "s"}
+                      {contact.sessionCount} lesson{contact.sessionCount === 1 ? "" : "s"}
                     </p>
                   </div>
                   <Button asChild size="sm" variant="outline">
