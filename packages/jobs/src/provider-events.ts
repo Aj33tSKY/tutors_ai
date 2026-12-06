@@ -9,6 +9,8 @@ export const normalizedEvent = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("screen_ended"), trackSid: z.string().min(1) }).strict(),
   z.object({ kind: z.literal("egress_ended"), egressId: z.string().min(1), ok: z.boolean(), startedAt: z.string().optional(), endedAt: z.string(), filename: z.string().optional() }).strict(),
   z.object({ kind: z.literal("setup_completed"), customerId: z.string().min(1), setupIntentId: z.string().min(1) }).strict(),
+  // A successful charge on a tutor's own Stripe account (only the parts needed to tell whether it came from a Hybridtutors lesson).
+  z.object({ kind: z.literal("charge_succeeded"), chargeId: z.string().min(1), accountId: z.string().min(1), customerId: z.string().min(1), amountPence: z.number().int().nonnegative() }).strict(),
   // Refunds, disputes, voids and write-offs. Only identifiers and an amount: the booking is found from the invoice (or, for a dispute, the charge's invoice).
   z.object({ kind: z.literal("payment_alert"), type: z.enum(["refunded", "partially_refunded", "dispute_opened", "dispute_won", "dispute_lost", "invoice_voided", "invoice_uncollectible"]),
     stripeObjectId: z.string().min(1), accountId: z.string().min(1).optional(), invoiceId: z.string().min(1).optional(), chargeId: z.string().min(1).optional(),
@@ -32,6 +34,11 @@ export function normalizeStripeEvent(event: StripeLike): NormalizedEvent | null 
     const objectId = idOf(object.id); const invoiceId = idOf(object.invoice); const refunded = num(object.amount_refunded); const total = num(object.amount);
     if (!objectId || refunded === undefined || !refunded) return null;
     return { kind: "payment_alert", type: total !== undefined && refunded >= total ? "refunded" : "partially_refunded", stripeObjectId: objectId, accountId: account, invoiceId: invoiceId ?? undefined, chargeId: objectId, amountPence: refunded };
+  }
+  if (event.type === "charge.succeeded") {
+    const chargeId = idOf(object.id); const customerId = idOf(object.customer); const amount = num(object.amount);
+    // Only a charge on a tutor's own account (a Connect event) for a known customer can be one of ours.
+    return chargeId && account && customerId && amount !== undefined ? { kind: "charge_succeeded", chargeId, accountId: account, customerId, amountPence: amount } : null;
   }
   if (event.type === "charge.dispute.created" || event.type === "charge.dispute.closed") {
     const objectId = idOf(object.id); const chargeId = idOf(object.charge);
@@ -72,6 +79,16 @@ export class Abandon extends Error { constructor(readonly code = "abandoned") { 
 
 /** Applies one claimed event. Throwing leaves it leased for a backed-off retry. */
 export async function applyProviderEvent(pool: Pool, event: NormalizedEvent, effects: EventEffects, attempts = 1) {
+  if (event.kind === "charge_succeeded") {
+    // Which invoice was this charge for? One we sent is recorded in the app; anything else on a student's customer on a tutor's account is unexpected.
+    const invoiceId = effects.chargeInvoice ? await effects.chargeInvoice(event.accountId, event.chargeId) : null;
+    const { rows } = await pool.query("select private.record_charge_check($1,$2,$3,$4,$5,$6) as outcome", [event.chargeId, event.accountId, event.customerId, invoiceId, event.amountPence, attempts >= 5]);
+    // The webhook can beat the request that records the invoice on the lesson; wait and look again before calling it unexpected.
+    if (rows[0]?.outcome === "retry") throw new Error("invoice_not_recorded_yet");
+    if (rows[0]?.outcome === "alerted") await effects.notifyOwner?.("Payment alert: unexpected charge",
+      `A charge of £${(event.amountPence / 100).toFixed(2)} was made on a tutor's Stripe account for one of our students, and it does not match any Hybridtutors lesson invoice.\n\nReview it in the admin dashboard under "Payment alerts".`).catch(() => undefined);
+    return;
+  }
   if (event.kind === "payment_alert") {
     let invoiceId = event.invoiceId ?? null;
     if (!invoiceId && event.chargeId && event.accountId && effects.chargeInvoice) invoiceId = await effects.chargeInvoice(event.accountId, event.chargeId);

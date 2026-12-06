@@ -45,6 +45,7 @@ export function reportFailure(error: { code?: string; message?: string } | null)
 export function schedulingError(error: { code?: string } | null) {
   if (!error) return;
   if (error.code === "23P01") throw new AppError(409, "calendar_conflict", "That time overlaps another lesson");
+  if (error.code === "HT003") throw new AppError(403, "account_suspended", "One of these accounts is paused, so lessons cannot be added right now.");
   if (error.code === "HT001") throw new AppError(409, "invoice_due", "Invoice your earlier lesson with this student before scheduling another: lessons cannot be added while one is still un-invoiced after 3 days.");
   if (error.code === "HT002") throw new AppError(409, "payment_overdue", "This student has an invoice that is more than 7 days overdue. You can schedule new lessons once it is paid.");
   if (error.code === "P0002") throw new AppError(404, "not_found", "Lesson or request not found");

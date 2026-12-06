@@ -49,6 +49,7 @@ const requestFailures: Record<string, [number, string, string]> = {
   slot_unavailable: [409, "slot_unavailable", "That slot is no longer available. Please choose another."],
   subject_unavailable: [409, "subject_unavailable", "That subject or exam board is no longer offered by this tutor."],
   not_accepting_enquiries: [409, "not_accepting_enquiries", "This tutor isn't accepting enquiries right now."],
+  account_suspended: [403, "account_suspended", "This account is paused, so lessons cannot be requested right now. Please contact us if you think this is a mistake."],
   too_many_requests: [429, "too_many_requests", "You already have several open requests with this tutor. Wait for a reply before sending more."],
 };
 export async function requestLesson(client: SupabaseClient, identity: Identity, tutorId: string, input: { subject: StemSubject; examBoard: ExamBoard; startTime: string }): Promise<LessonRequestResult> {

@@ -72,6 +72,10 @@ export async function studentBilling(client: SupabaseClient, identity: Identity,
 export async function startPaymentMethodSetup(client: SupabaseClient, identity: Identity, billing: Billing | null, origin: string): Promise<RedirectUrl> {
   requireRole(identity, ["student"]);
   const provider_ = provider(billing);
+  // A few attempts a day per person: saving a card verifies it with the issuer, so unlimited tries would let a bot test stolen card numbers.
+  const quota = await client.rpc("claim_billing_setup_v1");
+  if (quota.error?.code === "HT004") throw new AppError(429, "too_many_setups", "You have tried to save a card several times today. Please try again tomorrow, or contact us if you need help.");
+  databaseResult(quota.error);
   const customerId = await customerFor(client, identity, provider_);
   return { url: await viaProvider(() => provider_.setupSession({ customerId, successUrl: `${origin}/dashboard/student/billing?setup=complete`, cancelUrl: `${origin}/dashboard/student/billing?setup=cancelled` })) };
 }
@@ -148,6 +152,7 @@ export async function sendLessonInvoice(client: SupabaseClient, identity: Identi
   // Before the payment provider is called: the student's 24 hour review window, and any open report about the lesson.
   const blocker = await client.rpc("invoice_blocker_v1", { p_booking_id: booking.id });
   databaseResult(blocker.error);
+  if (blocker.data === "suspended") throw new AppError(403, "account_suspended", "Your account is paused, so lessons cannot be invoiced right now. Please contact us.");
   if (blocker.data === "reported") throw new AppError(409, "lesson_reported", "This lesson has an open report, so it cannot be invoiced until it has been reviewed.");
   if (blocker.data === "review_window") throw new AppError(409, "review_window", "The student has 24 hours after a lesson to say it went well or to report a problem. You can invoice once that time has passed or the student confirms.");
   const [student, tutor] = await Promise.all([
