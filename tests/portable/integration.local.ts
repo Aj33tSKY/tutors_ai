@@ -47,7 +47,7 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   const administrator = await user("student");
   await pool.query("update public.profiles set role='admin' where id=$1", [administrator.id]);
   await pool.query("insert into public.student_profiles(id) values($1) on conflict (id) do nothing", [student.id]);
-  const { rows } = await pool.query("insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence) values($1,$2,'Mathematics','AQA',now(),now()+interval '1 hour',3500) returning id", [student.id, tutor.id]);
+  const { rows } = await pool.query("insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence,accepted_at,accepted_via) values($1,$2,'Mathematics','AQA',now(),now()+interval '1 hour',3500,now(),'legacy') returning id", [student.id, tutor.id]);
   const bookingId = rows[0].id as string;
   cleanupIds.push(bookingId);
   const origin = "http://localhost:5173";
@@ -483,8 +483,8 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
       describe: async (id) => described.get(id) ?? null,
     };
     const live = { ...effects, recording: (event: Parameters<typeof handleRecordingEvent>[2], attempts: number) => handleRecordingEvent(restricted, media, event, attempts) };
-    const lessonResult = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence)
-      values($1,$2,'Mathematics','AQA',now(),now()+interval '1 hour',3500) returning id`, [student.id, tutor.id]);
+    const lessonResult = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence,accepted_at,accepted_via)
+      values($1,$2,'Mathematics','AQA',now(),now()+interval '1 hour',3500,now(),'legacy') returning id`, [student.id, tutor.id]);
     const roomBooking = lessonResult.rows[0].id as string; cleanupIds.push(roomBooking);
     const room = { name: `booking-${roomBooking}` };
     const screenTrack = (sid: string) => ({ sid, type: TrackType.VIDEO, source: TrackSource.SCREEN_SHARE, mimeType: "video/H264", codecs: [] });
@@ -581,6 +581,11 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     const analytics = await pool.query("select full_transcript from public.session_analytics where booking_id=$1", [bookingId]);
     assert.equal(analytics.rows[0].full_transcript.match(/Legacy words/g)?.length, 1);
     assert.equal(analytics.rows[0].full_transcript.match(/New words/g)?.length, 2);
+    // Completion needs proof the lesson happened: neither participant's room visit is recorded in this fixture, and it only just started, so completing is refused.
+    const tooSoon = await app.request(`/v1/bookings/${bookingId}/complete`, { method: "POST", headers: { cookie: tutorCookie, origin } });
+    assert.equal(tooSoon.status, 409, "a lesson cannot be completed without both people having joined and the minimum time having passed");
+    await pool.query("insert into public.lesson_attendance(booking_id,participant_id) values($1,$2),($1,$3) on conflict do nothing", [bookingId, student.id, tutor.id]);
+    await pool.query("update public.bookings set started_at = now() - interval '1 hour' where id=$1", [bookingId]);
     const completed = await app.request(`/v1/bookings/${bookingId}/complete`, { method: "POST", headers: { cookie: tutorCookie, origin } });
     assert.equal(completed.status, 200, await completed.clone().text());
     await assert.rejects(summarizeLesson(restricted, bookingId, async () => { throw new Error("Embedding provider unavailable"); }), /provider unavailable/);

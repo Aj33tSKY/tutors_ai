@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { SessionsView, SessionsOperationsProvider, type SessionsOperations } from "../../../src/components/dashboard/sessions-view.js";
 import { DashboardHighlights } from "../../../src/components/dashboard/dashboard-highlights.js";
 import { LessonRequestsView } from "../../../src/components/dashboard/lesson-requests-view.js";
+import { LessonsToConfirm } from "../../../src/components/dashboard/lessons-to-confirm.js";
 import { initialCalendarWindow } from "../../../packages/contracts/src/calendar-window.js";
 import type { Identity } from "../../../packages/contracts/src/index.js";
 import { api } from "./api.js";
@@ -17,6 +18,7 @@ export function CalendarView({ identity }: { identity: Identity }) {
   const range = useMemo(() => initialCalendarWindow(new Date()), []);
   const calendar = useQuery({ queryKey: ["sessions", identity.id, range.from, range.to], queryFn: () => api.calendarSessions(range.from, range.to) });
   const contacts = useQuery({ queryKey: ["contacts", identity.id], queryFn: api.contacts, enabled: identity.profile.role === "tutor" });
+  const unconfirmed = useQuery({ queryKey: ["unconfirmed", identity.id], queryFn: api.unconfirmedLessons, enabled: identity.profile.role === "student" });
   const requests = useQuery({ queryKey: ["requests", identity.id, page], queryFn: () => api.requests(page), enabled: identity.profile.role === "tutor" });
   const operations = useMemo<SessionsOperations>(() => {
     async function run(operation: () => Promise<unknown>) {
@@ -51,7 +53,11 @@ export function CalendarView({ identity }: { identity: Identity }) {
   if (calendar.error || contacts.error || requests.error) return <p role="alert">{(calendar.error || contacts.error || requests.error)?.message}</p>;
   if (!calendar.data) return <p role="status">Loading your calendar…</p>;
   const tutor = identity.profile.role === "tutor";
-  return <div className="space-y-6"><DashboardHighlights sessions={calendar.data.sessions} role={tutor ? "tutor" : "student"} requestCount={requests.data?.total ?? 0}/>
+  const decide = async (id: string, kind: "accept" | "decline", series: boolean) => {
+    try { await api.studentLesson(id, kind, series); await Promise.all([client.invalidateQueries({ queryKey: ["unconfirmed"] }), client.invalidateQueries({ queryKey: ["sessions"] })]); return {}; }
+    catch (error) { return { error: error instanceof Error ? error.message : "Could not save your choice" }; }
+  };
+  return <div className="space-y-6">{!tutor && unconfirmed.data && <LessonsToConfirm lessons={unconfirmed.data.lessons} decide={decide}/>}<DashboardHighlights sessions={calendar.data.sessions} role={tutor ? "tutor" : "student"} requestCount={requests.data?.total ?? 0}/>
     {requestError && <p role="alert">{requestError}</p>}
     {tutor && requests.data && <section id="lesson-requests"><LessonRequestsView requests={requests.data.requests} names={new Map(Object.entries(requests.data.studentNames))} declineAction={async (form) => {
       setRequestError(undefined);

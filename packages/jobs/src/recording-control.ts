@@ -99,8 +99,12 @@ async function startScreen(pool: Pool, egress: EgressControl, event: Extract<Nor
 /** Applies one signed LiveKit event. Safe to replay: every state change is gated by a database reservation. */
 export async function handleRecordingEvent(pool: Pool, egress: EgressControl, event: NormalizedEvent, attempts: number, checks?: Checks) {
   switch (event.kind) {
-    case "tutor_joined": return startAudio(pool, egress, event.bookingId, event.identity, attempts, checks);
+    case "tutor_joined":
+      // Attendance for either participant (the booking decides who counts), then the tutor-only recording start.
+      await pool.query("select private.record_lesson_presence($1,$2,true)", [event.bookingId, event.identity]);
+      return startAudio(pool, egress, event.bookingId, event.identity, attempts, checks);
     case "tutor_left": {
+      await pool.query("select private.record_lesson_presence($1,$2,false)", [event.bookingId, event.identity]);
       const { rows } = await pool.query("select private.recording_begin_stop($1,$2) as egress", [event.bookingId, event.identity]);
       // Egress may already have ended; the egress_ended event finalises the saved file either way.
       for (const row of rows) await egress.stop(row.egress as string).catch(() => console.warn(JSON.stringify({ event: "egress_stop_failed" })));
