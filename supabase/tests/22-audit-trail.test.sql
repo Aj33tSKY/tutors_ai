@@ -10,8 +10,8 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('eee22000-0000-4000-8000-000000000005','audit-admin@test.local','{"role":"student","full_name":"Admin"}');
 update public.profiles set role = 'admin' where id = 'eee22000-0000-4000-8000-000000000005';
 insert into public.tutor_profiles(id,hourly_rate) values('bbb22000-0000-4000-8000-000000000002',3500);
-insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gbp_pence) values
- ('c2200000-0000-4000-8000-000000000001','aaa22000-0000-4000-8000-000000000001','bbb22000-0000-4000-8000-000000000002',now()+interval '1 day',now()+interval '1 day 1 hour',3500);
+insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gbp_pence,accepted_at,accepted_via) values
+ ('c2200000-0000-4000-8000-000000000001','aaa22000-0000-4000-8000-000000000001','bbb22000-0000-4000-8000-000000000002',now()-interval '5 minutes',now()+interval '55 minutes',3500,now(),'legacy');
 
 select is((select count(*)::int from private.audit_events where object_type='bookings' and object_id='c2200000-0000-4000-8000-000000000001' and action='insert'),1,'creating a lesson is recorded');
 
@@ -19,6 +19,13 @@ select is((select count(*)::int from private.audit_events where object_type='boo
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"bbb22000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select public.start_booking_lesson('c2200000-0000-4000-8000-000000000001');
+-- Completing needs both people to have joined and the lesson to have run for a while (see test 23).
+reset role;
+select set_config('request.jwt.claims','',true);
+insert into public.lesson_attendance(booking_id,participant_id) values ('c2200000-0000-4000-8000-000000000001','aaa22000-0000-4000-8000-000000000001'),('c2200000-0000-4000-8000-000000000001','bbb22000-0000-4000-8000-000000000002');
+update public.bookings set started_at = now() - interval '1 hour' where id = 'c2200000-0000-4000-8000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"bbb22000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select public.tutor_change_lesson_v1('c2200000-0000-4000-8000-000000000001','complete','{}');
 update public.tutor_profiles set hourly_rate = 4000 where id = 'bbb22000-0000-4000-8000-000000000002';
 update public.bookings set lesson_name = 'Renamed' where id = 'c2200000-0000-4000-8000-000000000001';
