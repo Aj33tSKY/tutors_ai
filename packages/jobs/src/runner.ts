@@ -8,7 +8,9 @@ import { processProviderEvents, type EventEffects } from "./provider-events.js";
 import { handleRecordingEvent, reconcileRecordings, RUNNING_CHECK_SECONDS, type EgressControl } from "./recording-control.js";
 import { pruneRecordings, transcribeRecording, type RecordingStore } from "./lesson-work.js";
 import { summarizeLesson } from "./summarization.js";
-import { ownerEmailFromEnv, sendOwnerEmail } from "../../data/src/email.js";
+import { ownerEmailFromEnv, sendEmail, sendOwnerEmail } from "../../data/src/email.js";
+import { stripeBilling } from "../../data/src/stripe.js";
+import { autoInvoice, reconcileInvoices, sendReminders } from "./payments.js";
 
 export const jobMessage = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("events") }).strict(),
@@ -107,10 +109,27 @@ async function startDueWork(pool: Pool, clients: JobClients, only?: JobMessage["
 export async function sweep(pool: Pool, clients: JobClients, enqueue: (messages: JobMessage[]) => Promise<void>) {
   const applied = await step("provider_events", () => processProviderEvents(pool, eventEffects(pool, clients)));
   const settled = clients.egress ? (await step("reconcile_recordings", () => reconcileRecordings(pool, clients.egress!)))?.settled ?? 0 : 0;
+  const followUp = await step("payment_followup", () => paymentFollowUp(pool, clients));
   const messages = await dueWork(pool, clients);
   if (messages.length) await enqueue(messages);
-  log("jobs_sweep", { applied, settled, enqueued: messages.length });
+  log("jobs_sweep", { applied, settled, enqueued: messages.length, ...(followUp ?? {}) });
   return { applied, settled, enqueued: messages.length };
+}
+
+/**
+ * Payment follow-up on every sweep: invoice what a tutor has not, remind people who should act, and check Stripe about invoices the app still shows as unpaid.
+ * Each part switches itself off when its provider (Stripe, email) is not configured, and one failing part never stops the others.
+ */
+export async function paymentFollowUp(pool: Pool, clients: Pick<JobClients, "stripe">) {
+  const result = { invoiced: 0, reminded: 0, reconciled: 0 };
+  if (clients.stripe) {
+    const provider = stripeBilling(undefined, clients.stripe)?.();
+    if (provider) result.invoiced = (await step("auto_invoice", () => autoInvoice(pool, provider)))?.sent ?? 0;
+    result.reconciled = (await step("reconcile_invoices", () => reconcileInvoices(pool, clients.stripe!)))?.repaired ?? 0;
+  }
+  const email = ownerEmailFromEnv() ?? (process.env.RESEND_API_KEY && process.env.EMAIL_FROM ? { resendApiKey: process.env.RESEND_API_KEY, emailFrom: process.env.EMAIL_FROM } : null);
+  if (email) result.reminded = (await step("reminders", () => sendReminders(pool, (to, subject, text) => sendEmail(email, to, subject, text), process.env.APP_WEB_ORIGIN ?? "https://hybridtutors.co.uk"))) ?? 0;
+  return result;
 }
 
 /** Runs one queued job. Failures release the claim and count an attempt in the database, which bounds retries. */

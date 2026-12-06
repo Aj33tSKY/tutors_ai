@@ -24,3 +24,21 @@ export async function sendOwnerEmail(config: OwnerEmailConfig, subject: string, 
     return false;
   }
 }
+
+/** Email one person (a student or tutor) through Resend. Best effort and plain text; the caller records that it was sent only when this returns true. */
+export async function sendEmail(config: { resendApiKey?: string; emailFrom?: string }, to: string, subject: string, text: string, send: typeof fetch = fetch): Promise<boolean> {
+  if (!config.resendApiKey || !config.emailFrom || !to) return false;
+  try {
+    const response = await send("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${config.resendApiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: config.emailFrom, to: [to], subject, text }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) console.error(JSON.stringify({ event: "email_rejected", status: response.status }));
+    return response.ok;
+  } catch {
+    console.error(JSON.stringify({ event: "email_failed" }));
+    return false;
+  }
+}

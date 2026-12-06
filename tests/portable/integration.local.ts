@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { Pool } from "pg";
 import { createApp } from "../../apps/api/src/app.js";
+import { autoInvoice, reconcileInvoices, sendReminders } from "../../packages/jobs/src/payments.js";
 import { assertJobRuntimePrivileges, migrateQueue, queue, queues } from "../../packages/jobs/src/queue.js";
 import { checkBrowser, checkReviewBrowser } from "./browser.local.js";
 import { grantJobRuntime } from "../../packages/jobs/src/permissions.js";
@@ -494,6 +495,48 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     assert.deepEqual(alertRows.map((row) => row.type), ["dispute_opened", "refunded", "suspicious_event"], "one alert per distinct event; a replay adds nothing; an event from another account is flagged");
     assert.equal(told.length, 3, "the owner is told once per new alert, not for the replay");
     assert.equal((await pool.query("select count(*)::int as n from private.payment_ledger where booking_id=$1", [refundId])).rows[0].n, 3);
+    // Payment follow-up on the worker's sweep: invoice what the tutor has not, remind, and repair missed webhooks.
+    const lateLesson = async (hoursAgo: number) => {
+      const created = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,lesson_name,start_time,end_time,status,payment_status,amount_gbp_pence,completed_at)
+        values($1,$2,'Mathematics','AQA','Follow-up lesson',now()-interval '${hoursAgo + 1} hours',now()-interval '${hoursAgo} hours','completed','pending',4000,now()-interval '${hoursAgo} hours') returning id`, [student.id, tutor.id]);
+      cleanupIds.push(created.rows[0].id as string); return created.rows[0].id as string;
+    };
+    const forgotten = await lateLesson(60);
+    const callsBefore = invoiceCalls.length;
+    const sweepOne = await autoInvoice(restricted, fakeBilling);
+    assert.ok(sweepOne.sent >= 1, "a lesson the tutor did not invoice within 48 hours is invoiced by the platform");
+    assert.equal((await pool.query("select stripe_invoice_id, payment_status from public.bookings where id=$1", [forgotten])).rows[0].stripe_invoice_id, `in_${forgotten.slice(0, 8)}`);
+    const mine = invoiceCalls.slice(callsBefore).filter((call) => call.amountPence === 4000);
+    assert.deepEqual([mine[0].accountId, mine[0].feePence, mine[0].chargeAutomatically], ["acct_test1", 600, false], "a direct charge on the tutor's own account with the platform's 15% fee");
+    const callsAfter = invoiceCalls.length;
+    await autoInvoice(restricted, fakeBilling);
+    assert.equal(invoiceCalls.length, callsAfter, "a second sweep invoices nothing twice");
+    const stuck = await lateLesson(61);
+    const broken = { ...fakeBilling, sendInvoice: async () => { throw new Error("provider_down"); } };
+    assert.equal((await autoInvoice(restricted, broken)).failed >= 1, true);
+    assert.deepEqual((await pool.query("select attempts, last_error from private.invoice_attempts where booking_id=$1", [stuck])).rows[0], { attempts: 1, last_error: "provider_down" });
+    await autoInvoice(restricted, broken);
+    assert.equal((await pool.query("select attempts from private.invoice_attempts where booking_id=$1", [stuck])).rows[0].attempts, 1, "a failed lesson waits for its retry time instead of being hammered");
+    assert.equal((await pool.query("select stripe_invoice_id from public.bookings where id=$1", [stuck])).rows[0].stripe_invoice_id, null);
+    // Reminders: sent once, and only logged when the email was accepted.
+    const justDone = await lateLesson(2);
+    const mails: Array<{ to: string; subject: string }> = [];
+    await sendReminders(restricted, async (to, subject) => { mails.push({ to, subject }); return true; }, "https://app.test");
+    assert.equal(mails.filter((mail) => mail.to === student.email && /How was Follow-up lesson/.test(mail.subject)).length, 1, "the student is asked how the lesson went");
+    mails.length = 0;
+    await sendReminders(restricted, async (to, subject) => { mails.push({ to, subject }); return true; }, "https://app.test");
+    assert.equal(mails.filter((mail) => /How was Follow-up lesson/.test(mail.subject)).length, 0, "and is not asked twice");
+    // Reconciliation: Stripe is asked about invoices the app still shows as unpaid.
+    const lostPaid = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,payment_status,amount_gbp_pence,completed_at,stripe_invoice_id,invoice_sent_at)
+      values($1,$2,'Mathematics','AQA',now()-interval '3 days',now()-interval '3 days'+interval '1 hour','completed','pending',4000,now()-interval '3 days','in_recon_paid',now()-interval '2 days'),
+            ($1,$2,'Mathematics','AQA',now()-interval '4 days',now()-interval '4 days'+interval '1 hour','completed','pending',4000,now()-interval '4 days','in_recon_void',now()-interval '2 days') returning id, stripe_invoice_id`, [student.id, tutor.id]);
+    for (const row of lostPaid.rows) cleanupIds.push(row.id as string);
+    const fakeStripe = { invoices: { retrieve: async (id: string) => ({ status: id === "in_recon_paid" ? "paid" : id === "in_recon_void" ? "void" : "open" }) } };
+    const reconciled = await reconcileInvoices(restricted, fakeStripe as never);
+    assert.ok(reconciled.repaired >= 2);
+    assert.equal((await pool.query("select payment_status from public.bookings where stripe_invoice_id='in_recon_paid'")).rows[0].payment_status, "paid", "a payment whose webhook was lost is repaired from Stripe");
+    assert.equal((await pool.query("select count(*)::int as n from public.payment_alerts where type='invoice_voided' and invoice_id='in_recon_void'")).rows[0].n, 1, "an invoice voided in Stripe is raised to the owner");
+    void justDone;
     // The webhook can beat the request that records the invoice: the event waits and retries, it is not lost.
     const early = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
       values($1,$2,'Mathematics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',4000,now()-interval '3 days') returning id`, [student.id, tutor.id]);
