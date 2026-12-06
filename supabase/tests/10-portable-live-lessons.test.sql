@@ -6,8 +6,8 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('bbb10000-0000-4000-8000-000000000002','live-tutor@test.local','{"role":"tutor","full_name":"Tutor"}'),
  ('ccc10000-0000-4000-8000-000000000003','live-stranger@test.local','{"role":"student","full_name":"Stranger"}');
 insert into public.student_profiles(id) values('aaa10000-0000-4000-8000-000000000001') on conflict (id) do nothing;
-insert into public.bookings(id,student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence)
-values('eee10000-0000-4000-8000-000000000005','aaa10000-0000-4000-8000-000000000001','bbb10000-0000-4000-8000-000000000002','Mathematics','AQA',now(),now()+interval '1 hour',3500);
+insert into public.bookings(id,student_id,tutor_id,subject,exam_board,start_time,end_time,amount_gbp_pence,accepted_at,accepted_via)
+values('eee10000-0000-4000-8000-000000000005','aaa10000-0000-4000-8000-000000000001','bbb10000-0000-4000-8000-000000000002','Mathematics','AQA',now(),now()+interval '1 hour',3500,now(),'legacy');
 select ok(not has_function_privilege('anon','public.start_booking_lesson(uuid)','execute'),'anonymous cannot start a lesson');
 select ok(not has_function_privilege('anon','public.consent_booking_recording(uuid)','execute'),'anonymous cannot consent');
 select ok(not (select prosecdef from pg_proc where oid='public.start_booking_lesson(uuid)'::regprocedure),'start preserves RLS');

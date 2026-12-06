@@ -8,7 +8,7 @@ import type { PublicTutor, TutorCatalogue, LessonRequestResult, OwnTutorProfile,
 import type { ChatConversationSummary, ChatTranscript } from "../../../packages/contracts/src/chat.js";
 import type { StudentBilling, PayoutState, RedirectUrl } from "../../../packages/contracts/src/billing.js";
 import type { Thread, MessagePage, ThreadMessage } from "../../../packages/contracts/src/messaging.js";
-import type { ScheduledLessons, RequestInbox, RequestDetail } from "../../../packages/contracts/src/scheduling.js";
+import type { ScheduledLessons, RequestInbox, RequestDetail, UnconfirmedLesson } from "../../../packages/contracts/src/scheduling.js";
 
 const configured = import.meta.env.VITE_API_ORIGIN as string | undefined;
 if (configured && new URL(configured).origin !== configured) throw new Error("VITE_API_ORIGIN must be an origin without a trailing slash");
@@ -92,6 +92,8 @@ export const api = {
     return response.json() as Promise<{ avatarUrl: string }>;
   },
   removeAvailability: (id: string) => request(`/v1/tutor/availability/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  unconfirmedLessons: () => request<{ lessons: UnconfirmedLesson[] }>("/v1/student/bookings/unconfirmed"),
+  studentLesson: (id: string, kind: "accept" | "decline" | "cancel", series = false) => request<{ bookingIds: string[] }>(`/v1/student/bookings/${encodeURIComponent(id)}/${kind}`, { method: "POST", body: JSON.stringify({ series }) }),
   me: () => request<{ identity: Identity }>("/v1/auth/me"),
   signIn: (email: string, password: string) => request<{ identity: Identity }>("/v1/auth/sign-in", { method: "POST", body: JSON.stringify({ email, password }) }),
   signOut: () => request("/v1/auth/sign-out", { method: "POST", body: "{}" }),

@@ -30,6 +30,7 @@ export function DashboardHighlights({ sessions, role, requestCount = 0 }: {
       {upcoming ? <>
         <h3 className="mt-5 text-xl font-semibold">{lessonLabel(upcoming)}</h3>
         <p className="mt-1 text-sm text-muted-foreground">With {upcoming.counterpartName} · {lessonTime(upcoming)}</p>
+        {!upcoming.accepted_at && <p className="mt-1 text-sm font-medium text-brand-strong">{role === "student" ? "Needs your confirmation" : `Waiting for ${upcoming.counterpartName} to confirm`}</p>}
         <Link href={`/session/${upcoming.id}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-strong">Open lesson <ArrowRight className="size-4" /></Link>
       </> : <>
         <h3 className="mt-5 text-xl font-semibold">Nothing scheduled yet</h3>

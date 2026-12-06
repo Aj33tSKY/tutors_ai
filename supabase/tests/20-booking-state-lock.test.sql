@@ -11,7 +11,7 @@ insert into public.tutor_profiles(id,hourly_rate) values('bbb20000-0000-4000-800
 
 -- Fixtures are written as the owner. Each lesson sits in its own slot so the calendar never conflicts.
 insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gbp_pence,status,payment_status,started_at,is_trial,stripe_invoice_id) values
- ('c0000000-0000-4000-8000-000000000001','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()+interval '1 day',now()+interval '1 day 1 hour',3500,'scheduled','pending',null,false,null),
+ ('c0000000-0000-4000-8000-000000000001','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()-interval '5 minutes',now()+interval '55 minutes',3500,'scheduled','pending',null,false,null),
  ('c0000000-0000-4000-8000-000000000002','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()-interval '10 hours',now()-interval '9 hours',3500,'completed','pending',now()-interval '10 hours',false,null),
  ('c0000000-0000-4000-8000-000000000003','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()-interval '20 hours',now()-interval '19 hours',3500,'completed','paid',now()-interval '20 hours',false,null),
  ('c0000000-0000-4000-8000-000000000004','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()-interval '30 hours',now()-interval '29 hours',3500,'completed','pending',now()-interval '30 hours',false,'in_open'),
@@ -19,6 +19,9 @@ insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gb
  ('c0000000-0000-4000-8000-000000000006','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()-interval '50 hours',now()-interval '49 hours',0,'completed','paid',now()-interval '50 hours',true,null),
  ('c0000000-0000-4000-8000-000000000007','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()+interval '3 days',now()+interval '3 days 1 hour',3500,'cancelled','pending',null,false,null),
  ('c0000000-0000-4000-8000-000000000008','aaa20000-0000-4000-8000-000000000001','bbb20000-0000-4000-8000-000000000002',now()+interval '5 days',now()+interval '5 days 1 hour',3500,'scheduled','pending',null,false,null);
+
+-- The lesson the tutor will start is confirmed by the student and inside its start window.
+update public.bookings set accepted_at = now(), accepted_via = 'legacy' where id = 'c0000000-0000-4000-8000-000000000001';
 
 -- The student, writing straight to the table.
 set local role authenticated;

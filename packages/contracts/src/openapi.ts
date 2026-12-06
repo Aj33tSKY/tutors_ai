@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { notesInput } from "./reviews.js";
 import { availabilityInput, tutorApproval } from "./portal.js";
-import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput } from "./scheduling.js";
+import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput, studentLessonInput } from "./scheduling.js";
 import { lessonRequestInput, tutorProfileInput } from "./tutors.js";
 import { chatRequest } from "./chat.js";
 import { autoChargeInput } from "./billing.js";
@@ -28,6 +28,11 @@ export const openapi = {
     "/v1/student/chat": { post: { ...operation("Send one chat turn and stream the reply as UI message chunks", chatRequest), responses: { "200": { description: "text/event-stream of AI SDK UI message chunks" }, "404": { description: "Not the student's conversation" }, "429": { description: "Daily allowance spent" }, "503": { description: "Dependency unavailable" } } } },
     "/v1/student/chat/conversations": { get: operation("List the student's conversations"), post: operation("Start a conversation") },
     "/v1/student/chat/conversations/{id}": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], get: operation("Read the newest messages of a conversation"), delete: operation("Delete a conversation") },
+    "/v1/student/bookings/unconfirmed": { get: operation("Read upcoming lessons waiting for the student to confirm them") },
+    ...Object.fromEntries((["accept", "decline", "cancel"] as const).map((kind) => [`/v1/student/bookings/{id}/${kind}`, {
+      parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
+      post: operation(`Student ${kind === "accept" ? "confirms" : kind === "decline" ? "declines an unconfirmed" : "cancels (up to 24 hours before)"} lesson`, studentLessonInput),
+    }])),
     "/v1/student/billing": { get: operation("Read payment settings, the saved method and lessons awaiting payment") },
     "/v1/student/billing/setup": { post: operation("Start hosted payment-method setup and return its redirect URL") },
     "/v1/student/billing/portal": { post: operation("Open the hosted billing portal and return its redirect URL") },

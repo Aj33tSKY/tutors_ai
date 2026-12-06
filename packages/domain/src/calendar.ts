@@ -4,13 +4,14 @@ import { calendarRange } from "../../contracts/src/index";
 import type { CalendarSession, CalendarBooking } from "../../contracts/src/models.js";
 import { databaseResult, requireRole } from "./portal";
 import { AppError } from "./errors";
+import type { UnconfirmedLesson } from "../../contracts/src/scheduling.js";
 
 export async function calendarSessions(client: SupabaseClient, identity: Identity, from: string, to: string): Promise<CalendarSession[]> {
   requireRole(identity, ["student", "tutor"]);
   const input = calendarRange.parse({ from, to });
   const own = identity.profile.role === "student" ? "student_id" : "tutor_id";
   const other = own === "student_id" ? "tutor_id" : "student_id";
-  const rows = await client.from("bookings").select("id,student_id,tutor_id,subject,start_time,end_time,status,lesson_name,is_trial,stripe_invoice_id,amount_gbp_pence,started_at,recurrence_rule,recurrence_series_id")
+  const rows = await client.from("bookings").select("id,student_id,tutor_id,subject,start_time,end_time,status,lesson_name,is_trial,stripe_invoice_id,amount_gbp_pence,started_at,recurrence_rule,recurrence_series_id,accepted_at")
     .eq(own, identity.id).gte("start_time", input.from).lt("start_time", input.to).neq("status", "cancelled").order("start_time").returns<CalendarBooking[]>();
   databaseResult(rows.error);
   const ids = [...new Set((rows.data ?? []).map((row) => row[other]))];
@@ -18,6 +19,19 @@ export async function calendarSessions(client: SupabaseClient, identity: Identit
   databaseResult(people.error);
   const names = new Map((people.data ?? []).map((p) => [p.id, p.full_name as string]));
   return (rows.data ?? []).map((row) => ({ ...row, counterpartId: row[other], counterpartName: names.get(row[other]) ?? (own === "student_id" ? "Your tutor" : "Student") }));
+}
+/** Upcoming lessons waiting for this student to confirm them, soonest first (a tutor-proposed lesson cannot start until they do). */
+export async function unconfirmedLessons(client: SupabaseClient, identity: Identity): Promise<UnconfirmedLesson[]> {
+  const rows = await client.from("bookings").select("id,tutor_id,subject,lesson_name,start_time,end_time,amount_gbp_pence,recurrence_series_id")
+    .eq("student_id", identity.id).eq("status", "scheduled").is("accepted_at", null).gt("start_time", new Date().toISOString()).order("start_time").limit(60)
+    .returns<{ id: string; tutor_id: string; subject: string | null; lesson_name: string | null; start_time: string; end_time: string; amount_gbp_pence: number | null; recurrence_series_id: string | null }[]>();
+  databaseResult(rows.error);
+  const ids = [...new Set((rows.data ?? []).map((row) => row.tutor_id))];
+  const people = ids.length ? await client.from("profiles").select("id,full_name").in("id", ids) : { data: [], error: null };
+  databaseResult(people.error);
+  const names = new Map((people.data ?? []).map((p) => [p.id, p.full_name as string]));
+  return (rows.data ?? []).map((row) => ({ id: row.id, startTime: row.start_time, endTime: row.end_time, lessonName: row.lesson_name, subject: row.subject,
+    tutorName: names.get(row.tutor_id) ?? "Your tutor", amountPence: row.amount_gbp_pence ?? 0, seriesId: row.recurrence_series_id }));
 }
 export function schedulingError(error: { code?: string } | null) {
   if (!error) return;

@@ -19,7 +19,7 @@ import { liveProvider, type LiveProvider } from "./livekit-provider.js";
 import { sessionReview } from "../../../packages/domain/src/reviews.js";
 import { notesInput } from "../../../packages/contracts/src/reviews.js";
 import { recordingStore } from "../../../packages/jobs/src/recording-store.js";
-import { calendarSessions, schedulingError } from "../../../packages/domain/src/calendar.js";
+import { calendarSessions, schedulingError, unconfirmedLessons } from "../../../packages/domain/src/calendar.js";
 import { autoChargeInput } from "../../../packages/contracts/src/billing.js";
 import { studentBilling, startPaymentMethodSetup, openBillingPortal, setAutoCharge, payoutState, startPayoutOnboarding, openPayoutDashboard, sendLessonInvoice, type Billing } from "../../../packages/domain/src/billing.js";
 import { stripeBilling } from "../../../packages/data/src/stripe.js";
@@ -34,7 +34,7 @@ import { chatTurn, chatConversations, createChatConversation, chatTranscript, de
 import type { LanguageModel } from "ai";
 import { messagesQuery, MAX_ATTACHMENT_BYTES } from "../../../packages/contracts/src/messaging.js";
 import { conversationMessages, openThread, sendMessage } from "../../../packages/domain/src/messages.js";
-import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput, requestsQuery } from "../../../packages/contracts/src/scheduling.js";
+import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput, studentLessonInput, requestsQuery } from "../../../packages/contracts/src/scheduling.js";
 
 type Variables = { requestId: string; client: SupabaseClient; identity: Identity };
 type VerifiedStripeEvent = { id: string; type: string; data: { object: Record<string, unknown> } };
@@ -167,6 +167,8 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     if (booking.status !== "scheduled" || !booking.started_at) throw new AppError(409, "lesson_not_open", "This lesson is not open");
     const provider = live();
     if (!provider) throw new AppError(503, "video_unavailable", "Video is temporarily unavailable");
+    // A room token is only issued to a signed-in participant of an open lesson, so this is server-side evidence that they went to the lesson.
+    databaseResult((await c.get("client").rpc("record_lesson_join_v1", { p_booking_id: booking.id })).error);
     return c.json({ token: await provider.token({ bookingId: booking.id, identity: identity.id, name: identity.profile.full_name,
       role: booking.tutor_id === identity.id ? "tutor" : "student" }), serverUrl: provider.serverUrl, roomName: `booking-${booking.id}` });
   });
@@ -175,7 +177,7 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     if (booking.tutor_id !== c.get("identity").id) throw new AppError(403, "forbidden", "Only the tutor can start this lesson");
     const result = await c.get("client").rpc("start_booking_lesson", { p_booking_id: booking.id });
     databaseResult(result.error);
-    if (!result.data) throw new AppError(409, "lesson_not_open", "This lesson cannot be started");
+    if (!result.data) throw new AppError(409, "lesson_not_open", "This lesson cannot be started yet: it opens 15 minutes before its scheduled time, and the student must have confirmed it");
     return c.json({ success: true });
   });
   app.post("/v1/lessons/:id/consent", async (c) => {
@@ -390,6 +392,17 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     const result = await c.get("client").rpc("tutor_change_lesson_v1", { p_id: id, p_kind: kind, p_input: input });
     schedulingError(result.error);
     if (kind === "complete") await dependencies.onLessonCompleted?.().catch(() => console.error(JSON.stringify({ event: "lesson_completed_notify_failed" })));
+    return c.json(result.data);
+  });
+  // A student's own decisions about a lesson: confirm it (or the rest of its weekly series), decline one they have not confirmed, or cancel a confirmed one up
+  // to 24 hours before it starts. The database function checks everything; the API only routes and maps errors.
+  app.get("/v1/student/bookings/unconfirmed", async (c) => c.json({ lessons: await unconfirmedLessons(c.get("client"), c.get("identity")) }));
+  for (const kind of ["accept", "decline", "cancel"] as const) app.post(`/v1/student/bookings/:id/${kind}`, async (c) => {
+    requireRole(c.get("identity"), ["student"]);
+    const id = uuid.parse(c.req.param("id"));
+    const input = studentLessonInput.parse(await c.req.json().catch(() => ({})));
+    const result = await c.get("client").rpc("student_change_lesson_v1", { p_id: id, p_kind: kind, p_series: input.series });
+    schedulingError(result.error);
     return c.json(result.data);
   });
   app.use("/v1/requests/*", async (c, next) => {
