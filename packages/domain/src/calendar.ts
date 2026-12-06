@@ -11,7 +11,7 @@ export async function calendarSessions(client: SupabaseClient, identity: Identit
   const input = calendarRange.parse({ from, to });
   const own = identity.profile.role === "student" ? "student_id" : "tutor_id";
   const other = own === "student_id" ? "tutor_id" : "student_id";
-  const rows = await client.from("bookings").select("id,student_id,tutor_id,subject,start_time,end_time,status,lesson_name,is_trial,stripe_invoice_id,amount_gbp_pence,started_at,recurrence_rule,recurrence_series_id,accepted_at")
+  const rows = await client.from("bookings").select("id,student_id,tutor_id,subject,start_time,end_time,status,lesson_name,is_trial,stripe_invoice_id,amount_gbp_pence,started_at,recurrence_rule,recurrence_series_id,accepted_at,completed_at,student_confirmed_at")
     .eq(own, identity.id).gte("start_time", input.from).lt("start_time", input.to).neq("status", "cancelled").order("start_time").returns<CalendarBooking[]>();
   databaseResult(rows.error);
   const ids = [...new Set((rows.data ?? []).map((row) => row[other]))];
@@ -32,6 +32,15 @@ export async function unconfirmedLessons(client: SupabaseClient, identity: Ident
   const names = new Map((people.data ?? []).map((p) => [p.id, p.full_name as string]));
   return (rows.data ?? []).map((row) => ({ id: row.id, startTime: row.start_time, endTime: row.end_time, lessonName: row.lesson_name, subject: row.subject,
     tutorName: names.get(row.tutor_id) ?? "Your tutor", amountPence: row.amount_gbp_pence ?? 0, seriesId: row.recurrence_series_id }));
+}
+/** Maps the database's report and review errors to clear API errors (the messages are written for the person who sees them). */
+export function reportFailure(error: { code?: string; message?: string } | null) {
+  if (!error) return;
+  if (error.code === "P0002") throw new AppError(404, "not_found", "Lesson or report not found");
+  if (error.code === "42501") throw new AppError(403, "forbidden", "You cannot do that for this lesson");
+  if (error.code === "22023") throw new AppError(400, "invalid_report", error.message ?? "Check what you entered");
+  if (error.code === "P0001") throw new AppError(409, "report_conflict", error.message ?? "That cannot be done in the lesson's current state");
+  throw new AppError(503, "database_unavailable", "Could not save that; please try again");
 }
 export function schedulingError(error: { code?: string } | null) {
   if (!error) return;

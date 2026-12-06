@@ -96,6 +96,16 @@ Still to do:
 - Rename Supabase's email templates to the new brand.
 - A mailbox for receiving: Resend only sends. A free option is Cloudflare Email Routing forwarding `hello@hybridtutors.co.uk` to the founder's mailbox, which also gives the Privacy policy a contact address.
 
+### Report emails (problem reports sent to the owner)
+
+When a student or tutor presses **Report a problem**, the report is saved in the database (and shown in the admin dashboard under "Reports to review"), and the API also emails the owner through Resend. The email needs three settings on the Worker, all optional:
+
+- `RESEND_API_KEY` (a secret): a Resend API key allowed to send from the verified domain. Use a key limited to sending.
+- `ADMIN_REPORT_EMAIL`: the inbox that receives the reports.
+- `EMAIL_FROM`: the sender, on the verified domain, for example `Hybridtutors <noreply@hybridtutors.co.uk>` (the exact address must be one Resend accepts for that domain).
+
+Without all three the email is skipped and only the admin dashboard shows the report, so check the dashboard until they are set. The email names the people and the lesson and carries no email addresses or billing details. To test it after setting the values, file a report on a test lesson on staging and confirm the email arrives.
+
 ## 6. Surfaces outside the repo that still need the new name
 
 - **Google consent screen:** app name and logo (users see it when they click Sign in with Google).

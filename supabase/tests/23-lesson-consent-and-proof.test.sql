@@ -2,7 +2,7 @@
 -- free-trial and relationship rules.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 insert into auth.users(id,email,raw_user_meta_data) values
  ('aaa23000-0000-4000-8000-000000000001','proof-student@test.local','{"role":"student","full_name":"Student"}'),
@@ -63,6 +63,7 @@ update public.bookings set started_at = now() - interval '1 hour' where id = 'b2
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"bbb23000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select lives_ok($$select public.tutor_change_lesson_v1('b2300000-0000-4000-8000-000000000003','complete','{}')$$,'once both joined and it has run long enough, it completes');
+select ok((select completed_at is not null and student_confirmed_at is null from public.bookings where id='b2300000-0000-4000-8000-000000000003'),'completing records when it happened and starts the student''s review window');
 
 -- A lesson the student never attended can be cancelled even after it was started; one they attended cannot.
 select lives_ok($$select public.tutor_change_lesson_v1('b2300000-0000-4000-8000-000000000009','cancel','{}')$$,'a no-show lesson can be cancelled');

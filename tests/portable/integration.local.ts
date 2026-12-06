@@ -226,8 +226,8 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.equal((await post(tutorCookie, "/v1/tutor/payouts/dashboard")).status, 409, "dashboard needs a connected account");
   assert.equal((await post(tutorCookie, "/v1/tutor/payouts/onboarding")).status, 200);
   assert.equal((await pool.query("select stripe_account_id from public.tutor_profiles where id=$1", [tutor.id])).rows[0].stripe_account_id, "acct_test1");
-  const invoiced = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence)
-    values($1,$2,'Mathematics','AQA',now()-interval '2 hours',now()-interval '1 hour','completed',4000) returning id`, [student.id, tutor.id]);
+  const invoiced = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
+    values($1,$2,'Mathematics','AQA',now()-interval '2 hours',now()-interval '1 hour','completed',4000,now()-interval '3 days') returning id`, [student.id, tutor.id]);
   const invoicedId = invoiced.rows[0].id as string; cleanupIds.push(invoicedId);
   assert.equal((await post(cookie, `/v1/bookings/${invoicedId}/invoice`)).status, 403, "students cannot invoice");
   // Direct charges: the lesson is invoiced on the tutor's own Stripe account, never the platform's, so an account that cannot
@@ -241,13 +241,36 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.equal((await post(tutorCookie, `/v1/bookings/${invoicedId}/invoice`)).status, 409, "an invoice is sent once");
   assert.deepEqual(invoiceCalls.map((call) => [call.chargeAutomatically, call.accountId, call.customerId, call.amountPence, call.feePence]), [[false, "acct_test1", "cus_conn1", 4000, 600]]);
   // The student's customer on the tutor's account is made once and reused for the next lesson with the same tutor.
-  const second = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence)
-    values($1,$2,'Physics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',3000) returning id`, [student.id, tutor.id]);
+  const second = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
+    values($1,$2,'Physics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',3000,now()-interval '3 days') returning id`, [student.id, tutor.id]);
   cleanupIds.push(second.rows[0].id as string);
   assert.equal((await post(tutorCookie, `/v1/bookings/${second.rows[0].id}/invoice`)).status, 201);
   assert.deepEqual([connectedCustomers, invoiceCalls[1].customerId], [1, "cus_conn1"], "the second lesson reuses the connected customer");
   await pool.query("update public.bookings set payment_status='paid' where id=$1", [second.rows[0].id]); // keep the browser check below to one unpaid invoice
   assert.deepEqual((await pool.query("select account_id, customer_id from private.stripe_connected_customers where student_id=$1", [student.id])).rows, [{ account_id: "acct_test1", customer_id: "cus_conn1" }]);
+  // Review window and reports: a lesson that has only just completed cannot be invoiced; a student's report holds the invoice; an admin resolves it.
+  const fresh = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
+    values($1,$2,'Chemistry','AQA',now()-interval '2 hours',now()-interval '1 hour','completed',3500,now()-interval '1 hour') returning id`, [student.id, tutor.id]);
+  const freshId = fresh.rows[0].id as string; cleanupIds.push(freshId);
+  const early = await post(tutorCookie, `/v1/bookings/${freshId}/invoice`);
+  assert.equal(early.status, 409); assert.equal((await early.json()).error.code, "review_window", "a tutor cannot invoice inside the student's 24 hour review window");
+  const reportBody = (description: string) => ({ category: "not_delivered", description });
+  const postJson = (cookieValue: string, path: string, body: object) => app.request(path, { method: "POST", headers: { cookie: cookieValue, origin, "content-type": "application/json" }, body: JSON.stringify(body) });
+  assert.equal((await postJson(cookie, `/v1/lessons/${freshId}/report`, reportBody("too short"))).status, 400, "a description under 20 characters is refused");
+  assert.equal((await postJson(otherCookie, `/v1/lessons/${freshId}/report`, reportBody("A stranger reporting a lesson that is not theirs."))).status, 404, "a stranger cannot report someone else's lesson");
+  const reported = await postJson(cookie, `/v1/lessons/${freshId}/report`, reportBody("The tutor did not turn up to the lesson at all."));
+  assert.equal(reported.status, 201, await reported.clone().text()); assert.equal((await reported.json()).emailed, false, "no email provider is configured in tests, and the report is saved regardless");
+  assert.equal((await postJson(cookie, `/v1/lessons/${freshId}/report`, reportBody("Reporting the very same lesson a second time."))).status, 409, "one open report per person per lesson");
+  await pool.query("update public.bookings set student_confirmed_at=now() where id=$1", [freshId]); // the window no longer applies, but the open report still holds the invoice
+  const held = await post(tutorCookie, `/v1/bookings/${freshId}/invoice`);
+  assert.equal(held.status, 409); assert.equal((await held.json()).error.code, "lesson_reported", "an open report holds the invoice");
+  assert.equal((await app.request("/v1/admin/reports", { headers: { cookie: otherCookie } })).status, 403, "only an admin reads the reports queue");
+  const adminCookie = await signIn(administrator.email);
+  const reportQueue = await (await app.request("/v1/admin/reports", { headers: { cookie: adminCookie } })).json();
+  assert.equal(reportQueue.reports.length, 1); assert.equal(reportQueue.reports[0].category, "not_delivered"); assert.equal(reportQueue.reports[0].other_name, "tutor");
+  assert.equal((await postJson(adminCookie, `/v1/admin/reports/${reportQueue.reports[0].id}/resolve`, { status: "resolved" })).status, 400, "closing a report needs a note");
+  assert.equal((await postJson(adminCookie, `/v1/admin/reports/${reportQueue.reports[0].id}/resolve`, { status: "resolved", note: "Tutor was ill and messaged the student; lesson to be rebooked." })).status, 200);
+  await pool.query("update public.bookings set payment_status='paid' where id=$1", [freshId]);
   const recorded = await pool.query("select stripe_invoice_id, payment_status from public.bookings where id=$1", [invoicedId]);
   assert.deepEqual(recorded.rows[0], { stripe_invoice_id: `in_${invoicedId.slice(0, 8)}`, payment_status: "pending" });
   // Revision chat: a mock model stands in for the AI Gateway, so no model call or cost is possible here.
@@ -456,8 +479,8 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     assert.equal(await processProviderEvents(restricted, effects), 1);
     assert.equal((await pool.query("select payment_status from public.bookings where id=$1", [invoicedId])).rows[0].payment_status, "paid", "a late failure cannot undo payment");
     // The webhook can beat the request that records the invoice: the event waits and retries, it is not lost.
-    const early = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence)
-      values($1,$2,'Mathematics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',4000) returning id`, [student.id, tutor.id]);
+    const early = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
+      values($1,$2,'Mathematics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',4000,now()-interval '3 days') returning id`, [student.id, tutor.id]);
     const earlyId = early.rows[0].id as string; cleanupIds.push(earlyId);
     await hook(invoiceEvent("evt_early", "invoice.paid", "in_early", earlyId));
     assert.equal(await processProviderEvents(restricted, effects), 0, "unmatched invoice is not applied");

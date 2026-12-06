@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TutorProfileEditor } from "../../../src/components/dashboard/tutor-profile-editor.js";
 import { AvailabilityView } from "../../../src/components/dashboard/availability-view.js";
 import { ContactsList } from "../../../src/components/dashboard/contacts-list.js";
+import { AdminReports } from "../../../src/components/dashboard/admin-reports.js";
 import { AdminOverviewView } from "../../../src/components/dashboard/admin-overview.js";
 import { TutorReviewFields } from "../../../src/components/dashboard/tutor-review-fields.js";
 import { api, ApiFailure } from "./api.js";
@@ -56,13 +57,17 @@ export function ContactsPage({ role }: { role: "student" | "tutor" }) {
 export function AdminPage() {
   const client = useQueryClient();
   const data = useQuery({ queryKey: ["admin"], queryFn: api.admin });
+  const reports = useQuery({ queryKey: ["admin-reports"], queryFn: api.adminReports });
   if (data.error) return <Failure error={data.error}/>;
   if (!data.data) return <p role="status">Loading platform overview…</p>;
-  return <PortalFrame><AdminOverviewView {...data.data} renderReview={(id) => <TutorReviewFields tutorId={id} approveAction={async (_previous, form) => {
+  return <PortalFrame><div className="max-w-6xl space-y-8">{reports.data && <AdminReports reports={reports.data.reports} resolve={async (id, status, note) => {
+    try { await api.resolveReport(id, status, note); await client.invalidateQueries({ queryKey: ["admin-reports"] }); return {}; }
+    catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; }
+  }}/>}<AdminOverviewView {...data.data} renderReview={(id) => <TutorReviewFields tutorId={id} approveAction={async (_previous, form) => {
     try {
       await api.approveTutor(id, String(form.get("evidence_note")), form.get("confirmed") === "on");
       await client.invalidateQueries({ queryKey: ["admin"] });
       return { success: true };
     } catch (error) { return { error: error instanceof Error ? error.message : "Could not approve tutor" }; }
-  }}/>}/></PortalFrame>;
+  }}/>}/></div></PortalFrame>;
 }

@@ -34,6 +34,33 @@
       ]
     },
     {
+      "name": "RESEND_API_KEY",
+      "required": false,
+      "secret": true,
+      "purpose": "Resend API key used to email the owner when a lesson problem is reported. Optional: reports are saved and shown in the admin dashboard without it.",
+      "requiredIn": [
+        "api"
+      ]
+    },
+    {
+      "name": "ADMIN_REPORT_EMAIL",
+      "required": false,
+      "secret": false,
+      "purpose": "Address that receives new problem-report emails (the owner's inbox).",
+      "requiredIn": [
+        "api"
+      ]
+    },
+    {
+      "name": "EMAIL_FROM",
+      "required": false,
+      "secret": false,
+      "purpose": "Sender for report emails, on the domain verified in Resend, e.g. Hybridtutors <noreply@hybridtutors.co.uk>.",
+      "requiredIn": [
+        "api"
+      ]
+    },
+    {
       "name": "SUPABASE_AUTH_SECRET_KEY",
       "required": false,
       "secret": true,

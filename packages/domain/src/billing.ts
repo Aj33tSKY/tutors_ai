@@ -145,6 +145,11 @@ export async function sendLessonInvoice(client: SupabaseClient, identity: Identi
   if (booking.is_trial) throw new AppError(409, "trial_session", "This session was a free trial, so there is nothing to invoice.");
   if (booking.stripe_invoice_id) throw new AppError(409, "already_invoiced", "An invoice has already been sent for this session.");
   if (!booking.amount_gbp_pence) throw new AppError(409, "no_price", "This session has no price recorded, so it cannot be invoiced.");
+  // Before the payment provider is called: the student's 24 hour review window, and any open report about the lesson.
+  const blocker = await client.rpc("invoice_blocker_v1", { p_booking_id: booking.id });
+  databaseResult(blocker.error);
+  if (blocker.data === "reported") throw new AppError(409, "lesson_reported", "This lesson has an open report, so it cannot be invoiced until it has been reviewed.");
+  if (blocker.data === "review_window") throw new AppError(409, "review_window", "The student has 24 hours after a lesson to say it went well or to report a problem. You can invoice once that time has passed or the student confirms.");
   const [student, tutor] = await Promise.all([
     client.rpc("invoice_student_v1", { p_booking_id: booking.id }),
     client.from("tutor_profiles").select("stripe_account_id").eq("id", identity.id).maybeSingle(),
