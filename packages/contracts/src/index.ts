@@ -2,10 +2,12 @@ import { z } from "zod";
 import { plainLine } from "./text";
 
 export const uuid = z.uuid();
-export const credentials = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) });
+/** `captchaToken` is the Cloudflare Turnstile answer when the bot check is switched on; the API hands it to Supabase Auth, which verifies it. */
+const captchaToken = z.string().min(1).max(4096).optional();
+export const credentials = z.object({ email: z.email().max(254), password: z.string().min(1).max(256), captchaToken });
 export const signup = credentials.extend({ password: z.string().min(8).max(256), fullName: plainLine(150, 1), role: z.enum(["student", "tutor"]) });
 export const roleChoice = z.object({ role: z.enum(["student", "tutor"]) });
-export const resetRequest = z.object({ email: z.email().max(254) });
+export const resetRequest = z.object({ email: z.email().max(254), captchaToken });
 export const passwordUpdate = z.object({ password: z.string().min(8).max(256) });
 export const authCode = z.object({ code: z.string().min(1).max(4096) });
 export const renameBooking = z.object({ lessonName: plainLine(120) });

@@ -256,6 +256,13 @@
       ]
     },
     {
+      "name": "VITE_TURNSTILE_SITE_KEY",
+      "required": false,
+      "secret": false,
+      "purpose": "Public Cloudflare Turnstile site key built into the web app. When set, the sign-in, sign-up and password-reset forms show the bot check and send its answer to Supabase Auth (whose CAPTCHA setting must be on to match). Unset means the check is off.",
+      "requiredIn": []
+    },
+    {
       "name": "VITE_API_ORIGIN",
       "required": false,
       "secret": false,

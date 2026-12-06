@@ -141,6 +141,9 @@ jobs:
       PRODUCTION_SUPABASE_POOLER_HOST: ${{ vars.PRODUCTION_SUPABASE_POOLER_HOST }}
       STAGING_SITE_URL: ${{ vars.STAGING_SITE_URL }}
       PRODUCTION_SITE_URL: ${{ vars.PRODUCTION_SITE_URL }}
+      # Optional: the public Cloudflare Turnstile site key (a variable, not a secret). Unset means the bot check is off.
+      STAGING_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
+      PRODUCTION_TURNSTILE_SITE_KEY: ${{ vars.PRODUCTION_TURNSTILE_SITE_KEY }}
       STAGING_PRERENDER_API_ORIGIN: ${{ vars.STAGING_PRERENDER_API_ORIGIN }}
       PRODUCTION_PRERENDER_API_ORIGIN: ${{ vars.PRODUCTION_PRERENDER_API_ORIGIN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -166,6 +169,7 @@ jobs:
           owner="postgresql://postgres.${ref}:$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$pw")@${pooler}:5432/postgres"
           echo "::add-mask::$owner"
           prerender_var="${prefix}_PRERENDER_API_ORIGIN"
+          turnstile_var="${prefix}_TURNSTILE_SITE_KEY"
           {
             echo "SUPABASE_DB_PASSWORD=$pw"
             echo "SUPABASE_PROJECT_ID=$ref"
@@ -175,6 +179,7 @@ jobs:
             echo "PUBLIC_SUPABASE_URL=$(pick SUPABASE_URL)"
             echo "PUBLIC_SUPABASE_ANON_KEY=$(pick SUPABASE_ANON_KEY)"
             echo "PRERENDER_API_ORIGIN=${!prerender_var:-}"
+            echo "VITE_TURNSTILE_SITE_KEY=${!turnstile_var:-}"
           } >> "$GITHUB_ENV"
 
       - name: Link Supabase CLI to this environment

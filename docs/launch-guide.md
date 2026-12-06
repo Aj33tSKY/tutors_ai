@@ -168,3 +168,9 @@ The free Supabase plan has no backups, so `.github/workflows/backup-database.yml
 4. When to form a limited company.
 5. Set up the `hello@` forwarding (Cloudflare Email Routing).
 6. Enable Connect on the Stripe sandbox (then on live).
+
+## Bot check (Cloudflare Turnstile)
+
+The sign-in, sign-up and password-reset forms can run Cloudflare Turnstile. It is off until `VITE_TURNSTILE_SITE_KEY` is built in (set the repository variables `STAGING_TURNSTILE_SITE_KEY` / `PRODUCTION_TURNSTILE_SITE_KEY`). The API passes the answer to Supabase Auth as `captchaToken`.
+
+Rollout order matters: (1) create a Turnstile widget (secret key goes only into Supabase), (2) set the site-key variable and deploy, (3) only then turn on Supabase Authentication, Attack Protection, CAPTCHA with the secret. Reversing 2 and 3 makes every password sign-in fail. Google sign-in is not covered. If Turnstile is unreachable (blocker, outage) password sign-in fails; to roll back, switch CAPTCHA off in Supabase first.
