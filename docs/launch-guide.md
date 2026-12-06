@@ -107,6 +107,16 @@ When a student or tutor presses **Report a problem**, the report is saved in the
 
 Without all three the email is skipped and only the admin dashboard shows the report, so check the dashboard until they are set. The email names the people and the lesson and carries no email addresses or billing details. To test it after setting the values, file a report on a test lesson on staging and confirm the email arrives.
 
+### Payment follow-up (the worker's hourly sweep)
+
+Each hour the worker also follows up on payment, using the same Stripe key and (for emails) the same Resend settings:
+
+- **Automatic invoicing.** A completed paid lesson that the tutor has not invoiced 48 hours after it completed (24 hours of student review plus 24 hours for the tutor), with no open report, is invoiced by the platform on the tutor's own Stripe account (a direct charge with the 15% platform fee). A failure retries with growing delays (1, 2, 4 ... up to 24 hours, at most 8 times). It needs the tutor's Stripe account to be able to take payments; until it is, the tutor is emailed.
+- **Reminders by email** (needs `RESEND_API_KEY` and `EMAIL_FROM`; each is sent once per person and lesson, and only counted as sent when Resend accepts it): the student is asked how a lesson went and told they can report a problem; reminded 3 days after an invoice if it is unpaid; told at 7 days that it is overdue and their tutor cannot start a new lesson; and a tutor whose payouts are not set up is told that a finished lesson cannot be invoiced.
+- **Reconciliation.** Invoices the app still shows as unpaid are checked against Stripe on a 12 hour rotation (for 90 days after they were sent), so a lost webhook is repaired: a paid invoice marks the lesson paid, and a voided or written-off one raises a Payment alert.
+
+Without Stripe or the email settings the matching part simply does nothing (the sweep logs it). The numbers (24 hours, 48 hours, 3 and 7 days) are the single default policy and live in the database functions in `supabase/migrations/20261205180000_payment_gate.sql` and `20261205200000_payment_followup.sql`.
+
 ## 6. Surfaces outside the repo that still need the new name
 
 - **Google consent screen:** app name and logo (users see it when they click Sign in with Google).

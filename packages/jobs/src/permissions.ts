@@ -38,7 +38,10 @@ export async function grantJobRuntime(pool: Pool, role: string) {
       private.recording_activate(uuid,text), private.recording_fail(uuid), private.recording_begin_stop(uuid,text), private.screen_end(text),
       private.recording_tracked_screens(uuid), private.recording_egress_ended(text,boolean,timestamptz,timestamptz,text),
       private.recording_stale_starting(interval), private.recording_unsettled(interval),
-      private.record_lesson_presence(uuid,text,boolean), private.record_payment_event(text,text,text,text,integer) to ${quoted}`);
+      private.record_lesson_presence(uuid,text,boolean), private.record_payment_event(text,text,text,text,integer),
+      private.auto_invoice_candidates(integer), private.auto_invoice_claim_customer(uuid,text,text), private.auto_invoice_record(uuid,text,text),
+      private.auto_invoice_failed(uuid,text), private.reminder_candidates(integer), private.reminder_sent(text,uuid,uuid),
+      private.reconcile_candidates(integer), private.reconcile_checked(uuid) to ${quoted}`);
   // Long enough for any single job query; the slow parts of a job (Deepgram, the AI model) happen outside the database.
   await setRoleStatementTimeout(pool, quoted, "60s");
 }
