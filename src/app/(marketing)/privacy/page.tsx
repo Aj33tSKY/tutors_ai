@@ -22,13 +22,16 @@ const SECTIONS: LegalSection[] = [
       <><strong>Lesson recordings and notes:</strong> when a tutor starts a recorded lesson, the audio of the lesson and any screen the tutor shares. Cameras are never recorded. From the audio we create a written transcript and a summary of the lesson.</>,
       <><strong>Revision assistant:</strong> the questions you ask the revision assistant and its answers, which draw on your own lesson notes.</>,
       <><strong>Payments:</strong> we do not store card numbers. Our payment provider holds them; we keep a reference to your customer record, the card brand and last four digits, and the status of invoices. To take a payment for a lesson, your name, email and saved payment method are shared with your tutor’s own Stripe account, which is how the tutor is paid.</>,
+      <><strong>Lesson attendance:</strong> when a student and a tutor join and leave a lesson and for how long, which we use to confirm that a lesson took place before it can be invoiced.</>,
+      <><strong>Reports:</strong> if you report a problem with a lesson, what you tell us. It is seen by our team and kept with the lesson record, and is not shown to the other person.</>,
+      <><strong>Payment and change records:</strong> a record of invoices, payments, refunds and disputes reported to us by our payment provider, and a permanent record of changes to lessons, prices, payment states and accounts (who changed what, and when), including the network address a change came from.</>,
       <><strong>Technical data:</strong> sign-in sessions, your IP address and device information in security and server logs, used to keep the service running and secure.</>,
     ]}/></> },
   { id: "why", title: "Why we use it", body: <>
     <List items={[
       <><strong>To provide the service you asked for</strong> (contract): creating your account, matching you with tutors, running lessons, taking and settling payments, and keeping your lesson notes.</>,
       <><strong>With your consent:</strong> recording a lesson. The tutor must confirm everyone has agreed before recording starts. You can decline, and the lesson can go ahead unrecorded.</>,
-      <><strong>To keep the service safe and working</strong> (legitimate interests): preventing abuse, fixing faults, and reviewing tutors before they appear in search.</>,
+      <><strong>To keep the service safe and working</strong> (legitimate interests): preventing abuse and fraud, including keeping a record of changes to lessons and payments and the network address they came from, fixing faults, and reviewing tutors before they appear in search. We can pause an account while we look into a concern.</>,
       <><strong>To meet legal obligations</strong>, for example tax and safeguarding duties.</>,
     ]}/></> },
   { id: "who-else", title: "Who we share it with", body: <>
@@ -41,20 +44,20 @@ const SECTIONS: LegalSection[] = [
       <><strong>OpenAI</strong>, which writes lesson summaries and powers the revision assistant.</>,
       <><strong>Stripe</strong>, which takes payments and pays tutors.</>,
       <><strong>Google</strong>, if you choose to sign in with Google.</>,
-      <>An <strong>email delivery provider</strong>, which sends confirmation and password-reset emails.</>,
+      <>An <strong>email delivery provider</strong>, which sends confirmation and password-reset emails, reminders about lesson payments and reviews, and notifies us when a problem is reported.</>,
     ]}/>
-    <P>Within {LEGAL.product}, your tutor or student, and the administrators who run the service, can see the lesson information relevant to them. Other users cannot see your messages, recordings, transcripts or revision chats. We do not sell personal data and do not use it for advertising.</P></> },
+    <P>Within {LEGAL.product}, your tutor or student, and the administrators who run the service, can see the lesson information relevant to them. Your email address is not shown to the person you have lessons with, and messages stay inside the service; the only exception is the invoicing details shared with the tutor’s Stripe account, described above. Other users cannot see your messages, recordings, transcripts or revision chats. We do not sell personal data and do not use it for advertising.</P></> },
   { id: "abroad", title: "Transfers outside the UK", body: <>
     <P>Some providers above, such as Deepgram, OpenAI, Stripe and Google, may process data outside the UK. Where they do, we rely on the safeguards UK data protection law requires for international transfers.</P></> },
   { id: "keep", title: "How long we keep it", body: <>
     <List items={[
       <><strong>Lesson recordings</strong> (audio and screen shares) are deleted automatically 90 days after the lesson.</>,
       <><strong>Transcripts, summaries and lesson notes</strong> are kept so you can revisit past lessons, until you ask us to delete them or close your account.</>,
-      <><strong>Account and booking records</strong> are kept while your account is open, and for as long afterwards as the law requires us to keep financial records.</>,
+      <><strong>Account and booking records</strong> are kept while your account is open, and for as long afterwards as the law requires us to keep financial records. This includes payment records and the record of changes to lessons and payments, which are kept so that a payment dispute can be looked into later.</>,
       <><strong>Security logs</strong> are kept for a short period for troubleshooting and abuse prevention.</>,
     ]}/></> },
   { id: "young", title: "Young people", body: <>
-    <P>{LEGAL.product} is aimed at A-Level students, who are usually 16 to 18. You must be at least 13 to have an account. We apply the same protections to everyone and keep young people’s lesson recordings, transcripts and chats visible only to the people involved in them and to our administrators.</P></> },
+    <P>{LEGAL.product} is aimed at A-Level students, who are usually 16 to 18. You must be at least 13 to have an account. We would like a parent or guardian to set up the account and pay for a student under 18; a payment card is only needed to pay for lessons. We apply the same protections to everyone and keep young people’s lesson recordings, transcripts and chats visible only to the people involved in them and to our administrators.</P></> },
   { id: "rights", title: "Your rights", body: <>
     <P>You can ask us to access, correct or delete your personal data, to restrict or stop how we use it, or to give you a copy you can take elsewhere. Where we rely on your consent, you can withdraw it at any time. To use any of these rights, contact us at <Contact/>.</P>
     <P>If you are unhappy with how we have handled your data, you can complain to the Information Commissioner’s Office at ico.org.uk.</P></> },
