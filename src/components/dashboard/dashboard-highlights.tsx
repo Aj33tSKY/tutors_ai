@@ -13,6 +13,12 @@ function lessonTime(session: CalendarSession) {
   });
 }
 
+/** Completed paid lessons still un-invoiced 3 days on: past that a tutor cannot start or add lessons with that student (the on-platform payment rule). */
+export function lateInvoiceCount(sessions: CalendarSession[], now = Date.now()) {
+  return sessions.filter((session) => session.status === "completed" && !session.is_trial && !session.stripe_invoice_id && !!session.amount_gbp_pence
+    && now > Date.parse(session.completed_at ?? session.end_time) + 72 * 3_600_000).length;
+}
+
 export function DashboardHighlights({ sessions, role, requestCount = 0 }: {
   sessions: CalendarSession[];
   role: "student" | "tutor";
@@ -23,6 +29,7 @@ export function DashboardHighlights({ sessions, role, requestCount = 0 }: {
   const recent = sessions.filter((session) => session.status === "completed")
     .sort((a, b) => b.start_time.localeCompare(a.start_time))[0];
   const invoicesToSend = sessions.filter((session) => session.status === "completed" && !session.is_trial && !session.stripe_invoice_id).length;
+  const invoicesLate = lateInvoiceCount(sessions);
 
   return <section aria-label="Your next steps" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
@@ -54,7 +61,7 @@ export function DashboardHighlights({ sessions, role, requestCount = 0 }: {
     <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">{role === "student" ? <MessageCircle className="size-4" /> : <FileText className="size-4" />} {role === "student" ? "Keep learning" : "Payment follow-up"}</div>
       <h3 className="mt-5 text-xl font-semibold">{role === "student" ? "Revise between lessons" : invoicesToSend ? `${invoicesToSend} lesson${invoicesToSend === 1 ? "" : "s"} to invoice` : "No invoices to send"}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{role === "student" ? "Ask about material from your session transcripts." : "Completed paid lessons can be invoiced from their session details."}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{role === "student" ? "Ask about material from your session transcripts." : invoicesLate ? `${invoicesLate} past the 3 day limit: you cannot start or add lessons with those students until you invoice them.` : "Completed paid lessons can be invoiced from their session details, 24 hours after they end or when the student confirms."}</p>
       {role === "student" && <Link href="/dashboard/student/chat" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-strong">Open Revision AI <ArrowRight className="size-4" /></Link>}
     </div>
   </section>;

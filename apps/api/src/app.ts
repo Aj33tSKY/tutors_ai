@@ -179,6 +179,12 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     if (booking.tutor_id !== c.get("identity").id) throw new AppError(403, "forbidden", "Only the tutor can start this lesson");
     const result = await c.get("client").rpc("start_booking_lesson", { p_booking_id: booking.id });
     databaseResult(result.error);
+    if (!result.data) {
+      // The database says no without saying why; ask, so the tutor is told the real reason when it is the payment rule.
+      const gate = await c.get("client").rpc("payment_gate_v1", { p_booking_id: booking.id });
+      if (gate.data === "invoice_due") throw new AppError(409, "invoice_due", "Invoice your earlier lesson with this student first: a new lesson cannot start while an earlier one is still un-invoiced after 3 days.");
+      if (gate.data === "payment_overdue") throw new AppError(409, "payment_overdue", "This student has an invoice that is more than 7 days overdue, so a new lesson cannot start until it is paid.");
+    }
     if (!result.data) throw new AppError(409, "lesson_not_open", "This lesson cannot be started yet: it opens 15 minutes before its scheduled time, and the student must have confirmed it");
     return c.json({ success: true });
   });

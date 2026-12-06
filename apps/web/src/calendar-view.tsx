@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { SessionsView, SessionsOperationsProvider, type SessionsOperations } from "../../../src/components/dashboard/sessions-view.js";
 import { DashboardHighlights } from "../../../src/components/dashboard/dashboard-highlights.js";
 import { LessonRequestsView } from "../../../src/components/dashboard/lesson-requests-view.js";
+import { PaymentDueNotice } from "../../../src/components/dashboard/payment-due-notice.js";
 import { LessonCheckIn, lessonsToCheck } from "../../../src/components/dashboard/lesson-check-in.js";
 import { LessonsToConfirm } from "../../../src/components/dashboard/lessons-to-confirm.js";
 import { initialCalendarWindow } from "../../../packages/contracts/src/calendar-window.js";
@@ -20,6 +21,7 @@ export function CalendarView({ identity }: { identity: Identity }) {
   const calendar = useQuery({ queryKey: ["sessions", identity.id, range.from, range.to], queryFn: () => api.calendarSessions(range.from, range.to) });
   const contacts = useQuery({ queryKey: ["contacts", identity.id], queryFn: api.contacts, enabled: identity.profile.role === "tutor" });
   const unconfirmed = useQuery({ queryKey: ["unconfirmed", identity.id], queryFn: api.unconfirmedLessons, enabled: identity.profile.role === "student" });
+  const billing = useQuery({ queryKey: ["student-billing", identity.id], queryFn: api.studentBilling, enabled: identity.profile.role === "student" });
   const requests = useQuery({ queryKey: ["requests", identity.id, page], queryFn: () => api.requests(page), enabled: identity.profile.role === "tutor" });
   const operations = useMemo<SessionsOperations>(() => {
     async function run(operation: () => Promise<unknown>) {
@@ -58,7 +60,7 @@ export function CalendarView({ identity }: { identity: Identity }) {
     try { await api.studentLesson(id, kind, series); await Promise.all([client.invalidateQueries({ queryKey: ["unconfirmed"] }), client.invalidateQueries({ queryKey: ["sessions"] })]); return {}; }
     catch (error) { return { error: error instanceof Error ? error.message : "Could not save your choice" }; }
   };
-  return <div className="space-y-6">{!tutor && unconfirmed.data && <LessonsToConfirm lessons={unconfirmed.data.lessons} decide={decide}/>}{!tutor && <LessonCheckIn lessons={lessonsToCheck(calendar.data.sessions)}
+  return <div className="space-y-6">{!tutor && billing.data && <PaymentDueNotice unpaid={billing.data.unpaid}/>}{!tutor && unconfirmed.data && <LessonsToConfirm lessons={unconfirmed.data.lessons} decide={decide}/>}{!tutor && <LessonCheckIn lessons={lessonsToCheck(calendar.data.sessions)}
       confirm={async (id) => { try { await api.confirmDelivery(id); await client.invalidateQueries({ queryKey: ["sessions"] }); return {}; } catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; } }}
       report={(id) => async (input) => { try { await api.reportProblem(id, input); await client.invalidateQueries({ queryKey: ["sessions"] }); return {}; } catch (error) { return { error: error instanceof Error ? error.message : "Could not send your report" }; } }}/>}<DashboardHighlights sessions={calendar.data.sessions} role={tutor ? "tutor" : "student"} requestCount={requests.data?.total ?? 0}/>
     {requestError && <p role="alert">{requestError}</p>}
