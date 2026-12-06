@@ -22,4 +22,4 @@ export type BookingSummary = {
 };
 
 export type BookingDetail = { booking: BookingSummary; counterpartName: string; canRename: boolean };
-export type Identity = { id: string; email: string; profile: { id: string; full_name: string; role: "student" | "tutor" | "admin"; role_confirmed?: boolean } };
+export type Identity = { id: string; email: string; profile: { id: string; full_name: string; role: "student" | "tutor" | "admin"; role_confirmed?: boolean; /** Set when the owner has paused this account (the reason is not shown). */ suspended_at?: string | null } };

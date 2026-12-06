@@ -20,6 +20,7 @@ import { sessionReview } from "../../../packages/domain/src/reviews.js";
 import { notesInput } from "../../../packages/contracts/src/reviews.js";
 import { recordingStore } from "../../../packages/jobs/src/recording-store.js";
 import { sendAdminReportEmail } from "./notify.js";
+import { suspensionInput, type AdminUser } from "../../../packages/contracts/src/admin-users.js";
 import { resolveAlertInput, type PaymentAlert, type EventBacklog } from "../../../packages/contracts/src/payment-alerts.js";
 import { reportInput, resolveReportInput, type AdminReport, type ReportReceipt } from "../../../packages/contracts/src/reports.js";
 import { calendarSessions, schedulingError, unconfirmedLessons, reportFailure } from "../../../packages/domain/src/calendar.js";
@@ -183,6 +184,7 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     if (!result.data) {
       // The database says no without saying why; ask, so the tutor is told the real reason when it is the payment rule.
       const gate = await c.get("client").rpc("payment_gate_v1", { p_booking_id: booking.id });
+      if (gate.data === "suspended") throw new AppError(403, "account_suspended", "One of the accounts in this lesson is paused, so it cannot be started. Please contact us.");
       if (gate.data === "invoice_due") throw new AppError(409, "invoice_due", "Invoice your earlier lesson with this student first: a new lesson cannot start while an earlier one is still un-invoiced after 3 days.");
       if (gate.data === "payment_overdue") throw new AppError(409, "payment_overdue", "This student has an invoice that is more than 7 days overdue, so a new lesson cannot start until it is paid.");
     }
@@ -311,6 +313,19 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     const result = await c.get("client").rpc("admin_reports_v1", { p_include_closed: c.req.query("closed") === "1" });
     databaseResult(result.error);
     return c.json({ reports: (result.data ?? []) as AdminReport[] });
+  });
+  // Find people and pause or resume an account. The owner's notes on why stay in the database and the audit trail; the person is told only that it is paused.
+  app.get("/v1/admin/users", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const result = await c.get("client").rpc("admin_find_users_v1", { p_query: c.req.query("q") ?? "" });
+    databaseResult(result.error);
+    return c.json({ users: (result.data ?? []) as AdminUser[] });
+  });
+  app.post("/v1/admin/users/:id/suspension", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const input = suspensionInput.parse(await c.req.json());
+    reportFailure((await c.get("client").rpc("admin_set_suspension_v1", { p_user: uuid.parse(c.req.param("id")), p_suspend: input.suspend, p_reason: input.reason ?? null })).error);
+    return c.json({ success: true });
   });
   app.get("/v1/admin/payment-alerts", async (c) => {
     requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);

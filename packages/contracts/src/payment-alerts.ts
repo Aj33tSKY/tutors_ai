@@ -11,6 +11,7 @@ export const PAYMENT_ALERT_LABELS: Record<string, string> = {
   invoice_voided: "Invoice cancelled (voided) in Stripe",
   invoice_uncollectible: "Invoice written off as uncollectible",
   suspicious_event: "Event from an unexpected Stripe account",
+  unexpected_charge: "A charge on a tutor's Stripe account that is not a Hybridtutors lesson",
 };
 export const paymentAlertLabel = (type: string) => PAYMENT_ALERT_LABELS[type] ?? type;
 

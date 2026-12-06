@@ -28,7 +28,7 @@ export function AdminPaymentAlerts({ alerts, backlog, resolve }: { alerts: Payme
       {alerts.length === 0 ? <p className="text-sm text-muted-foreground">No open payment alerts.</p> : alerts.map((alert) => <article key={alert.id} className="space-y-2 border-b border-border pb-5 last:border-b-0 last:pb-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-medium">{paymentAlertLabel(alert.type)}{alert.amount_pence ? ` · ${pounds(alert.amount_pence)}` : ""}</p>
-          {alert.type === "suspicious_event" || alert.type === "dispute_opened" || alert.type === "dispute_lost" ? <Badge variant="destructive">Needs attention</Badge> : <Badge variant="secondary">New</Badge>}
+          {alert.type === "suspicious_event" || alert.type === "unexpected_charge" || alert.type === "dispute_opened" || alert.type === "dispute_lost" ? <Badge variant="destructive">Needs attention</Badge> : <Badge variant="secondary">New</Badge>}
         </div>
         <p className="text-sm text-muted-foreground">{alert.booking_id
           ? `${alert.lesson_name || "Lesson"} on ${alert.start_time ? when(alert.start_time) : "?"} · tutor ${alert.tutor_name ?? "?"} · student ${alert.student_name ?? "?"} · now ${alert.payment_status ?? "?"}`
