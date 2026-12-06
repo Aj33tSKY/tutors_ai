@@ -58,8 +58,8 @@ export async function studentBilling(client: SupabaseClient, identity: Identity,
   requireRole(identity, ["student"]);
   const [profile, unpaid] = await Promise.all([
     client.from("my_profile").select("stripe_customer_id,auto_charge_enabled").maybeSingle(),
-    client.from("bookings").select("id,start_time,amount_gbp_pence,stripe_invoice_url,payment_status,lesson_name").eq("student_id", identity.id)
-      .eq("payment_status", "pending").not("stripe_invoice_url", "is", null).order("start_time", { ascending: false }).limit(100).returns<UnpaidLesson[]>(),
+    client.from("bookings").select("id,start_time,amount_gbp_pence,stripe_invoice_url,payment_status,lesson_name,invoice_sent_at").eq("student_id", identity.id)
+      .in("payment_status", ["pending", "failed"]).not("stripe_invoice_url", "is", null).order("start_time", { ascending: false }).limit(100).returns<UnpaidLesson[]>(),
   ]);
   databaseResult(profile.error); databaseResult(unpaid.error);
   const customerId = profile.data?.stripe_customer_id as string | null | undefined;
