@@ -87,14 +87,14 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     return c.json({ status: error ? "degraded" : "ok", commit: config.commit }, error ? 503 : 200);
   });
   app.post("/v1/auth/sign-in", async (c) => {
-    const input = credentials.parse(await c.req.json());
-    const { error } = await c.get("client").auth.signInWithPassword(input);
+    const { captchaToken, ...input } = credentials.parse(await c.req.json());
+    const { error } = await c.get("client").auth.signInWithPassword({ ...input, options: { captchaToken } });
     if (error) throw new AppError(401, "invalid_credentials", "Email or password is incorrect");
     return c.json({ identity: await (dependencies.identify ?? identify)(c.get("client")) });
   });
   app.post("/v1/auth/sign-up", async (c) => {
     const input = signup.parse(await c.req.json());
-    const { error } = await c.get("client").auth.signUp({ email: input.email, password: input.password, options: { emailRedirectTo: `${config.webOrigin}/auth/confirm`, data: { full_name: input.fullName, role: input.role } } });
+    const { error } = await c.get("client").auth.signUp({ email: input.email, password: input.password, options: { emailRedirectTo: `${config.webOrigin}/auth/confirm`, captchaToken: input.captchaToken, data: { full_name: input.fullName, role: input.role } } });
     if (error) throw new AppError(400, "signup_failed", "Could not create this account");
     return c.json({ message: "Check your email to confirm your account" }, 202);
   });
@@ -126,8 +126,8 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     return c.json({ success: true });
   });
   app.post("/v1/auth/reset-password", async (c) => {
-    const { email } = resetRequest.parse(await c.req.json());
-    const { error } = await c.get("client").auth.resetPasswordForEmail(email, { redirectTo: `${config.webOrigin}/auth/confirm?recovery=1` });
+    const { email, captchaToken } = resetRequest.parse(await c.req.json());
+    const { error } = await c.get("client").auth.resetPasswordForEmail(email, { redirectTo: `${config.webOrigin}/auth/confirm?recovery=1`, captchaToken });
     if (error) throw new AppError(503, "email_unavailable", "Could not send a reset link; please try again later");
     return c.json({ message: "If an account exists, check your email for a reset link" }, 202);
   });

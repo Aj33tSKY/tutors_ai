@@ -1,4 +1,5 @@
 import { ANALYTICS_ENABLED } from "@/lib/web-analytics";
+import { TURNSTILE_ENABLED } from "@/lib/turnstile-config";
 import { Contact, LEGAL, LegalDocument, List, P, type LegalSection } from "@/components/marketing/legal-document";
 
 const COOKIES = [
@@ -8,6 +9,8 @@ const COOKIES = [
   { name: "theme", purpose: "Remembers whether you chose the light or dark theme. Set only if you change it.", type: "Browser storage (ours)", duration: "Until you clear it" },
   { name: "dashboard-sidebar-collapsed", purpose: "Remembers whether you collapsed the menu in your dashboard.", type: "Browser storage (ours)", duration: "Until you clear it" },
 ];
+
+const TURNSTILE_ROW = { name: "cf.turnstile.u (kept by challenges.cloudflare.com)", purpose: "Part of the security check on the sign-in, sign-up and password-reset forms, which tells a person from an automated program. It is kept by Cloudflare, not by us.", type: "Browser storage (Cloudflare)", duration: "Until you clear it" };
 
 const SECTIONS: LegalSection[] = [
   { id: "who", title: "Who we are", body: <>
@@ -67,11 +70,12 @@ const SECTIONS: LegalSection[] = [
       <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
         <thead className="bg-muted/50 text-xs tracking-[0.06em] text-muted-foreground uppercase"><tr><th className="px-4 py-3 font-medium">What</th><th className="px-4 py-3 font-medium">What it is for</th><th className="px-4 py-3 font-medium">Type</th><th className="px-4 py-3 font-medium">How long</th></tr></thead>
         <tbody className="divide-y divide-hairline align-top text-muted-foreground">
-          {COOKIES.map((row) => <tr key={row.name}><td className="px-4 py-3 font-medium text-foreground">{row.name}</td><td className="px-4 py-3">{row.purpose}</td><td className="px-4 py-3">{row.type}</td><td className="px-4 py-3">{row.duration}</td></tr>)}
+          {[...COOKIES, ...(TURNSTILE_ENABLED ? [TURNSTILE_ROW] : [])].map((row) => <tr key={row.name}><td className="px-4 py-3 font-medium text-foreground">{row.name}</td><td className="px-4 py-3">{row.purpose}</td><td className="px-4 py-3">{row.type}</td><td className="px-4 py-3">{row.duration}</td></tr>)}
         </tbody>
       </table>
     </div>
     <P>None of these is set for a visitor who only browses the public pages. When you add a card or pay an invoice you are taken to Stripe’s own pages, which set their own cookies under Stripe’s policy.</P>
+    {TURNSTILE_ENABLED && <P><strong>Security check.</strong> The sign-in, sign-up and password-reset forms run Cloudflare Turnstile to keep out automated sign-ups and password guessing. Your browser loads it from Cloudflare, which processes technical information such as your IP address to decide whether you are a person. It is not used on pages you only browse. Our basis is our legitimate interest in keeping accounts, and the young people who use them, safe.</P>}
     {ANALYTICS_ENABLED && <P><strong>Visitor statistics.</strong> We count visits with Cloudflare Web Analytics. It sets no cookies and uses no browser storage, and it does not follow you from one visit or site to another. We see which pages are viewed, which site sent the visitor, the visitor’s country and how quickly pages load, but not who you are. We do not measure visitors whose browser sends “Do Not Track” or Global Privacy Control. Our basis is our legitimate interest in understanding and improving the service; Cloudflare acts for us as a processor.</P>}
     <P>You can clear or block these in your browser settings. Blocking the sign-in cookies means you will not be able to stay signed in.</P></> },
   { id: "changes", title: "Changes to this policy", body: <>

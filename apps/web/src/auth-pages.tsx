@@ -6,6 +6,7 @@ import { HandGraduation as GraduationCap, HandUser as UserRound } from "../../..
 import { Button } from "../../../src/components/ui/button.js";
 import { api } from "./api.js";
 import { hasSignedInHint } from "../../../src/lib/auth-hint.js";
+import { turnstileEnabled, useTurnstile } from "./turnstile.js";
 import { Alert, AuthShell, Divider, Field, GoogleButton, LegalNote, PasswordField, RoleChoice } from "./auth-ui.js";
 
 export { GoogleButton };
@@ -20,6 +21,7 @@ export function SignInPage() {
   const client = useQueryClient();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const turnstile = useTurnstile();
   // Only same-site paths are honoured, so a crafted link cannot send a signed-in user elsewhere.
   const next = search.get("next"); const destination = next && /^\/(?![/\\])/.test(next) ? next : "/dashboard";
   // Already signed in (by the local hint, so no request): go straight on. A stale hint costs one bounce: the dashboard's 401 clears it and returns here.
@@ -31,14 +33,16 @@ export function SignInPage() {
     <form className="space-y-4" onSubmit={async (event) => {
       event.preventDefault(); setPending(true); setError("");
       const form = new FormData(event.currentTarget);
-      try { const result = await api.signIn(String(form.get("email")), String(form.get("password"))); client.clear(); client.setQueryData(["identity"], result); navigate(destination); }
-      catch (cause) { setError(messageOf(cause, "Could not sign in")); } finally { setPending(false); }
+      try { const result = await api.signIn(String(form.get("email")), String(form.get("password")), turnstile.token ?? undefined); client.clear(); client.setQueryData(["identity"], result); navigate(destination); }
+      catch (cause) { setError(messageOf(cause, "Could not sign in")); turnstile.reset(); } finally { setPending(false); }
     }}>
       <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required/>
       <PasswordField name="password" autoComplete="current-password" placeholder="Your password" required
         action={<Link to="/forgot-password" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot password?</Link>}/>
+      {turnstile.element}
+      {turnstile.failed && <Alert tone="error">We could not run the security check. Check your connection, turn off any blocker for this site, and try again.</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
-      <Button className={submitClass} disabled={pending}>{pending ? <><Loader2 className="size-4 animate-spin" aria-hidden="true"/>Signing in…</> : "Sign in"}</Button>
+      <Button className={submitClass} disabled={pending || (turnstileEnabled && !turnstile.token)}>{pending ? <><Loader2 className="size-4 animate-spin" aria-hidden="true"/>Signing in…</> : "Sign in"}</Button>
     </form>
     <LegalNote/>
   </AuthShell>;
@@ -57,6 +61,8 @@ export function AccountForm({ mode }: { mode: Mode }) {
   const [sentTo, setSentTo] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const turnstile = useTurnstile();
+  const checked = mode !== "password";   // the new-password step after a reset link is already behind a verified email link
   const text = copy[mode];
   // Only the sign-up page turns signed-in visitors away: the reset flow signs people in on purpose before asking for a new password.
   if (mode === "signup" && hasSignedInHint()) return <Navigate to="/dashboard" replace/>;
@@ -71,16 +77,18 @@ export function AccountForm({ mode }: { mode: Mode }) {
       event.preventDefault(); setPending(true); setError(""); setMessage("");
       const form = new FormData(event.currentTarget);
       try {
-        if (mode === "signup") { const email = String(form.get("email")); setSentTo(email); setMessage((await api.signUp(email, String(form.get("password")), String(form.get("name")), String(form.get("role")))).message); }
-        if (mode === "reset") { setSentTo(String(form.get("email"))); setMessage((await api.resetPassword(String(form.get("email")))).message); }
+        if (mode === "signup") { const email = String(form.get("email")); setSentTo(email); setMessage((await api.signUp(email, String(form.get("password")), String(form.get("name")), String(form.get("role")), turnstile.token ?? undefined)).message); }
+        if (mode === "reset") { setSentTo(String(form.get("email"))); setMessage((await api.resetPassword(String(form.get("email")), turnstile.token ?? undefined)).message); }
         if (mode === "password") { await api.updatePassword(String(form.get("password"))); navigate("/dashboard", { replace: true }); }
-      } catch (cause) { setError(messageOf(cause)); } finally { setPending(false); }
+      } catch (cause) { setError(messageOf(cause)); turnstile.reset(); } finally { setPending(false); }
     }}>
       {mode === "signup" && <><Field label="Full name" name="name" autoComplete="name" placeholder="Alex Morgan" required maxLength={150}/><RoleChoice/></>}
       {mode !== "password" && <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required/>}
       {mode !== "reset" && <PasswordField label={mode === "password" ? "New password" : "Password"} name="password" autoComplete="new-password" minLength={8} maxLength={256} required hint="At least 8 characters"/>}
+      {checked && turnstile.element}
+      {checked && turnstile.failed && <Alert tone="error">We could not run the security check. Check your connection, turn off any blocker for this site, and try again.</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
-      <Button className={submitClass} disabled={pending}>{pending ? <><Loader2 className="size-4 animate-spin" aria-hidden="true"/>{text.pending}</> : text.submit}</Button>
+      <Button className={submitClass} disabled={pending || (checked && turnstileEnabled && !turnstile.token)}>{pending ? <><Loader2 className="size-4 animate-spin" aria-hidden="true"/>{text.pending}</> : text.submit}</Button>
     </form>
     {mode === "signup" && <LegalNote/>}
   </AuthShell>;
