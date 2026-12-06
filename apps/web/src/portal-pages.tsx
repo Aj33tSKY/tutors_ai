@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TutorProfileEditor } from "../../../src/components/dashboard/tutor-profile-editor.js";
 import { AvailabilityView } from "../../../src/components/dashboard/availability-view.js";
 import { ContactsList } from "../../../src/components/dashboard/contacts-list.js";
+import { AdminPaymentAlerts } from "../../../src/components/dashboard/admin-payment-alerts.js";
 import { AdminReports } from "../../../src/components/dashboard/admin-reports.js";
 import { AdminOverviewView } from "../../../src/components/dashboard/admin-overview.js";
 import { TutorReviewFields } from "../../../src/components/dashboard/tutor-review-fields.js";
@@ -58,9 +59,13 @@ export function AdminPage() {
   const client = useQueryClient();
   const data = useQuery({ queryKey: ["admin"], queryFn: api.admin });
   const reports = useQuery({ queryKey: ["admin-reports"], queryFn: api.adminReports });
+  const alerts = useQuery({ queryKey: ["admin-payment-alerts"], queryFn: api.adminPaymentAlerts });
   if (data.error) return <Failure error={data.error}/>;
   if (!data.data) return <p role="status">Loading platform overview…</p>;
-  return <PortalFrame><div className="max-w-6xl space-y-8">{reports.data && <AdminReports reports={reports.data.reports} resolve={async (id, status, note) => {
+  return <PortalFrame><div className="max-w-6xl space-y-8">{alerts.data && <AdminPaymentAlerts alerts={alerts.data.alerts} backlog={alerts.data.backlog} resolve={async (id, note) => {
+    try { await api.resolvePaymentAlert(id, note); await client.invalidateQueries({ queryKey: ["admin-payment-alerts"] }); return {}; }
+    catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; }
+  }}/>}{reports.data && <AdminReports reports={reports.data.reports} resolve={async (id, status, note) => {
     try { await api.resolveReport(id, status, note); await client.invalidateQueries({ queryKey: ["admin-reports"] }); return {}; }
     catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; }
   }}/>}<AdminOverviewView {...data.data} renderReview={(id) => <TutorReviewFields tutorId={id} approveAction={async (_previous, form) => {

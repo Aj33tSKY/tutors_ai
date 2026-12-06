@@ -9,9 +9,13 @@ export const normalizedEvent = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("screen_ended"), trackSid: z.string().min(1) }).strict(),
   z.object({ kind: z.literal("egress_ended"), egressId: z.string().min(1), ok: z.boolean(), startedAt: z.string().optional(), endedAt: z.string(), filename: z.string().optional() }).strict(),
   z.object({ kind: z.literal("setup_completed"), customerId: z.string().min(1), setupIntentId: z.string().min(1) }).strict(),
+  // Refunds, disputes, voids and write-offs. Only identifiers and an amount: the booking is found from the invoice (or, for a dispute, the charge's invoice).
+  z.object({ kind: z.literal("payment_alert"), type: z.enum(["refunded", "partially_refunded", "dispute_opened", "dispute_won", "dispute_lost", "invoice_voided", "invoice_uncollectible"]),
+    stripeObjectId: z.string().min(1), accountId: z.string().min(1).optional(), invoiceId: z.string().min(1).optional(), chargeId: z.string().min(1).optional(),
+    amountPence: z.number().int().nonnegative().optional() }).strict(),
 ]);
 export type NormalizedEvent = z.infer<typeof normalizedEvent>;
-type StripeLike = { type: string; data: { object: Record<string, unknown> } };
+type StripeLike = { type: string; account?: string; data: { object: Record<string, unknown> } };
 const idOf = (value: unknown) => typeof value === "string" ? value : (value && typeof value === "object" && typeof (value as { id?: unknown }).id === "string" ? (value as { id: string }).id : null);
 
 /** Returns null for events this application does not act on, so they are acknowledged without being stored. */
@@ -21,6 +25,23 @@ export function normalizeStripeEvent(event: StripeLike): NormalizedEvent | null 
     const customerId = idOf(object.customer); const setupIntentId = idOf(object.setup_intent);
     // Saving a method finishes here, not on the success page: closing the tab after authorising still counts.
     return object.mode === "setup" && customerId && setupIntentId ? { kind: "setup_completed", customerId, setupIntentId } : null;
+  }
+  const account = typeof event.account === "string" && event.account ? event.account : undefined;
+  const num = (value: unknown) => typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+  if (event.type === "charge.refunded") {
+    const objectId = idOf(object.id); const invoiceId = idOf(object.invoice); const refunded = num(object.amount_refunded); const total = num(object.amount);
+    if (!objectId || refunded === undefined || !refunded) return null;
+    return { kind: "payment_alert", type: total !== undefined && refunded >= total ? "refunded" : "partially_refunded", stripeObjectId: objectId, accountId: account, invoiceId: invoiceId ?? undefined, chargeId: objectId, amountPence: refunded };
+  }
+  if (event.type === "charge.dispute.created" || event.type === "charge.dispute.closed") {
+    const objectId = idOf(object.id); const chargeId = idOf(object.charge);
+    const type = event.type === "charge.dispute.created" ? "dispute_opened" : object.status === "won" ? "dispute_won" : object.status === "lost" ? "dispute_lost" : null;
+    if (!objectId || !type) return null;
+    return { kind: "payment_alert", type, stripeObjectId: objectId, accountId: account, chargeId: chargeId ?? undefined, amountPence: num(object.amount) };
+  }
+  if (event.type === "invoice.voided" || event.type === "invoice.marked_uncollectible") {
+    const invoiceId = idOf(object.id);
+    return invoiceId ? { kind: "payment_alert", type: event.type === "invoice.voided" ? "invoice_voided" : "invoice_uncollectible", stripeObjectId: invoiceId, accountId: account, invoiceId, amountPence: num(object.amount_due) } : null;
   }
   const status = ({ "invoice.paid": "paid", "invoice.payment_failed": "failed",
     // Off-session 3-D Secure cannot finish without the student; Stripe emails the link, so the lesson must not look collected.
@@ -35,6 +56,10 @@ export interface EventEffects {
   setDefaultPaymentMethod(customerId: string, setupIntentId: string): Promise<void>;
   /** Present on a worker with LiveKit credentials; recording events wait (and retry) without it. */
   recording?(event: NormalizedEvent, attempts: number): Promise<void>;
+  /** The invoice a charge belongs to (a dispute names only the charge). Present on a worker with Stripe credentials. */
+  chargeInvoice?(accountId: string, chargeId: string): Promise<string | null>;
+  /** Tells the platform owner about a new payment alert (email). Optional: the alert is always saved and shown in the admin dashboard. */
+  notifyOwner?(subject: string, text: string): Promise<void>;
   /** Asks the host to process events again after this many seconds, so a retry does not wait for the next sweep. Optional: the sweep is the fallback. */
   retryIn?(seconds: number): Promise<void>;
 }
@@ -47,6 +72,14 @@ export class Abandon extends Error { constructor(readonly code = "abandoned") { 
 
 /** Applies one claimed event. Throwing leaves it leased for a backed-off retry. */
 export async function applyProviderEvent(pool: Pool, event: NormalizedEvent, effects: EventEffects, attempts = 1) {
+  if (event.kind === "payment_alert") {
+    let invoiceId = event.invoiceId ?? null;
+    if (!invoiceId && event.chargeId && event.accountId && effects.chargeInvoice) invoiceId = await effects.chargeInvoice(event.accountId, event.chargeId);
+    const { rows } = await pool.query("select private.record_payment_event($1,$2,$3,$4,$5) as outcome", [event.type, event.stripeObjectId, event.accountId ?? null, invoiceId, event.amountPence ?? null]);
+    if (rows[0]?.outcome === "applied") await effects.notifyOwner?.(`Payment alert: ${event.type.replaceAll("_", " ")}`,
+      `Stripe reported: ${event.type.replaceAll("_", " ")}${event.amountPence ? ` (£${(event.amountPence / 100).toFixed(2)})` : ""}.\n\nReview it in the admin dashboard under "Payment alerts".`).catch(() => undefined);
+    return;
+  }
   if (event.kind !== "setup_completed" && event.kind !== "invoice_status") {
     if (!effects.recording) throw new Error("recording_unconfigured");
     await effects.recording(event, attempts); return;
