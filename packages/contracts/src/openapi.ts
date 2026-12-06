@@ -2,6 +2,7 @@ import { z } from "zod";
 import { notesInput } from "./reviews.js";
 import { availabilityInput, tutorApproval } from "./portal.js";
 import { reportInput, resolveReportInput } from "./reports.js";
+import { resolveAlertInput } from "./payment-alerts.js";
 import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput, studentLessonInput } from "./scheduling.js";
 import { lessonRequestInput, tutorProfileInput } from "./tutors.js";
 import { chatRequest } from "./chat.js";
@@ -68,6 +69,8 @@ export const openapi = {
     "/v1/lessons/{id}/report": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: { ...operation("Either participant reports a problem with their lesson (category and a 20 to 2000 character description); holds the lesson's invoice and notifies the owner", reportInput), responses: { "201": result, "400": { description: "Invalid report" }, "409": { description: "Too many reports, or an open report already exists" } } } },
     "/v1/lessons/{id}/confirm-delivery": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: operation("Student confirms a completed lesson went as agreed, so the tutor can invoice without waiting out the review window") },
     "/v1/admin/reports": { get: { ...operation("Admin: the reports queue (open and being reviewed; ?closed=1 includes closed)"), parameters: [{ name: "closed", in: "query", schema: { type: "string", enum: ["1"] } }] } },
+    "/v1/admin/payment-alerts": { get: { ...operation("Admin: Stripe refunds, disputes, voids and write-offs (open by default; ?closed=1 includes resolved) and any events the worker could not apply"), parameters: [{ name: "closed", in: "query", schema: { type: "string", enum: ["1"] } }] } },
+    "/v1/admin/payment-alerts/{id}/resolve": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: operation("Admin resolves a payment alert with a note saying what was done", resolveAlertInput) },
     "/v1/admin/reports/{id}/resolve": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: operation("Admin marks a report as being reviewed, resolved or dismissed (a note is required to close it)", resolveReportInput) },
     "/v1/lessons/{id}/consent": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], post: operation("Tutor records consent using caller-scoped RLS") },
     "/v1/lessons/{id}/presence": { parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], get: operation("Student checks tutor presence in their open lesson") },

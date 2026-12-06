@@ -20,6 +20,7 @@ import { sessionReview } from "../../../packages/domain/src/reviews.js";
 import { notesInput } from "../../../packages/contracts/src/reviews.js";
 import { recordingStore } from "../../../packages/jobs/src/recording-store.js";
 import { sendAdminReportEmail } from "./notify.js";
+import { resolveAlertInput, type PaymentAlert, type EventBacklog } from "../../../packages/contracts/src/payment-alerts.js";
 import { reportInput, resolveReportInput, type AdminReport, type ReportReceipt } from "../../../packages/contracts/src/reports.js";
 import { calendarSessions, schedulingError, unconfirmedLessons, reportFailure } from "../../../packages/domain/src/calendar.js";
 import { autoChargeInput } from "../../../packages/contracts/src/billing.js";
@@ -39,7 +40,7 @@ import { conversationMessages, openThread, sendMessage } from "../../../packages
 import { scheduleInput, requestScheduleInput, rescheduleInput, cancelInput, studentLessonInput, requestsQuery } from "../../../packages/contracts/src/scheduling.js";
 
 type Variables = { requestId: string; client: SupabaseClient; identity: Identity };
-type VerifiedStripeEvent = { id: string; type: string; data: { object: Record<string, unknown> } };
+type VerifiedStripeEvent = { id: string; type: string; account?: string; data: { object: Record<string, unknown> } };
 type StripeEventVerifier = (rawBody: string, signature: string) => VerifiedStripeEvent | Promise<VerifiedStripeEvent>;
 type Dependencies = {
   /** Called after a provider event is newly stored, so a host can process it at once. Failure here never fails the webhook:
@@ -310,6 +311,18 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     const result = await c.get("client").rpc("admin_reports_v1", { p_include_closed: c.req.query("closed") === "1" });
     databaseResult(result.error);
     return c.json({ reports: (result.data ?? []) as AdminReport[] });
+  });
+  app.get("/v1/admin/payment-alerts", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const [alerts, backlog] = await Promise.all([c.get("client").rpc("admin_payment_alerts_v1", { p_include_closed: c.req.query("closed") === "1" }), c.get("client").rpc("admin_event_backlog_v1")]);
+    databaseResult(alerts.error); databaseResult(backlog.error);
+    return c.json({ alerts: (alerts.data ?? []) as PaymentAlert[], backlog: ((backlog.data ?? []) as EventBacklog[]).filter((row) => Number(row.dead) > 0 || Number(row.pending) > 0) });
+  });
+  app.post("/v1/admin/payment-alerts/:id/resolve", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const input = resolveAlertInput.parse(await c.req.json());
+    reportFailure((await c.get("client").rpc("admin_resolve_payment_alert_v1", { p_id: uuid.parse(c.req.param("id")), p_note: input.note })).error);
+    return c.json({ success: true });
   });
   app.post("/v1/admin/reports/:id/resolve", async (c) => {
     requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);

@@ -478,6 +478,22 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     await hook(invoiceEvent("evt_b", "invoice.payment_failed", paidInvoice));
     assert.equal(await processProviderEvents(restricted, effects), 1);
     assert.equal((await pool.query("select payment_status from public.bookings where id=$1", [invoicedId])).rows[0].payment_status, "paid", "a late failure cannot undo payment");
+    // Refunds, disputes and write-offs: applied once through the signed webhook, shown to the owner, and a full refund marks the lesson refunded.
+    const refundBooking = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,payment_status,amount_gbp_pence,completed_at,stripe_invoice_id,invoice_sent_at)
+      values($1,$2,'Mathematics','AQA',now()-interval '9 days',now()-interval '9 days'+interval '1 hour','completed','paid',4000,now()-interval '8 days','in_refund1',now()-interval '7 days') returning id`, [student.id, tutor.id]);
+    const refundId = refundBooking.rows[0].id as string; cleanupIds.push(refundId);
+    const told: string[] = [];
+    const money = { ...effects, notifyOwner: async (subject: string) => { told.push(subject); }, chargeInvoice: async (account: string, charge: string) => (account === "acct_test1" && charge === "ch_dispute1" ? "in_refund1" : null) };
+    await hook({ id: "evt_refund_a", type: "charge.refunded", account: "acct_test1", data: { object: { id: "ch_refund1", invoice: "in_refund1", amount: 4000, amount_refunded: 4000 } } });
+    await hook({ id: "evt_refund_b", type: "charge.refunded", account: "acct_test1", data: { object: { id: "ch_refund1", invoice: "in_refund1", amount: 4000, amount_refunded: 4000 } } });
+    await hook({ id: "evt_dispute", type: "charge.dispute.created", account: "acct_test1", data: { object: { id: "dp_1", charge: "ch_dispute1", amount: 4000, status: "needs_response" } } });
+    await hook({ id: "evt_forged_account", type: "invoice.voided", account: "acct_someone_else", data: { object: { id: "in_refund1", amount_due: 4000 } } });
+    assert.equal(await processProviderEvents(restricted, money), 4);
+    assert.equal((await pool.query("select payment_status from public.bookings where id=$1", [refundId])).rows[0].payment_status, "refunded", "a full refund marks the lesson refunded");
+    const alertRows = (await pool.query("select type, booking_id from public.payment_alerts where booking_id=$1 or booking_id is null order by type", [refundId])).rows;
+    assert.deepEqual(alertRows.map((row) => row.type), ["dispute_opened", "refunded", "suspicious_event"], "one alert per distinct event; a replay adds nothing; an event from another account is flagged");
+    assert.equal(told.length, 3, "the owner is told once per new alert, not for the replay");
+    assert.equal((await pool.query("select count(*)::int as n from private.payment_ledger where booking_id=$1", [refundId])).rows[0].n, 3);
     // The webhook can beat the request that records the invoice: the event waits and retries, it is not lost.
     const early = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,start_time,end_time,status,amount_gbp_pence,completed_at)
       values($1,$2,'Mathematics','AQA',now()-interval '4 hours',now()-interval '3 hours','completed',4000,now()-interval '3 days') returning id`, [student.id, tutor.id]);

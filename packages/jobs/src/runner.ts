@@ -8,6 +8,7 @@ import { processProviderEvents, type EventEffects } from "./provider-events.js";
 import { handleRecordingEvent, reconcileRecordings, RUNNING_CHECK_SECONDS, type EgressControl } from "./recording-control.js";
 import { pruneRecordings, transcribeRecording, type RecordingStore } from "./lesson-work.js";
 import { summarizeLesson } from "./summarization.js";
+import { ownerEmailFromEnv, sendOwnerEmail } from "../../data/src/email.js";
 
 export const jobMessage = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("events") }).strict(),
@@ -42,6 +43,18 @@ export function eventEffects(pool: Pool, clients: Pick<JobClients, "stripe" | "e
     recording: clients.egress ? (event, attempts) => handleRecordingEvent(pool, clients.egress!, event, attempts,
       clients.schedule ? { reconcileIn: (seconds) => clients.schedule!({ kind: "reconcile" }, seconds) } : undefined) : undefined,
     retryIn: clients.schedule ? (seconds) => clients.schedule!({ kind: "events" }, seconds) : undefined,
+    // A dispute names only the charge: ask Stripe, on the tutor's own account, which invoice it was for.
+    chargeInvoice: clients.stripe ? async (accountId, chargeId) => {
+      const stripe = clients.stripe!;
+      const charge = await stripe.charges.retrieve(chargeId, {}, { stripeAccount: accountId });
+      const intent = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+      // Current Stripe API versions no longer put the invoice on the charge: it is found through the invoice's payments.
+      if (!intent) return null;
+      const payments = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: intent }, limit: 1 }, { stripeAccount: accountId });
+      const invoice = payments.data[0]?.invoice;
+      return typeof invoice === "string" ? invoice : invoice?.id ?? null;
+    } : undefined,
+    notifyOwner: async (subject, text) => { const owner = ownerEmailFromEnv(); if (owner) await sendOwnerEmail(owner, subject, text); },
     async setDefaultPaymentMethod(customerId, setupIntentId) {
       if (!clients.stripe) throw new Error("stripe_unconfigured");
       const intent = await clients.stripe.setupIntents.retrieve(setupIntentId);
