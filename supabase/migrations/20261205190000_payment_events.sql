@@ -42,6 +42,8 @@ create table public.payment_alerts (
 alter table public.payment_alerts enable row level security;
 revoke all on public.payment_alerts from public, anon, authenticated;
 create index payment_alerts_open_idx on public.payment_alerts (created_at desc) where status = 'open';
+-- Rows are read only through the admin functions below (no table privilege is granted); the policy states who the rows belong to.
+create policy "admins read payment alerts" on public.payment_alerts for select to authenticated using ((select private.app_current_role()) = 'admin'::public.user_role);
 
 -- Applies one normalized Stripe event. Returns 'applied' the first time, 'duplicate' on a replay. Called by the worker only.
 create function private.record_payment_event(p_type text, p_object text, p_account text, p_invoice text, p_amount integer) returns text
