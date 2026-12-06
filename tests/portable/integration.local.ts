@@ -214,6 +214,10 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.equal((await billingApp.request("/v1/student/billing", { headers: { cookie: tutorCookie } })).status, 403, "tutors have no student billing");
   const setups = await Promise.all([post(cookie, "/v1/student/billing/setup"), post(cookie, "/v1/student/billing/setup")]);
   for (const response of setups) { assert.equal(response.status, 200, await response.clone().text()); assert.equal((await response.json()).url, "https://checkout.example/setup"); }
+  // Saving a card is limited to three attempts a day per person, so a bot cannot use it to test stolen card numbers.
+  assert.equal((await post(cookie, "/v1/student/billing/setup")).status, 200, "a third attempt is allowed");
+  const fourthSetup = await post(cookie, "/v1/student/billing/setup");
+  assert.equal(fourthSetup.status, 429); assert.equal((await fourthSetup.json()).error.code, "too_many_setups", "the fourth is refused");
   const storedCustomer = await pool.query("select stripe_customer_id from public.profiles where id=$1", [student.id]);
   assert.match(storedCustomer.rows[0].stripe_customer_id, /^cus_test\d+$/, "the first customer written wins");
   assert.equal((await post(cookie, "/v1/student/billing/auto-charge", { enabled: true }, "PUT")).status, 409, "no automatic payment without a saved method");
@@ -356,6 +360,20 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
   assert.equal((await (await publicGet("/v1/public/tutors?subject=Physics")).json()).total, 0, "filters apply");
   assert.equal((await (await publicGet("/v1/public/tutors?maxPrice=999&day=nonsense")).json()).total, 1, "invalid filters are ignored, not errors");
   assert.equal((await publicGet(`/v1/public/tutors/${tutor.id}`)).status, 200);
+  // Pausing an account: only an admin can, the tutor leaves public search, and the paused person is told.
+  const modCookie = await signIn(administrator.email);
+  const studentNow = await signIn(student.email);
+  const pause = (id: string, suspend: boolean, byCookie = modCookie) => app.request(`/v1/admin/users/${id}/suspension`, { method: "POST", headers: { cookie: byCookie, origin, "content-type": "application/json" }, body: JSON.stringify({ suspend, ...(suspend ? { reason: "Testing the pause" } : {}) }) });
+  assert.equal((await app.request(`/v1/admin/users?q=${encodeURIComponent(tutor.email)}`, { headers: { cookie: studentNow } })).status, 403, "students cannot search people");
+  const found = await (await app.request(`/v1/admin/users?q=${encodeURIComponent(tutor.email)}`, { headers: { cookie: modCookie } })).json();
+  assert.equal(found.users.length, 1); assert.equal(found.users[0].id, tutor.id);
+  assert.equal((await pause(tutor.id, true, studentNow)).status, 403, "students cannot pause anyone");
+  assert.equal((await pause(tutor.id, true)).status, 200);
+  assert.equal((await publicGet(`/v1/public/tutors/${tutor.id}`)).status, 404, "a paused tutor leaves public search");
+  assert.equal((await pause(student.id, true)).status, 200);
+  assert.ok((await (await app.request("/v1/auth/me", { headers: { cookie: studentNow } })).json()).identity.profile.suspended_at, "a paused person is told their account is paused");
+  assert.equal((await pause(student.id, false)).status, 200); assert.equal((await pause(tutor.id, false)).status, 200);
+  assert.equal((await publicGet(`/v1/public/tutors/${tutor.id}`)).status, 200, "resuming restores them");
   const slotsResponse = await publicGet(`/v1/public/tutors/${tutor.id}/slots`);
   assert.match(slotsResponse.headers.get("cache-control")!, /no-store/, "open times are never cached");
   const slotsBody = await slotsResponse.json(); assert.equal(slotsResponse.status, 200, JSON.stringify(slotsBody));
@@ -495,6 +513,12 @@ test("portable authentication, UI, RLS and durable lesson processing", async (t)
     assert.deepEqual(alertRows.map((row) => row.type), ["dispute_opened", "refunded", "suspicious_event"], "one alert per distinct event; a replay adds nothing; an event from another account is flagged");
     assert.equal(told.length, 3, "the owner is told once per new alert, not for the replay");
     assert.equal((await pool.query("select count(*)::int as n from private.payment_ledger where booking_id=$1", [refundId])).rows[0].n, 3);
+    // A charge on the tutor's account for one of our students: expected when it is a Hybridtutors invoice, an alert when it is not.
+    await hook({ id: "evt_charge_ours", type: "charge.succeeded", account: "acct_test1", data: { object: { id: "ch_dispute1", customer: "cus_conn1", amount: 4000 } } });
+    await hook({ id: "evt_charge_direct", type: "charge.succeeded", account: "acct_test1", data: { object: { id: "ch_direct1", customer: "cus_conn1", amount: 9900 } } });
+    await hook({ id: "evt_charge_stranger", type: "charge.succeeded", account: "acct_test1", data: { object: { id: "ch_stranger1", customer: "cus_not_ours", amount: 1000 } } });
+    assert.equal(await processProviderEvents(restricted, money), 3);
+    assert.deepEqual((await pool.query("select stripe_object_id from public.payment_alerts where type='unexpected_charge'")).rows.map((row) => row.stripe_object_id), ["ch_direct1"], "only a charge that is not a lesson invoice, on one of our students' customers, is raised");
     // Payment follow-up on the worker's sweep: invoice what the tutor has not, remind, and repair missed webhooks.
     const lateLesson = async (hoursAgo: number) => {
       const created = await pool.query(`insert into public.bookings(student_id,tutor_id,subject,exam_board,lesson_name,start_time,end_time,status,payment_status,amount_gbp_pence,completed_at)

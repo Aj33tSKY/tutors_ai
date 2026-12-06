@@ -28,6 +28,8 @@ export function DashboardLayout() {
   };
   return <div className="dashboard-paper flex min-h-screen">
     <DashboardPaperFlag/><DashboardSidebar role={profile.role} fullName={profile.full_name} email={email} signOut={signOut}/>
-    <div className="flex min-w-0 flex-1 flex-col"><DashboardTopbar role={profile.role}/><main className="flex-1 bg-background p-5 md:p-8"><Outlet/></main></div>
+    <div className="flex min-w-0 flex-1 flex-col"><DashboardTopbar role={profile.role}/><main className="flex-1 bg-background p-5 md:p-8">
+      {profile.suspended_at && <div role="alert" className="mb-6 rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><p className="font-semibold">Your account is paused</p><p className="mt-1 text-muted-foreground">While it is paused you can still sign in and see your lessons and messages, but new lessons cannot be requested, scheduled or started. Please contact us at hello@hybridtutors.co.uk and we will explain and help.</p></div>}
+      <Outlet/></main></div>
   </div>;
 }

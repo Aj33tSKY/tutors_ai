@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TutorProfileEditor } from "../../../src/components/dashboard/tutor-profile-editor.js";
 import { AvailabilityView } from "../../../src/components/dashboard/availability-view.js";
 import { ContactsList } from "../../../src/components/dashboard/contacts-list.js";
+import { AdminUsers } from "../../../src/components/dashboard/admin-users.js";
 import { AdminPaymentAlerts } from "../../../src/components/dashboard/admin-payment-alerts.js";
 import { AdminReports } from "../../../src/components/dashboard/admin-reports.js";
 import { AdminOverviewView } from "../../../src/components/dashboard/admin-overview.js";
@@ -65,7 +66,8 @@ export function AdminPage() {
   return <PortalFrame><div className="max-w-6xl space-y-8">{alerts.data && <AdminPaymentAlerts alerts={alerts.data.alerts} backlog={alerts.data.backlog} resolve={async (id, note) => {
     try { await api.resolvePaymentAlert(id, note); await client.invalidateQueries({ queryKey: ["admin-payment-alerts"] }); return {}; }
     catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; }
-  }}/>}{reports.data && <AdminReports reports={reports.data.reports} resolve={async (id, status, note) => {
+  }}/>}<AdminUsers find={async (q) => { try { return { users: (await api.adminUsers(q)).users }; } catch (error) { return { error: error instanceof Error ? error.message : "Could not search" }; } }}
+    setSuspension={async (id, suspend, reason) => { try { await api.setSuspension(id, suspend, reason); return {}; } catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; } }}/>{reports.data && <AdminReports reports={reports.data.reports} resolve={async (id, status, note) => {
     try { await api.resolveReport(id, status, note); await client.invalidateQueries({ queryKey: ["admin-reports"] }); return {}; }
     catch (error) { return { error: error instanceof Error ? error.message : "Could not save that" }; }
   }}/>}<AdminOverviewView {...data.data} renderReview={(id) => <TutorReviewFields tutorId={id} approveAction={async (_previous, form) => {

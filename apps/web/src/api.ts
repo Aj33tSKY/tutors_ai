@@ -9,6 +9,7 @@ import type { ChatConversationSummary, ChatTranscript } from "../../../packages/
 import type { StudentBilling, PayoutState, RedirectUrl } from "../../../packages/contracts/src/billing.js";
 import type { Thread, MessagePage, ThreadMessage } from "../../../packages/contracts/src/messaging.js";
 import type { AdminReport } from "../../../packages/contracts/src/reports.js";
+import type { AdminUser } from "../../../packages/contracts/src/admin-users.js";
 import type { PaymentAlert, EventBacklog } from "../../../packages/contracts/src/payment-alerts.js";
 import type { ScheduledLessons, RequestInbox, RequestDetail, UnconfirmedLesson } from "../../../packages/contracts/src/scheduling.js";
 
@@ -98,6 +99,8 @@ export const api = {
   studentLesson: (id: string, kind: "accept" | "decline" | "cancel", series = false) => request<{ bookingIds: string[] }>(`/v1/student/bookings/${encodeURIComponent(id)}/${kind}`, { method: "POST", body: JSON.stringify({ series }) }),
   reportProblem: (bookingId: string, input: { category: string; description: string }) => request<{ id: string; status: string; emailed: boolean }>(`/v1/lessons/${encodeURIComponent(bookingId)}/report`, { method: "POST", body: JSON.stringify(input) }),
   confirmDelivery: (bookingId: string) => request<{ success: boolean }>(`/v1/lessons/${encodeURIComponent(bookingId)}/confirm-delivery`, { method: "POST", body: "{}" }),
+  adminUsers: (q: string) => request<{ users: AdminUser[] }>(`/v1/admin/users?q=${encodeURIComponent(q)}`),
+  setSuspension: (id: string, suspend: boolean, reason: string) => request<{ success: boolean }>(`/v1/admin/users/${encodeURIComponent(id)}/suspension`, { method: "POST", body: JSON.stringify({ suspend, ...(reason.trim() ? { reason: reason.trim() } : {}) }) }),
   adminPaymentAlerts: () => request<{ alerts: PaymentAlert[]; backlog: EventBacklog[] }>("/v1/admin/payment-alerts"),
   resolvePaymentAlert: (id: string, note: string) => request<{ success: boolean }>(`/v1/admin/payment-alerts/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ note: note.trim() }) }),
   adminReports: () => request<{ reports: AdminReport[] }>("/v1/admin/reports"),
