@@ -26,8 +26,8 @@ update the status column as phases merge.
 | 4 | Student accepts each lesson and its price; delivery proof (both joined, within the window) before a lesson can complete; price = rate x duration; rate bounds in the database | F-02, F-11, F-12, F-15, F-20, F-21 | merged (#132) |
 | 5 | Review window and report button (email to the owner); the platform creates the invoice from verified delivery; next lesson blocked until the last is paid | F-02, F-06, F-08 | merged (#133, #134) |
 | 6 | Stripe events for refunds, disputes, voids; payments ledger; follow-up emails, a nightly reconciliation job and a dead-letter alert | F-04, F-06, F-10, F-16, F-24 | merged (#135, #136) |
-| 7 | Hardened direct-charge setup (sandbox tests, Express evaluation, Radar), suspension flag, admin payment views | F-03, F-13, F-14, F-23 | in review: pause accounts, unexpected-charge alerts, card-setup limit, Stripe analysis (docs/stripe-hardening.md); Express decision awaits a sandbox probe |
-| 8 | Policy text (refunds, cancellation, no-shows, parent payer, fee on introductions), minors, solicitor and accountant review | F-09, F-22 | owner and professionals |
+| 7 | Hardened direct-charge setup (sandbox tests, Express evaluation, Radar), suspension flag, admin payment views | F-03, F-13, F-14, F-23 | merged (#137): pause accounts, unexpected-charge alerts, card-setup limit, Stripe analysis (docs/stripe-hardening.md); Express decision awaits a sandbox probe |
+| 8 | Policy text (refunds, cancellation, no-shows, parent payer, fee on introductions), minors, solicitor and accountant review | F-09, F-22 | text written (terms and privacy updated, `docs/policy-review-checklist.md`); a solicitor and accountant still need to read it |
 
 Things only the owner or a professional can settle: terms and privacy wording, consumer cancellation rights, contracts with minors, who bears chargeback
 losses, and whether the sole-trader structure is acceptable for taking real students' money.
