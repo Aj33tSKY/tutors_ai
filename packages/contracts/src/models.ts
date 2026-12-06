@@ -70,6 +70,9 @@ export interface Booking {
   last_joined_at?: string | null;
   /** When the student confirmed this lesson; null means it is waiting for them. */
   accepted_at?: string | null;
+  completed_at?: string | null;
+  /** When the student said the lesson went as agreed (lets the tutor invoice before the 24 hour review window ends). */
+  student_confirmed_at?: string | null;
   created_at: string;
   payment_status: PaymentStatus;
   amount_gbp_pence: number | null;
@@ -89,7 +92,7 @@ export interface Booking {
 export type CalendarBooking = Pick<Booking,
   "id" | "student_id" | "tutor_id" | "subject" | "start_time" | "end_time" |
   "status" | "lesson_name" | "is_trial" | "stripe_invoice_id" |
-  "amount_gbp_pence" | "started_at" | "accepted_at" | "recurrence_rule" | "recurrence_series_id"
+  "amount_gbp_pence" | "started_at" | "accepted_at" | "completed_at" | "student_confirmed_at" | "recurrence_rule" | "recurrence_series_id"
 >;
 
 export type CalendarSession = CalendarBooking & {

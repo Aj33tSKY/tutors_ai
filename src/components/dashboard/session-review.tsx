@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ReturnToDashboardLink } from "./return-to-dashboard-link";
 import { HandPlay as Play, HandVideo as Video } from "@/components/marketing/hand-icons";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,7 @@ import { RecordingCard } from "./recording-card";
 import { SessionNotes } from "./session-notes";
 import type { SessionReview, ScreenSegment, AudioPlayer } from "../../../packages/contracts/src/reviews";
 
-export function SessionReviewView({ review, notesAction }: { review: SessionReview; notesAction: (previous: { error?: string; success?: boolean }, data: FormData) => Promise<{ error?: string; success?: boolean }> }) {
+export function SessionReviewView({ review, notesAction, reportSlot }: { review: SessionReview; reportSlot?: ReactNode; notesAction: (previous: { error?: string; success?: boolean }, data: FormData) => Promise<{ error?: string; success?: boolean }> }) {
   const { booking, analytics, analyticsError, audioPlayers, screenSegments, hasPendingRecordings, transcriptPending, canEditNotes } = review;
   const overlaps = (screen: ScreenSegment, audio: AudioPlayer) => screen.startMs < (audio.endedAt ? Date.parse(audio.endedAt) : Infinity) && screen.endMs > Date.parse(audio.startedAt);
   const unpairedScreens = screenSegments.filter((screen) => !audioPlayers.some((audio) => audio.url && !audio.path.endsWith(".mp4") && overlaps(screen, audio)));
@@ -31,6 +32,7 @@ export function SessionReviewView({ review, notesAction }: { review: SessionRevi
             <h2 className="display-md">{booking.lesson_name || subjectLabel(booking.subject)}</h2>
             <Badge variant="secondary">Completed</Badge>
             <PaymentBadge booking={booking} />
+            {reportSlot && <div className="ml-auto">{reportSlot}</div>}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {booking.exam_board ? `${startedAt} · ${boardLabel(booking.exam_board)}` : startedAt}

@@ -8,6 +8,7 @@ import type { PublicTutor, TutorCatalogue, LessonRequestResult, OwnTutorProfile,
 import type { ChatConversationSummary, ChatTranscript } from "../../../packages/contracts/src/chat.js";
 import type { StudentBilling, PayoutState, RedirectUrl } from "../../../packages/contracts/src/billing.js";
 import type { Thread, MessagePage, ThreadMessage } from "../../../packages/contracts/src/messaging.js";
+import type { AdminReport } from "../../../packages/contracts/src/reports.js";
 import type { ScheduledLessons, RequestInbox, RequestDetail, UnconfirmedLesson } from "../../../packages/contracts/src/scheduling.js";
 
 const configured = import.meta.env.VITE_API_ORIGIN as string | undefined;
@@ -94,6 +95,10 @@ export const api = {
   removeAvailability: (id: string) => request(`/v1/tutor/availability/${encodeURIComponent(id)}`, { method: "DELETE" }),
   unconfirmedLessons: () => request<{ lessons: UnconfirmedLesson[] }>("/v1/student/bookings/unconfirmed"),
   studentLesson: (id: string, kind: "accept" | "decline" | "cancel", series = false) => request<{ bookingIds: string[] }>(`/v1/student/bookings/${encodeURIComponent(id)}/${kind}`, { method: "POST", body: JSON.stringify({ series }) }),
+  reportProblem: (bookingId: string, input: { category: string; description: string }) => request<{ id: string; status: string; emailed: boolean }>(`/v1/lessons/${encodeURIComponent(bookingId)}/report`, { method: "POST", body: JSON.stringify(input) }),
+  confirmDelivery: (bookingId: string) => request<{ success: boolean }>(`/v1/lessons/${encodeURIComponent(bookingId)}/confirm-delivery`, { method: "POST", body: "{}" }),
+  adminReports: () => request<{ reports: AdminReport[] }>("/v1/admin/reports"),
+  resolveReport: (id: string, status: string, note: string) => request<{ success: boolean }>(`/v1/admin/reports/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ status, ...(note.trim() ? { note: note.trim() } : {}) }) }),
   me: () => request<{ identity: Identity }>("/v1/auth/me"),
   signIn: (email: string, password: string) => request<{ identity: Identity }>("/v1/auth/sign-in", { method: "POST", body: JSON.stringify({ email, password }) }),
   signOut: () => request("/v1/auth/sign-out", { method: "POST", body: "{}" }),

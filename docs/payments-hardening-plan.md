@@ -23,8 +23,8 @@ update the status column as phases merge.
 | 1 | Lock a lesson's status, times and billing against direct writes; a paid or invoiced lesson cannot be reopened | F-01 | in review |
 | 2 | Restrict who can read other people's profile rows and private columns (email, billing ids) | F-07 | next |
 | 3 | Append-only audit trail for status, rate and money changes | F-05 | planned |
-| 4 | Student accepts each lesson and its price; delivery proof (both joined, within the window) before a lesson can complete; price = rate x duration; rate bounds in the database | F-02, F-11, F-12, F-15, F-20, F-21 | in review |
-| 5 | Review window and report button (email to the owner); the platform creates the invoice from verified delivery; next lesson blocked until the last is paid | F-02, F-06, F-08 | planned |
+| 4 | Student accepts each lesson and its price; delivery proof (both joined, within the window) before a lesson can complete; price = rate x duration; rate bounds in the database | F-02, F-11, F-12, F-15, F-20, F-21 | merged (#132) |
+| 5 | Review window and report button (email to the owner); the platform creates the invoice from verified delivery; next lesson blocked until the last is paid | F-02, F-06, F-08 | reports and review window in review; payment gate planned |
 | 6 | Stripe events for refunds, disputes, voids; payments ledger; follow-up emails, a nightly reconciliation job and a dead-letter alert | F-04, F-06, F-10, F-16, F-24 | planned |
 | 7 | Hardened direct-charge setup (sandbox tests, Express evaluation, Radar), suspension flag, admin payment views | F-03, F-13, F-14, F-23 | planned |
 | 8 | Policy text (refunds, cancellation, no-shows, parent payer, fee on introductions), minors, solicitor and accountant review | F-09, F-22 | owner and professionals |

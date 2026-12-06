@@ -5,8 +5,8 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('aaa50000-0000-4000-8000-000000000001','bill-student@test.local','{"role":"student","full_name":"Student"}'),
  ('bbb50000-0000-4000-8000-000000000002','bill-tutor@test.local','{"role":"tutor","full_name":"Tutor"}');
 insert into public.tutor_profiles(id,hourly_rate) values('bbb50000-0000-4000-8000-000000000002',3500);
-insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gbp_pence,status,payment_status) values
- ('ddd50000-0000-4000-8000-000000000004','aaa50000-0000-4000-8000-000000000001','bbb50000-0000-4000-8000-000000000002',now()-interval '2 hours',now()-interval '1 hour',3500,'completed','pending');
+insert into public.bookings(id,student_id,tutor_id,start_time,end_time,amount_gbp_pence,status,payment_status,completed_at) values
+ ('ddd50000-0000-4000-8000-000000000004','aaa50000-0000-4000-8000-000000000001','bbb50000-0000-4000-8000-000000000002',now()-interval '2 hours',now()-interval '1 hour',3500,'completed','pending',now()-interval '3 days');
 
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"aaa50000-0000-4000-8000-000000000001","role":"authenticated"}',true);

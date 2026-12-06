@@ -19,7 +19,9 @@ import { liveProvider, type LiveProvider } from "./livekit-provider.js";
 import { sessionReview } from "../../../packages/domain/src/reviews.js";
 import { notesInput } from "../../../packages/contracts/src/reviews.js";
 import { recordingStore } from "../../../packages/jobs/src/recording-store.js";
-import { calendarSessions, schedulingError, unconfirmedLessons } from "../../../packages/domain/src/calendar.js";
+import { sendAdminReportEmail } from "./notify.js";
+import { reportInput, resolveReportInput, type AdminReport, type ReportReceipt } from "../../../packages/contracts/src/reports.js";
+import { calendarSessions, schedulingError, unconfirmedLessons, reportFailure } from "../../../packages/domain/src/calendar.js";
 import { autoChargeInput } from "../../../packages/contracts/src/billing.js";
 import { studentBilling, startPaymentMethodSetup, openBillingPortal, setAutoCharge, payoutState, startPayoutOnboarding, openPayoutDashboard, sendLessonInvoice, type Billing } from "../../../packages/domain/src/billing.js";
 import { stripeBilling } from "../../../packages/data/src/stripe.js";
@@ -180,6 +182,20 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     if (!result.data) throw new AppError(409, "lesson_not_open", "This lesson cannot be started yet: it opens 15 minutes before its scheduled time, and the student must have confirmed it");
     return c.json({ success: true });
   });
+  // Either participant can report a problem with their lesson. The database validates and stores it (and holds the lesson's invoice); the email to the
+  // owner is best-effort, so a missing key or a slow provider never fails the report.
+  app.post("/v1/lessons/:id/report", async (c) => {
+    const input = reportInput.parse(await c.req.json());
+    const result = await c.get("client").rpc("report_problem_v1", { p_booking_id: uuid.parse(c.req.param("id")), p_category: input.category, p_description: input.description });
+    reportFailure(result.error);
+    const emailed = await sendAdminReportEmail(config, result.data as ReportReceipt);
+    return c.json({ id: (result.data as ReportReceipt).id, status: "open", emailed }, 201);
+  });
+  app.post("/v1/lessons/:id/confirm-delivery", async (c) => {
+    requireRole(c.get("identity"), ["student"]);
+    reportFailure((await c.get("client").rpc("student_confirm_delivery_v1", { p_booking_id: uuid.parse(c.req.param("id")) })).error);
+    return c.json({ success: true });
+  });
   app.post("/v1/lessons/:id/consent", async (c) => {
     const booking = await participantLesson(c.get("client"), c.get("identity"), uuid.parse(c.req.param("id")));
     if (booking.tutor_id !== c.get("identity").id || booking.status !== "scheduled") throw new AppError(403, "forbidden", "Only the tutor can consent to recording this lesson");
@@ -283,6 +299,18 @@ export function createApp(input: ApiConfig, dependencies: Dependencies = {}) {
     return c.json({ contacts: await contacts(c.get("client"), identity) });
   });
   app.get("/v1/admin/overview", async (c) => c.json(await adminOverview(c.get("client"), await (dependencies.identify ?? identify)(c.get("client")))));
+  app.get("/v1/admin/reports", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const result = await c.get("client").rpc("admin_reports_v1", { p_include_closed: c.req.query("closed") === "1" });
+    databaseResult(result.error);
+    return c.json({ reports: (result.data ?? []) as AdminReport[] });
+  });
+  app.post("/v1/admin/reports/:id/resolve", async (c) => {
+    requireRole(await (dependencies.identify ?? identify)(c.get("client")), ["admin"]);
+    const input = resolveReportInput.parse(await c.req.json());
+    reportFailure((await c.get("client").rpc("admin_resolve_report_v1", { p_id: uuid.parse(c.req.param("id")), p_status: input.status, p_note: input.note ?? null })).error);
+    return c.json({ success: true });
+  });
   app.post("/v1/admin/tutors/:id/approve", async (c) => {
     const identity = await (dependencies.identify ?? identify)(c.get("client"));
     requireRole(identity, ["admin"]);
